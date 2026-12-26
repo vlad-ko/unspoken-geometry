@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+private/
+resonance-session-*.json
+dialogue-*.json
+__pycache__/

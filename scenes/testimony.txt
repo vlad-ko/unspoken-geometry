@@ -1,0 +1,12 @@
+Counsel: Did you receive the report on Tuesday?
+Witness: Yes.
+Counsel: So on Tuesday you knew the pump had failed?
+Witness: I received the report.
+Other counsel: Objection. That assumes the witness read the report.
+Judge: Ask about reading separately.
+Counsel: What did you receive on Tuesday?
+Witness: An envelope marked “Pump report.” I put it in the safe.
+Counsel: When did you open the envelope?
+Witness: Thursday morning. The report was dated Monday.
+Counsel: Who had the key to the safe before Thursday?
+Witness: The night supervisor had the key.

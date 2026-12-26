@@ -1,0 +1,478 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Resonance · Dialogue notebook</title>
+<style>
+:root{color-scheme:dark;--muted:#a6adca;--edge:#2d3040;--lilac:#cbb7ff;--gold:#f5c181;--sea:#73ded7;font:15px/1.5 system-ui,sans-serif;color:#f6f5ff;background:#0e0f18}
+*{box-sizing:border-box}body{margin:auto;max-width:1300px;padding:18px 4vw 32px}h1,h2,p{margin:0}
+header,.row,nav,.bar,.controls,.key{display:flex;gap:10px;align-items:center;justify-content:space-between}
+header,.bar,.key,nav{flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:17px}
+h1{font-size:28px;font-weight:550;letter-spacing:-1px}small,#context,footer,.key,#signals,details p,dialog p{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0}
+h1 small{margin-left:6px;color:var(--lilac)}h2{font-size:16px;font-weight:600}
+button,input,textarea,select{max-width:100%;min-width:0;accent-color:var(--lilac);font:inherit;color:inherit}
+button,select,textarea,input:not([type]){padding:9px 13px;border:1px solid #3b3d4d;border-radius:9px;background:#191b29;font-size:14px}
+button,select,summary,input[type=range],.switch,canvas{cursor:pointer}
+button,select{min-height:42px}button:disabled{opacity:.42}button:hover:enabled,select:hover{border-color:#9189bc}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.accent{color:#150f27;background:var(--lilac);font-weight:600}
+.bar{margin:18px 0;color:var(--muted);font-size:14px}.bar label{max-width:100%;display:flex;gap:10px;align-items:center}
+#pick{color:#f6f5ff;max-width:min(52vw,350px)}.switch input{width:18px;height:18px;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(304px,1fr);gap:clamp(22px,3vw,42px)}
+canvas{width:100%;display:block;height:clamp(365px,39vw,555px);border-radius:14px}
+.controls{padding:14px 0}#seek{flex:1;height:36px}#play{min-width:80px}
+#prev,#next{font-size:24px;line-height:1;width:44px}
+.key{justify-content:start;gap:8px 21px}.solid:before,.dash:before{display:inline-block;content:"";width:21px;border-top:2px solid var(--sea);margin:0 7px 4px 0}.dash:before{border-top:2px dashed var(--gold)}
+aside,section{min-width:0;overflow-wrap:anywhere}#context{margin-bottom:14px}#speaker{color:var(--sea);font-weight:550}
+#number{white-space:nowrap}#words{font:clamp(23px,2.2vw,33px)/1.26 Georgia,serif;margin:9px 0 16px}
+#signals{padding-bottom:15px;margin-bottom:13px;border-bottom:1px solid var(--edge);color:var(--lilac)}
+#notes,#links{margin:10px 0 20px;display:grid;gap:8px}
+.note{border-left:2px solid var(--gold);padding:3px 0 3px 14px}.note small{color:var(--gold)}.note p{margin:4px 0}
+.jump{display:block;text-align:left;white-space:normal;width:100%;overflow-wrap:anywhere;padding:10px 12px}
+.jump strong{display:block;color:var(--sea);font-weight:500;margin-bottom:2px}.note button{font-size:13px;color:var(--gold);margin:4px 8px 0 0}
+details,footer{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
+summary{font-weight:500}details p{max-width:80ch;margin-top:10px}
+#lines{margin-top:12px;display:grid;gap:6px;max-height:460px;overflow:auto;padding:4px}
+#lines [aria-current=true]{border-color:var(--lilac)}
+dialog{width:min(510px,94vw);padding:22px;border:1px solid var(--edge);background:#10111d;color:inherit;border-radius:14px}
+dialog::backdrop{background:#03040ccc}dialog label,dialog p,[role=alert]{display:block;margin:14px 0;overflow-wrap:anywhere}
+dialog textarea,dialog select,dialog input:not([hidden]){width:100%;display:block;margin-top:5px}
+[role=alert]{color:#ffbc98}
+@media(max-width:820px){.grid{grid-template-columns:1fr}canvas{height:clamp(260px,66vw,450px)}button,select{min-height:44px}header{padding-bottom:12px}.bar{margin:12px 0}body{padding:12px 14px 24px}#context{margin-bottom:6px}.key{gap:5px 13px}#transcript:not([open]){margin-top:10px;padding-top:10px}}
+@media(max-width:420px){h1{font-size:24px}.controls{gap:5px}.key{font-size:12px}#play{min-width:69px}}
+
+</style>
+</head><body>
+<header><h1>Resonance <small>Dialogue notebook</small></h1><nav><button id="import">Open transcript</button><button id="save">Save session</button></nav></header>
+<main>
+<div class="bar"><label>Conversation <select id="pick" aria-label="Conversation"></select></label><label class="switch"><input type="checkbox" id="later" checked> Include later turns</label></div>
+<div class="grid">
+<section>
+<canvas id="space" role="img" aria-label="A changing network of transcript turns. The current turn is circled."></canvas>
+<div class="controls"><button class="accent" id="play">Play</button><button id="prev" aria-label="Previous turn">‹</button><input id="seek" type="range" min="1" value="1" aria-label="Turn"><button id="next" aria-label="Next turn">›</button></div>
+<div class="key"><span>○ Selected turn</span><span class="solid">Shared words</span><span class="dash">Reader’s link</span></div>
+<details id="transcript"><summary>Read the transcript</summary><div id="lines"></div></details>
+</section>
+<aside>
+<div id="context"></div>
+<div id="quote" aria-live="polite"><div class="row"><b id="speaker"></b><small id="number"></small></div><p id="words"></p></div>
+<div id="signals"></div>
+<div class="row"><h2>Readings</h2><button id="add">+ Add note</button></div>
+<div id="notes"></div>
+<h2>Repeated words</h2><div id="links"></div>
+</aside>
+</div>
+<details><summary>What am I looking at?</summary>
+<p>Tap a point to revisit a turn. Solid threads connect turns that share selected words. Gold dashes are links a reader proposed. The surface responds to the selected words, speaker and surrounding links. Its colors and motion have no fixed psychological meaning.</p>
+<p>With later turns off, the network grows in reading order. Switch them on to see later echoes of the selected line. The transcript list always shows the whole text. A note belongs to the turn where you wrote it, so attach retrospective notes to the later turn and link back.</p>
+<p>Examples are invented. Detection uses English text rules. Silence, pitch and intent are unknown. This experiment does not assess credibility or diagnose anyone.</p>
+</details>
+<footer>Local only · Save before closing or reloading. Session files contain plain text and notes.</footer>
+</main>
+<dialog id="openBox"><form id="inputForm">
+<div class="row"><h2>Open transcript</h2><button type="button" data-close="openBox">Close</button></div>
+<p>One line per turn. Use fictional or de-identified text you have permission to use.</p>
+<label>Title<input id="name" maxlength="100" placeholder="Untitled conversation"></label>
+<label>Transcript<textarea id="input" rows="8" placeholder="Jules: Did you call?&#10;Sam: I left a message."></textarea></label>
+<div id="error" role="alert"></div>
+<div class="row"><input id="file" hidden type="file" accept=".txt,.json,text/plain,application/json"><button type="button" id="browse">Open TXT or JSON</button><button class="accent">Explore</button></div>
+</form></dialog>
+<dialog id="noteBox"><form id="noteForm">
+<div class="row"><h2>Add a reading</h2><button type="button" data-close="noteBox">Close</button></div>
+<p id="selected"></p>
+<label>Perspective<input id="reader" maxlength="60" value="My reading" required></label>
+<label>Link to an earlier turn<select id="target"></select></label>
+<label>What changed? What else could explain it?<textarea id="note" required maxlength="1600" rows="5"></textarea></label>
+<div id="noteError" role="alert"></div><button class="accent">Keep note</button>
+</form></dialog>
+<script>
+/* Each edge has an inspectable reason. No emotion classifier. */
+(function (scope) {
+  const stop = new Set(("a about after all an and are as at be because been before but by can could did do does for from get got had has have he her him his how i if in into is it its just like me more my no not now of on one or our out she so some something still than that the their them then there they this through to too up us was we were what when where which who why will with would yes you your it's that’s i'll i’m we're i've").replaceAll('’',"'").split(' '));
+  function words(s){
+    const tokens=s.toLowerCase().replaceAll('’',"'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)?/gu)||[];
+    return [...new Set(tokens.filter(w=>!stop.has(w)&&(w.length>2||/\d/.test(w))))];
+  }
+  function parse(text){
+    if(typeof text!=='string'||text.length>500000)throw Error('Use up to 500,000 characters.');
+    const turns=[];
+    text.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((line,i)=>{
+      if(!line.trim())return;
+      const m=line.trim().match(/^([^:]{1,70}):\s*(.+)$/u);
+      if(!m||!m[1].trim()||!m[2].trim())throw Error('Line '+(i+1)+' needs a speaker, a colon and text.');
+      turns.push({id:turns.length,speaker:m[1].trim(),text:m[2].trim(),terms:words(m[2])});
+    });
+    if(turns.length<2||turns.length>1500)throw Error('Use 2 to 1,500 nonempty lines.');
+    const seen=new Map(),edges=[],signals=[];
+    for(const t of turns){
+      const pairs=new Map();
+      for(const word of t.terms){
+        const old=seen.get(word)||[];
+        for(const i of old.slice(-4)){
+          if(!pairs.has(i))pairs.set(i,[]);
+          pairs.get(i).push(word);
+        }
+        old.push(t.id);seen.set(word,old);
+      }
+      const nearby=[...pairs].map(([a,terms])=>({a,b:t.id,terms}))
+        .sort((x,y)=>y.terms.length-x.terms.length||y.a-x.a).slice(0,6);
+      edges.push(...nearby);
+      const cues=[];
+      if(t.text.includes('?'))cues.push('Question mark');
+      if(/\b(objection|sustained|overruled)\b/i.test(t.text))cues.push('Procedural wording');
+      if(/\b(i meant|i thought|i heard|what i mean|i misunderstood)\b/i.test(t.text))cues.push('Explicit account of meaning');
+      if(/\b(if|provided that|unless)\b/i.test(t.text))cues.push('Conditional wording');
+      if(nearby.some(e=>e.b-e.a>=3))cues.push('Earlier wording returns');
+      signals.push(cues);
+    }
+    return {turns,edges,signals};
+  }
+  function inspect(graph,notes,at,later){
+    const links=graph.edges.filter(e=>e.b===at||later&&e.a===at);
+    const comments=notes.filter(n=>n.at===at||n.link===at&&n.at!==at&&(later||n.at<at));
+    return {links,comments};
+  }
+  function validate(rec){
+    if(!rec||rec.format!=='resonance-0.1'||typeof rec.title!=='string'||!rec.title.trim()||rec.title.length>100)throw Error('Expected a Resonance 0.1 session.');
+    const {turns}=parse(rec.text);
+    const valid=i=>Number.isInteger(i)&&i>=0&&i<turns.length;
+    if(!valid(rec.at)||!Array.isArray(rec.notes)||rec.notes.length>2000)throw Error('Invalid session position or notes.');
+    const notes=rec.notes.map(n=>{
+      if(!n||!valid(n.at)||!(n.link===null||valid(n.link)&&n.link<n.at)||typeof n.body!=='string'||!n.body.trim()||n.body.length>1600||typeof n.reader!=='string'||!n.reader.trim()||n.reader.length>60)throw Error('Invalid note or link.');
+      return {at:n.at,link:n.link,reader:n.reader,body:n.body};
+    });
+    return {format:rec.format,title:rec.title,text:rec.text,notes,at:rec.at};
+  }
+  scope.R={parse,words,inspect,validate};
+})(globalThis);
+
+</script><script>
+globalThis.scenes = [
+  "Buyer: Can we still make Friday?\nSupplier: Yes. The price is the same.\nBuyer: Friday is when the old contract ends.\nSupplier: We can hold the price through Monday.\nBuyer: We have no one on call over the weekend.\nSupplier: Then who signs on Friday?\nBuyer: I can sign today. I need someone to pick up the phone on Saturday.\nSupplier: I thought Friday was the deadline for the signature.\nBuyer: Friday is the last day our old team answers the phone.\nSupplier: If we cover the weekend, could you switch on Monday?\nBuyer: Yes. Put weekend coverage in the contract.\n",
+  "Counsel: Did you receive the report on Tuesday?\nWitness: Yes.\nCounsel: So on Tuesday you knew the pump had failed?\nWitness: I received the report.\nOther counsel: Objection. That assumes the witness read the report.\nJudge: Ask about reading separately.\nCounsel: What did you receive on Tuesday?\nWitness: An envelope marked “Pump report.” I put it in the safe.\nCounsel: When did you open the envelope?\nWitness: Thursday morning. The report was dated Monday.\nCounsel: Who had the key to the safe before Thursday?\nWitness: The night supervisor had the key.\n",
+  "Robin: I always say “take your time.”\nMax: That’s what I heard. So I stayed late.\nFacilitator: What happened when you got home?\nMax: The kitchen was dark. I thought Robin wanted space.\nRobin: I’d set two places at the table.\nMax: You said “take your time.”\nFacilitator: Robin, what did you want Max to hear?\nRobin: I meant, “Drive safely.” I still wanted us to eat together.\nMax: I heard “take your time” as “I’ve eaten already.”\nRobin: I kept the second plate warm until nine.\nMax: Can I call before I leave next time?\nRobin: Yes. Then I’ll know when to put the plates out.\n",
+  "Ari: We can leave the light on.\nSol: I found the spare key.\nAri: Good. I'll be back before ten.\nSol: We can leave the light on.\n"
+];
+
+</script><script>
+// Handwritten hypotheses are kept outside the transcript. Indices start at zero.
+globalThis.readings=[
+  ['The Friday deadline', 'Negotiation',[
+    [2,0,'Buyer’s perspective','Friday could be a gap in service. The opening question leaves the object of the deadline unstated.'],
+    [3,0,'Supplier’s perspective','The supplier answers with a price extension. A discount may be exactly the wrong concession.'],
+    [6,0,'Second reading','Signing today is possible. What does “make Friday” mean now?'],
+    [8,0,'Second reading','The date marks the end of phone coverage. The signature was a different deadline.'],
+    [10,4,'Open question','Does a written commitment resolve who will actually pick up?']
+  ]],
+  ['The unopened envelope','Mock testimony',[
+    [1,0,'First reading','What exactly did “yes” establish?'],
+    [4,1,'Observer','The objection separates receipt and knowledge. It cannot tell us what the witness had read.'],
+    [7,1,'Second reading','“Yes” may refer to taking possession of an envelope.'],
+    [9,1,'Second reading','Tuesday was receipt. The witness places opening on Thursday. Is there any other route by which they could have known?']
+  ]],
+  ['The second plate','Simulated session',[
+    [1,0,'Max','I heard permission to stay late.'],
+    [4,0,'Reader','Setting two places may change the opening line. It could also be habit.'],
+    [7,0,'Robin','The phrase referred to driving safely.'],
+    [8,0,'Max','The same phrase sounded like permission to miss dinner.'],
+    [9,4,'Reader','One physical detail ties the later account back to the table.']
+  ]],
+  ['The same words twice','Control',[]]
+];
+
+</script><script>
+// A turn is a light. An observed recurrence and a proposed reading use distinct paths.
+// Seeded placement is stable under seeking. The flowing surface is an illustration.
+globalThis.field = function(canvas,seek){
+  const g=canvas.getContext('2d'), tau=Math.PI*2, {sin,cos,sqrt,min,max}=Math;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let w,h,s,d,graph,index,notes,after,pts=[],edges=[],pick=[],frame=0,old=0,phase=0;
+  function hash(t){
+    let n=17;
+    for(const ch of t)n=(Math.imul(n,31)+ch.codePointAt(0))>>>0;
+    return (n%10007)/10007;
+  }
+  let seed=3826;
+  const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+  const dust=Array.from({length:1400},()=>[random(),random(),random(),random()]);
+  const flecks=Array.from({length:1900},()=>[Math.floor(random()*4),Math.floor(random()*146),random(),random()]);
+  const palette=['#4be2de','#51a1ff','#ab80ff','#ff77cc','#ffbd66','#fffaff'];
+  const glows=palette.map(col=>{
+    const c=document.createElement('canvas');c.width=c.height=96;
+    const x=c.getContext('2d'),grad=x.createRadialGradient(48,48,0,48,48,48);
+    grad.addColorStop(0,col);grad.addColorStop(1,'transparent');
+    x.fillStyle=grad;x.fillRect(0,0,96,96);return c;
+  });
+  function glow(x,y,r,id,a){g.globalAlpha=a;g.drawImage(glows[id],x-r,y-r,r*2,r*2)}
+  function point(x,y,r,k,a){g.globalAlpha=a;g.fillStyle=palette[k];g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+  function size(){
+    const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;
+    d=min(devicePixelRatio||1,2);s=min(w/2.46,h/1.74);
+    canvas.width=Math.round(d*w);canvas.height=Math.round(d*h);
+    if(graph&&w&&h)draw(1);
+  }
+  function position(i){
+    const turn=graph.turns[i],a=(hash(turn.speaker)+.36*hash(turn.text)+.09*i)*tau;
+    const tilt=hash(turn.text+i)*.52+.45;
+    return {x:cos(a)*tilt,y:sin(a)*tilt*.66,i};
+  }
+  function plan(){
+    const ids=new Set([index]);
+    const focus=e=>e.a===index||e.b===index;
+    const includes=e=>e.b<=index||after&&e.a===index;
+    const hand=notes.filter(n=>n.link!==null).map(n=>({a:n.link,b:n.at,hand:true})).filter(includes);
+    const auto=graph.edges.filter(includes);
+    const list=[...hand.filter(focus),...auto.filter(focus),...hand.filter(e=>!focus(e)).reverse(),...auto.filter(e=>!focus(e)).reverse()];
+    edges=[];
+    for(const e of list){
+      if(edges.length>=46||ids.size>=26)break;
+      if(!focus(e)&&index-e.b>17)continue;
+      ids.add(e.a);ids.add(e.b);edges.push(e);
+    }
+    for(let i=index;i>=0&&i>index-15&&ids.size<26;i--)ids.add(i);
+    pts=[...ids].map(position);
+    phase=index*.58+hash(graph.turns[index].text)*1.6;
+  }
+  function draw(f){
+    if(!w||!h)return;
+    const t=old+(phase-old)*f,px=sqrt(255/s);
+    g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    g.fillStyle='#070812';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+    for(const [x,y,z,b] of dust){g.fillStyle=palette[b<.7?2:5];g.globalAlpha=.06+.4*z*z;g.fillRect(x*w,y*h,.28+z*z,.28+z*z)}
+    g.translate(w/2,h/2);g.scale(s,s);
+    const tint=g.createLinearGradient(-.87,.2,.83,-.2);
+    [0,1,2,3,4].forEach((k,i)=>tint.addColorStop(i/4,palette[k]));
+    const map=new Map();
+    pick=[];
+    for(const p of pts){
+      const x=p.x+.06*sin(t+p.i),y=p.y+.04*cos(t*.7-p.i);
+      map.set(p.i,{x,y});pick.push({i:p.i,x:x*s+w/2,y:y*s+h/2});
+    }
+    const focus=map.get(index),pull={x:0,y:0};
+    for(const e of edges){
+      const a=map.get(e.a),b=map.get(e.b);
+      const weight=(e.a===index||e.b===index)?.19:.016;
+      pull.x+=(a.x+b.x)*weight;pull.y+=(a.y+b.y)*weight;
+    }
+    const mx=Math.tanh(pull.x+focus.x*.25),my=Math.tanh(pull.y+focus.y*.25);
+    glow(-.4,0,.8,1,.11);glow(.42,0,.7,3,.09);glow(focus.x,focus.y,.42,2,.16);
+    const sheets=[];
+    for(let b=0;b<4;b++){
+      const data=[],ph=b*1.58+.65*t+.64*my;
+      for(let j=0;j<=146;j++){
+        const u=tau*j/146,theta=u+.39*sin(2*u+ph)+.13*cos(3*u-.5*t+b);
+        const z=.51*sin(3*u+t*.62+b)+.34*cos(2*u-ph);
+        let x=(.71*cos(theta)+.11*cos(3*u-t+b)+.075*z+.12*mx)*(1+.1*z);
+        let y=(.335*sin(2*theta+ph*.75)+.165*sin(u+b+.7*t)+.07*z+.12*my)*(1+.1*z);
+        const dx=x-focus.x,dy=y-focus.y,force=.38*Math.exp(-4*(dx*dx+dy*dy));
+        x+=dy*force;y-=dx*force;
+        const twist=3*u+b+.82*t+.95*sin(2*u+ph)+force;
+        const radius=.1+.15*(.5+.5*sin(3*u-ph));
+        data.push([x,y,radius*cos(twist),radius*sin(twist+.31*cos(ph+2*u)),.09*sin(4*u+ph),.08*cos(3*u+ph),.016*sin(7*u+ph),.019*cos(6*u-ph)]);
+      }
+      sheets.push(data);g.strokeStyle=tint;
+      for(let k=0;k<34;k++){
+        const v=k/16.5-1,m=v*v-.44,q=sin(v*5+.3*t);
+        g.lineWidth=(.00185+.00072*cos(3*v+ph))*px;
+        g.globalAlpha=.132+.096*cos(4*v+ph)**4;
+        g.beginPath();
+        for(const p of data)g.lineTo(p[0]+p[2]*v+p[4]*m+p[6]*q,p[1]+p[3]*v+p[5]*m+p[7]*q);
+        g.closePath();g.stroke();
+      }
+    }
+    g.fillStyle=tint;
+    for(const [b,j,factor,z] of flecks){
+      const p=sheets[b][j],v=(factor-.5)*(2.4+z*2),m=v*v-.44,r=(.002+.003*z)*px;
+      g.globalAlpha=.1+.6*z;g.fillRect(p[0]+p[2]*v+p[4]*m,p[1]+p[3]*v+p[5]*m,r,r);
+    }
+    for(const e of edges){
+      const a=map.get(e.a),b=map.get(e.b),hot=e.a===index||e.b===index;
+      const dx=b.x-a.x,dy=b.y-a.y,k=.38*sin(e.a*3+e.b+t*.4)+(e.hand?.3:0);
+      const u=a.x+.32*dx-k*dy,v=a.y+.32*dy+k*dx,r=b.x-.32*dx-k*dy,q=b.y-.32*dy+k*dx;
+      g.strokeStyle=e.hand?palette[4]:tint;g.lineWidth=px*(hot?.005:.0021);
+      g.globalAlpha=hot?.84:.27;
+      if(e.hand)g.setLineDash([.019,.012]);
+      g.beginPath();g.moveTo(a.x,a.y);g.bezierCurveTo(u,v,r,q,b.x,b.y);g.stroke();g.setLineDash([]);
+      const m=.5+.46*sin(t*1.72+e.b),n=1-m;
+      const x=n**3*a.x+3*n*n*m*u+3*n*m*m*r+m**3*b.x,y=n**3*a.y+3*n*n*m*v+3*n*m*m*q+m**3*b.y;
+      point(x,y,px*(hot?.007:.003),e.hand?4:5,hot?.88:.48)
+    }
+    for(const p of pts){
+      const {x,y}=map.get(p.i),k=x<-.4?0:x<0?1:x<.3?2:3,hot=p.i===index;
+      const bloom=hot?.12+.06*sin(f*Math.PI):.072;
+      glow(x,y,bloom,k,hot?.93:.67);
+      for(let j=0;j<8;j++){
+        const a=p.i+t*.2+2.39*j,L=bloom*(1+.65*sin(j+p.i)),dx=L*cos(a),dy=L*sin(a);
+        g.lineWidth=.0022*px;g.strokeStyle=palette[k];g.globalAlpha=hot?.77:.42;
+        g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+.4*dx+.45*dy,y+.4*dy-.45*dx,x+dx,y+dy);g.stroke();
+        point(x+dx,y+dy,.003*px,k,.72)
+      }
+      point(x,y,(hot?.015:.007)*px,5,.98);
+      if(hot){g.strokeStyle=palette[5];g.globalAlpha=.75;g.lineWidth=.0035*px;g.beginPath();g.arc(x,y,.041*px,0,tau);g.stroke()}
+    }
+  }
+  canvas.onclick=event=>{
+    const b=canvas.getBoundingClientRect(),x=event.clientX-b.left,y=event.clientY-b.top;
+    let near=23,id=null;
+    for(const p of pick){const r=Math.hypot(p.x-x,p.y-y);if(r<near){near=r;id=p.i}}
+    if(id!==null)seek(id)
+  };
+  size();new ResizeObserver(size).observe(canvas);
+  return (doc,at,readings,hindsight,instant)=>{
+    cancelAnimationFrame(frame);old=phase;graph=doc;index=at;notes=readings;after=hindsight;plan();
+    if(instant||reduce.matches){draw(1);return}
+    const start=performance.now();
+    function animate(now){
+      const p=Math.max(0,Math.min(1,(now-start)/1280));
+      draw(p*p*(3-2*p));if(p<1)frame=requestAnimationFrame(animate);
+    }
+    frame=requestAnimationFrame(animate);
+  }
+};
+
+</script><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+const opt=(parent,value,label)=>{const o=el('option',label);o.value=value;parent.append(o)};
+const action=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b};
+const sessions=readings.map(([title,category,rows],i)=>R.validate({
+  title,format:'resonance-0.1',text:scenes[i],at:0,
+  notes:rows.map(([at,link,reader,body])=>({at,link,reader,body}))
+}));
+sessions.forEach((s,i)=>opt($('pick'),i,readings[i][1]+' · '+s.title));
+let doc,graph,timer=null,active;
+const draw=field($('space'),i=>go(i));
+const preview=t=>t.text.slice(0,115)+(t.text.length>115?'…':'');
+function jump(i,terms){
+  const t=graph.turns[i],b=action('',()=>go(i));
+  b.className='jump';
+  b.append(el('strong',(i+1)+' · '+t.speaker+(terms?' · '+terms:'')),el('span',terms?preview(t):t.text));
+  return b;
+}
+function render(instant=false){
+  const i=doc.at,t=graph.turns[i],last=graph.turns.length-1,later=$('later').checked;
+  const data=R.inspect(graph,doc.notes,i,later);
+  $('context').textContent=(active<4?'Fictional scene':'Local transcript')+'  /  '+(later?'With hindsight':'As it unfolded');
+  $('speaker').textContent=t.speaker;$('words').textContent='“'+t.text+'”';
+  $('number').textContent='Turn '+(i+1)+' of '+(last+1);
+  $('signals').textContent=graph.signals[i].join('  ·  ')||'No wording cues flagged';
+  $('seek').value=i+1;$('seek').setAttribute('aria-valuetext',$('number').textContent);
+  $('play').textContent=timer!==null?'Pause':i===last?'Replay':'Play';
+  $('prev').disabled=i===0;$('next').disabled=i===last;
+  $('notes').replaceChildren();$('links').replaceChildren();
+  if(!data.comments.length)$('notes').append(el('small','No readings here yet.'));
+  for(const n of data.comments){
+    const box=el('div','','note');
+    box.append(el('small',n.reader+' · noted at turn '+(n.at+1)),el('p',n.body));
+    if(n.link!==null){
+      const dest=n.at===i?n.link:n.at;
+      box.append(action('View turn '+(dest+1),()=>go(dest)));
+    }
+    box.append(action('Edit',()=>openNote(n)));
+    $('notes').append(box);
+  }
+  if(!data.links.length)$('links').append(el('small','No matching turns in this view.'));
+  for(const e of data.links)$('links').append(jump(e.a===i?e.b:e.a,e.terms.join(', ')));
+  const old=$('lines').querySelector('[aria-current]');
+  if(old)old.removeAttribute('aria-current');
+  $('lines').children[i].setAttribute('aria-current','true');
+  $('space').setAttribute('aria-label','Turn '+(i+1)+'. '+data.links.length+' wording links and '+data.comments.length+' readings. See text below.');
+  draw(graph,i,doc.notes,later,instant);
+}
+function stop(){clearTimeout(timer);timer=null}
+function go(n,instant=false){stop();doc.at=Math.max(0,Math.min(graph.turns.length-1,n));render(instant)}
+function choose(i){
+  active=i;doc=sessions[i];graph=R.parse(doc.text);$('pick').value=i;
+  $('lines').replaceChildren(...graph.turns.map(t=>jump(t.id)));
+  $('seek').max=graph.turns.length;go(doc.at,true);
+}
+function play(){
+  if(doc.at<graph.turns.length-1)timer=setTimeout(()=>{doc.at++;play()},Math.max(3400,graph.turns[doc.at].text.length*55));
+  else stop();
+  render();
+}
+$('play').onclick=()=>{
+  if(timer!==null){go(doc.at,true);return}
+  if(doc.at===graph.turns.length-1)doc.at=0;
+  play()
+};
+$('prev').onclick=()=>go(doc.at-1);$('next').onclick=()=>go(doc.at+1);
+$('seek').oninput=e=>go(+e.target.value-1,true);$('pick').onchange=e=>choose(+e.target.value);
+$('later').onchange=()=>go(doc.at,true);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+$('import').onclick=()=>{go(doc.at,true);$('error').textContent='';$('openBox').showModal()};
+function insert(rec){
+  const item=R.validate(rec),i=sessions.push(item)-1;
+  opt($('pick'),i,item.title);$('openBox').close();$('inputForm').reset();
+  $('later').checked=false;choose(i)
+}
+$('inputForm').onsubmit=e=>{
+  e.preventDefault();
+  try{insert({title:$('name').value.trim()||'Untitled conversation',text:$('input').value,notes:[],at:0,format:'resonance-0.1'})}
+  catch(err){$('error').textContent=err.message}
+};
+$('browse').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  e.target.value='';
+  try{
+    if(f.size>32000000)throw Error('Choose a file smaller than 32 MB.');
+    const text=await f.text();
+    if(!$('openBox').open)return;
+    if(/\.json$/i.test(f.name))insert(JSON.parse(text));
+    else{$('name').value=f.name.slice(0,100);$('input').value=text;$('error').textContent=''}
+  }catch(err){$('error').textContent=err.message}
+};
+let editing=null,noteAt;
+function openNote(n=null){
+  go(doc.at,true);editing=n;noteAt=n?n.at:doc.at;
+  $('target').replaceChildren();opt($('target'),'','No linked turn');
+  for(const t of graph.turns.slice(0,noteAt))opt($('target'),t.id,(t.id+1)+' · '+t.speaker+' · '+preview(t));
+  $('selected').textContent=(noteAt+1)+' · '+graph.turns[noteAt].text;
+  $('reader').value=n?n.reader:'My reading';$('note').value=n?n.body:'';
+  $('target').value=n?.link??'';$('noteError').textContent='';$('noteBox').showModal()
+}
+$('add').onclick=()=>openNote();
+$('noteForm').onsubmit=e=>{
+  e.preventDefault();
+  const n={at:noteAt,reader:$('reader').value.trim(),body:$('note').value.trim(),link:$('target').value===''?null:+$('target').value};
+  const notes=editing?doc.notes.map(old=>old===editing?n:old):[...doc.notes,n];
+  try{doc.notes=R.validate({...doc,notes}).notes;$('noteBox').close();render(true)}
+  catch(err){$('noteError').textContent=err.message}
+};
+$('save').onclick=()=>{
+  go(doc.at,true);const a=el('a','');
+  a.download='resonance-session-'+(active+1)+'.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+};
+choose(0)
+})();
+
+</script>
+</body></html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 Dialogue Visualizer contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
