@@ -1,0 +1,18 @@
+// The host fixes the scenario and the disclosure boundary for a single render.
+// No user credentials, server or mutable global cursor are involved.
+import { reader } from './vendor/synaplicity/query.mjs';
+
+export function studyReader(dataset, path, at, records, rules = new Map(), mode = 'record') {
+  const request = {dataset, path, asOf:at};
+  const view = {
+    revision:dataset + '-v1', unit:dataset === 'porch' ? 'disclosure' : 'turn',
+    start:1, mode, records, rules, allow:() => true
+  };
+  const run = reader((name, branch, cutoff) =>
+    name === dataset && branch === path && cutoff === at ? view : null);
+  return {
+    select:() => run({...request, select:['id','kind','known','text','by','refs','state']}),
+    review:claim => run({...request, claim}),
+    impact:record => run({...request, record})
+  };
+}

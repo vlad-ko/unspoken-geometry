@@ -17,6 +17,8 @@ Blue size encodes the absolute number of listed plans still possible. The dotted
 
 ## Replay and storage
 
+The [Synaplicity reader](synaplicity.md) evaluates the scheduling and staffing rules for each turn. Under **What depends on this line?**, select turn 2 at the end of the exchange. Trace Monday back to the original request. This check leaves the displayed reply and plan count alone.
+
 The module exposes a read-only projection of one authored example. Each turn has a speaker and a zero-based half-open UTF-16 quote range. Address a quotation with the scenario version, reply branch, turn and range. Move labels are editorial. A booking, forwarding and a clock event together close one path. A separate requirement and report may close another. Their conjunction leaves only the vendor route among the three listed. It does not establish that the buyer pays, that booking affected staff availability or that the vendor planned the sequence.
 
 The scheduler rule, roster and three initial plans are assumptions in the fixture. They cannot be inferred from “Book” alone. The two replays hold later words constant, which real speakers might violate. Pausing, walking away or adding another supplier could change the outcome. Alternating between replies or revisiting evidence never adds weight to a claim. A real store would need versioned rule sources, alternative interpretations, independent verification and corrections over time. This module has no persistence layer.

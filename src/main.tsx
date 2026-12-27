@@ -129,6 +129,11 @@ function App() {
             ))}
           </div>
         )}
+        <div className="studies">
+          <small>Explore with Synaplicity</small>
+          <a href="/position.html">Room to move →</a>
+          <a href="/depth.html">The porch light →</a>
+        </div>
         <details>
           <summary>How to read the field</summary>
           <p>

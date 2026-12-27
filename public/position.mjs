@@ -1,3 +1,6 @@
+import { booking } from './booking.mjs';
+const queries = new WeakMap();
+export function inspectBooking(view) { return queries.get(view); }
 // An authored negotiation, not a parser. Quoted spans are source addresses.
 // Pressure tags describe wording. Only explicit scenario rules change a route.
 export const plans=Object.freeze(['Friday · in-house','Monday · in-house','Friday · vendor']);
@@ -41,22 +44,19 @@ export function statement(i,reply='book'){
 export function replay(at,reply='book',acceptReport=true){
   statement(at,reply);
   if(typeof acceptReport!=='boolean')throw TypeError('Expected a boolean for the report');
-  const rows=Array.from({length:at},(_,i)=>statement(i+1,reply));
+  const turns=Array.from({length:at},(_,i)=>statement(i+1,reply));
+  const session=booking(turns,reply,acceptReport);
+  const {rows,pending,released,blocked,pendingProof,sole,scheduled:schedule}=session;
   const move=key=>rows.find(r=>r.act===key)?.i;
   const request=move('book')||move('hold'), submit=move('submit'),clock=move('clock');
-  const pending=!!move('book')&&(!clock||!submit);
-  const schedule=!!(request&&submit&&clock);
-  const released=schedule&&!!move('book');
   const onsite=move('onsite'),absent=move('absent');
-  const blocked=!!(onsite&&absent&&acceptReport);
-  const pendingProof=!!(onsite&&absent&&!acceptReport);
   const options=[
     {name:plans[0],state:blocked?'closed':pendingProof?'unknown':'open',
       why:blocked?'Both leads are reported absent and remote approval is ruled out.':pendingProof?'The vendor’s attendance claim still needs verification.':onsite?'An on-site lead is required. Availability is unknown.':'No evidence yet rules out the buyer’s own crew on Friday.',
-      refs:[onsite,absent].filter(Boolean)},
+      refs:absent?session.sources("friday"):onsite?session.sources("t17"):[]},
     {name:plans[1],state:released?'closed':pending?'risk':'open',
       why:released?'The submitted booking released the backup at noon.':pending?'Booking is reversible until noon. Monday is still in play.':request?'The hold keeps the Monday backup available.':'Monday starts as a backup.',
-      refs:[request,submit,clock].filter(Boolean)},
+      refs:schedule?session.sources("monday"):[request,submit].filter(Boolean)},
     {name:plans[2],state:'open',why:move('quote')?'The vendor quoted $8,000. The buyer has not accepted.':'The vendor is a possible supplier. No price yet.',
       refs:[move('quote')].filter(Boolean)}
   ];
@@ -73,8 +73,9 @@ export function replay(at,reply='book',acceptReport=true){
   if(absent)links.push([onsite,absent,acceptReport?'rules out own crew':'requires verification']);
   // A shared result is a conjunction of two independent paths. No edge
   // from the early booking to the leads' availability is implied.
-  const sole=blocked&&released;
   const grounds=sole?[options[1].refs,options[0].refs]:[];
-  return frozen({at,row,rows,options,remaining,pressure:row.act==='push',redirect:row.act==='check'&&rows.at(-2)?.act==='push',
+  const result=frozen({at,row,rows,options,remaining,pressure:row.act==='push',redirect:row.act==='check'&&rows.at(-2)?.act==='push',
     links,grounds,sole,pendingProof,scheduled:schedule,released});
+  queries.set(result,session);
+  return result;
 }

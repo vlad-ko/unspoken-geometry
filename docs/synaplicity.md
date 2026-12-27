@@ -1,0 +1,60 @@
+# What depends on this line?
+
+At turn 19 the vendor says neither lead can attend on Friday. If the buyer doubts that claim, does Monday come back?
+
+Open [Room to move](../public/position.html) at `/position.html` in the running app. Clear **Use the vendor’s staffing report**. The buyer’s team may still be able to cover Friday. Monday remains closed. The scheduling desk released it at noon, ten turns before the staffing report.
+
+Select **Hold Friday** to keep Monday available. The alternative reply changes what the desk does at noon. The rest of the script stays fixed.
+
+## Check one source
+
+Under **What depends on this line?**, choose a turn. The field above stays where you left it. Each check starts with all the evidence available for that reply at the selected turn. Withholding a source asks which claims lose support. The original words stay in the transcript. Turn 11 is a useful control. The vendor presses for a decision, but removing that demand changes no plan.
+
+Open **Inspect the query and JSON**. The default check at the end of the booking path runs the equivalent of
+
+```sql
+IMPACT t19 IN booking ON book AS OF 19
+```
+
+Find `friday` in the result. The claim that the buyer cannot staff Friday loses support. The claim that only the vendor remains (`sole`) falls with it. Select turn 2 and choose **Trace Monday** to see which other lines matter.
+
+In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5. Without the line about the timer, the interpretation of last night’s light needs review. The tea invitation still has its own evidence. At disclosure 6, try the same check again. The new information about the mug survives it.
+
+## What runs where
+
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/ad812dbb89c545054bdbb2c48c747a9b4daeaace/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+
+| Operation | Use in the studies |
+| --- | --- |
+| `SELECT` | Retrieve the records visible at this turn or disclosure. Evaluate the scheduling and staffing rules. |
+| `REVIEW` | Follow a claim back to its sources. A phrase reached twice still counts once. |
+| `IMPACT` | Temporarily withhold a record and return the before and after states. The staffing checkbox applies that comparison to the field. |
+
+[study-reader.mjs](../public/study-reader.mjs) binds each request to one dataset, path and cutoff. The panel formats the request that produced the JSON. These datasets belong to the browser host. The separate Synaplicity command-line examples use their own fixtures.
+
+[booking.mjs](../public/booking.mjs) registers the fictional rules and maps results to plans. [porch.mjs](../public/porch.mjs) maps disclosure order and the chosen interpretation settings to a path. For example, `week-none-notes` means last week’s timer, no simulated pitch and readings visible. An address such as `light.0` on the canvas becomes `light-0` in the query. A reading flagged for review remains a human interpretation.
+
+The reader operates on in-memory data. Reloading resets the study. The cutoff controls replay. Anyone with the page can read the complete fixture. Keep private transcripts out of the public assets. No service stores edits or predicts what a speaker will say.
+
+## Verify the dependency
+
+The two files in `public/vendor/synaplicity/` come from the linked source revision. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
+
+```sh
+rev=ad812dbb89c545054bdbb2c48c747a9b4daeaace
+for file in language.mjs query.mjs; do
+  git -C ../synaplicity show "$rev:src/$file" | cmp - "public/vendor/synaplicity/$file" || exit 1
+done
+npm run check
+```
+
+For an upgrade, review the upstream diff, copy both modules together, then update the revision here and the file digests in [the integration tests](../tests/synaplicity.test.mjs). Keep the replay expectations fixed unless the behavior deliberately changes.
+
+To compare the data behind every view with the earlier study branch, use a separate checkout.
+
+```sh
+git worktree add --detach ../ug-baseline 02bd7ebbe17cfab791e1cdae23cff5b05d5be4cae1d2630beb1c128e42dfa357
+node tools/compare-studies.mjs ../ug-baseline/public
+```
+
+The comparison covers 72 porch views and 76 negotiation views. It checks the inputs to the renderer, including phrase addresses and plan states. It does not compare pixels.

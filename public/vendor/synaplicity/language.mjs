@@ -1,0 +1,136 @@
+// Version 1. Both the parser and the structured API end here.
+const id = {type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$'};
+const common = {
+  dataset: id, path: id,
+  asOf: {type: 'integer', minimum: 0, maximum: 999999999}
+};
+const fields = ['id','kind','known','occurred','text','by','refs','rule','state'];
+const delta = ['before','after','change'];
+const whereFields = ['id','kind','change'];
+const object = (properties, required = Object.keys(properties)) =>
+  ({type:'object', properties, required, additionalProperties:false});
+
+export const requestSchema = {
+  oneOf: [
+    object({...common, claim:id}),
+    object({...common, record:id}),
+    ...[false,true].map(compare => {
+      const select = {type:'array', minItems:1, uniqueItems:true,
+        items:{enum:columns(compare)}};
+      const where = object({
+        field:{enum:whereFields.filter(f => compare || f !== 'change')}, value:id
+      });
+      const props = {...common, select, ...(compare ? {without:id} : {})};
+      return object({...props, where}, Object.keys(props));
+    })
+  ]
+};
+
+function columns(compare) {
+  return compare ? [...fields.slice(0,-1), ...delta] : fields;
+}
+
+function requireThat(ok, message) {
+  if (!ok) throw new SyntaxError(message);
+}
+
+function validId(value) {
+  return typeof value === 'string' && new RegExp(id.pattern).test(value);
+}
+
+function exact(value, names) {
+  requireThat(value && Object.getPrototypeOf(value) === Object.prototype &&
+    Object.keys(value).length === names.length &&
+    names.every(k => Object.hasOwn(value,k)), 'Unexpected or missing fields');
+}
+
+export function normalize(input) {
+  requireThat(input && typeof input === 'object', 'Expected a query object');
+  const {dataset,path,asOf} = input;
+  requireThat(validId(dataset) && validId(path), 'Invalid dataset or path');
+  requireThat(Number.isSafeInteger(asOf) && asOf >= 0 && asOf <= common.asOf.maximum,
+    'Expected an integer cutoff from 0 to 999999999');
+  const q = {dataset,path,asOf};
+  for (const key of ['claim','record']) {
+    if (Object.hasOwn(input,key)) {
+      exact(input,[...Object.keys(q),key]);
+      requireThat(validId(input[key]), 'Invalid target');
+      return {...q,[key]:input[key]};
+    }
+  }
+  const compare = Object.hasOwn(input,'without');
+  const options = columns(compare);
+  requireThat(Array.isArray(input.select), 'Expected a field list');
+  const select = Array.from(input.select);
+  requireThat(select.length && select.length === new Set(select).size &&
+    select.every(f => options.includes(f)), 'Choose distinct fields from ' + options.join(', '));
+  q.select = select;
+  if (compare) {
+    requireThat(validId(input.without), 'Invalid record');
+    q.without = input.without;
+  }
+  if (Object.hasOwn(input,'where')) {
+    exact(input.where,['field','value']);
+    const {field,value} = input.where;
+    requireThat(whereFields.includes(field) && options.includes(field) && validId(value),
+      'Expected id, kind or a comparison change and a quoted identifier');
+    q.where = {field,value};
+  }
+  exact(input,Object.keys(q));
+  return q;
+}
+
+export function parse(text) {
+  requireThat(typeof text === 'string' && text.length <= 4096,'Expected at most 4096 characters');
+  const tokens = text.match(/[A-Za-z0-9-]+|'[a-z][a-z0-9-]*'|[^\s]/g) || [];
+  let i = 0;
+  function accept(word) {
+    if (tokens[i]?.toUpperCase() !== word) return false;
+    i++;
+    return true;
+  }
+  const need = word => requireThat(accept(word), 'Expected ' + word + ' at token ' + (i+1));
+  const take = () => tokens[i++];
+  const q = {};
+  if (accept('SELECT')) {
+    q.select = [];
+    if (!accept('*')) {
+      do { q.select.push(take()?.toLowerCase()); } while (accept(','));
+    }
+    need('FROM');
+  } else {
+    if (accept('REVIEW')) q.claim = take();
+    else if (accept('IMPACT')) q.record = take();
+    else throw new SyntaxError('Start with SELECT, REVIEW or IMPACT');
+    need('IN');
+  }
+  q.dataset = take();
+  need('ON');
+  q.path = take();
+  need('AS');
+  need('OF');
+  const n = take();
+  requireThat(/^(0|[1-9][0-9]{0,8})$/.test(n), 'Invalid cutoff');
+  q.asOf = Number(n);
+  if (q.select && accept('WITHOUT')) q.without = take();
+  if (q.select?.length === 0) q.select = columns(Boolean(q.without));
+  if (q.select && accept('WHERE')) {
+    const field = take()?.toLowerCase();
+    need('=');
+    const raw = take();
+    requireThat(/^'[a-z][a-z0-9-]*'$/.test(raw), 'Quote the filter value with single quotes');
+    q.where = {field, value:raw.slice(1,-1)};
+  }
+  accept(';');
+  requireThat(i === tokens.length, 'Expected the end of one statement');
+  return normalize(q);
+}
+
+export function format(input) {
+  const q = normalize(input);
+  const start = q.select ? 'SELECT ' + q.select.join(', ') + ' FROM ' :
+    (q.record ? 'IMPACT ' + q.record : 'REVIEW ' + q.claim) + ' IN ';
+  return start + q.dataset + ' ON ' + q.path + ' AS OF ' + q.asOf +
+    (q.without ? ' WITHOUT ' + q.without : '') +
+    (q.where ? ' WHERE ' + q.where.field + " = '" + q.where.value + "'" : '');
+}

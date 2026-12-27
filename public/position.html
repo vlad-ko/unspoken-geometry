@@ -148,7 +148,7 @@ h2{font-size:26px}
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 36" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#ff9cd8" transform="rotate(-40 20 18)"/><circle cx="20" cy="18" r="2.5" fill="white"/></svg>Unspoken Geometry</div>
 <nav><a href="depth.html">The porch light</a><button id="help" class="outline">How to read</button></nav></header>
 <main>
-<section class="row intro"><div><div class="kicker">Study 04 &nbsp; / &nbsp; Negotiation</div><h1>Room to move</h1><p>Change one word on turn 2. See what it costs 17 turns later.</p></div>
+<section class="row intro"><div><div class="kicker">Study 04 &nbsp; / &nbsp; Negotiation &nbsp; · &nbsp; Synaplicity</div><h1>Room to move</h1><p>Change one word on turn 2. See what it costs 17 turns later.</p></div>
 <div class="switch" role="group" aria-label="Change the buyer’s reply on turn 2"><button id="book">Book Friday.</button><button id="hold">Hold Friday.</button></div></section>
 <section class="panel"><div class="main">
 <div class="left"><div class="art">
@@ -159,11 +159,12 @@ h2{font-size:26px}
 <div class="speech" aria-live="polite"><div class="row"><small id="speaker"></small><span id="signal"></span></div>
 <div id="phrase"></div><p id="meaning"></p></div></div>
 <div id="aside"><small>Buyer’s launch plans</small><div class="tally"><b id="total"></b><p id="scope"></p></div><div id="routes"></div><div id="reason"></div>
-<label id="prooflabel"><input type="checkbox" id="proof" checked> Accept the vendor’s staffing claim</label></div>
+<label id="prooflabel"><input type="checkbox" id="proof" checked> Use the vendor’s staffing report</label></div>
 </div>
 <div class="transport"><div class="inline"><button id="prev" aria-label="Previous turn">❮</button><button id="play" aria-label="Replay">↻</button><button id="next" aria-label="Next turn">❯</button></div><div id="steps"></div><small id="count"></small></div>
 </section>
 <section class="row" id="result"><div><h3 id="summary"></h3><p id="detail"></p></div><button id="compare"></button></section>
+<section id="evidence"></section>
 <section id="trace"><div class="row"><h2>Trace the position</h2><button id="start" class="outline">From the start</button></div><p id="story"></p><div id="chain"></div></section>
 <details><summary>Read the conversation so far</summary><div id="list"></div></details>
 <footer>Fictional scenario · Only the three listed plans are counted. A buyer can still pause or walk away.<a href="depth.html">Explore the porch light →</a></footer>
@@ -173,9 +174,11 @@ h2{font-size:26px}
 <p><b class="blue">Blue size</b> tracks how many listed plans remain possible. Each thread represents one plan. A break marks a closed route. Gold dashes mean a pending decision or an unverified claim. Tap a thread for its evidence.</p>
 <p><b class="pink">Pink reach</b> marks an explicitly worded demand for speed or approval. A blue arrow bends away when a question redirects a demand. Watch whether any plan disappears. Look at turns 11 and 12. We have no recording, and no measure of anger, intent or dominance.</p>
 <p><b>Gold turns</b> point to evidence already available. A proposal is distinct from acceptance. Only the date rule and an on-site staffing constraint can close paths here. Try contesting the final claim.</p>
-<p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p></dialog>
+<p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p>
+<p><b>Evidence check.</b> Choose a line to see what would lose support without it. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
 <script type="module">
-import {replay,length} from './position.mjs';
+import {inspector,planCheck} from './evidence.mjs';
+import {inspectBooking,replay,length} from './position.mjs';
 const $=id=>document.getElementById(id), pad=i=>String(i).padStart(2,'0');
 const canvas=$('field'),c=canvas.getContext('2d'),tau=2*Math.PI;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -366,8 +369,18 @@ function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true)}
 function go(i,option=related(i),auto=false){
   const forward=i===at+1;at=i;picked=option;if(!auto)stop();render(forward);
 }
+const updateEvidence=inspector($('evidence'),stop);
 function render(animate){
   snap=replay(at,reply,$('proof').checked);
+  const session=inspectBooking(snap);
+  updateEvidence({
+    sources:snap.rows.map(r=>({id:'t'+r.i,label:'T'+pad(r.i)+' · '+phrase(r)})),
+    focus:'t'+at,
+    run:id=>id==='t19'?session.comparison:session.read.impact(id),
+    explain:planCheck,
+    follow:i=>{select(i);$('aside').scrollIntoView({block:'nearest'});}
+  });
+  $('evidence').querySelector('.badge').textContent=snap.pendingProof?'Synaplicity / Separate check from the full transcript':'Synaplicity / Evidence check';
   const r=snap.row,book=reply==='book',last=at===length;
   $('book').setAttribute('aria-pressed',book);$('hold').setAttribute('aria-pressed',!book);
   $('total').textContent=snap.remaining+' / 3';
@@ -383,7 +396,7 @@ function render(animate){
   });
   link.title='Inspect the related plan';
   p.append(r.text.slice(r.end)+'”');
-  const backup=book?'“Book” released Monday at noon.':'“Hold” kept Monday in reserve.';
+  const backup=snap.released?'“Book” released Monday at noon.':'“Hold” kept Monday in reserve.';
   $('meaning').textContent=at===9?snap.options[1].why:last?
     backup+' '+(snap.pendingProof?'Friday with the buyer’s crew still needs verification.':
     'If the vendor is right, only its $8,000 crew can cover Friday. No fee has been accepted.'):r.reason;
