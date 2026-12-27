@@ -8,8 +8,9 @@ import {planCheck,readingCheck} from '../public/evidence.mjs';
 
 const digest = contents => createHash('sha256').update(contents).digest('hex');
 
-test('the reader matches the two pinned Synaplicity source files', () => {
+test('the browser modules match the pinned Synaplicity source files', () => {
   const files = {
+    'history.mjs':'187e51a45c7f1c7cee1371c55372f836cbf4c01d558a92838e70e2bd55c0e061',
     'language.mjs':'90b16de4e43cf9336bca0c001f024766e219732262b8ec6eda19bb7093de602d',
     'query.mjs':'34b58f9a5962bbb4a2745705e783588ba87e2ac7feb14271c809f2f9bd1aa384'
   };

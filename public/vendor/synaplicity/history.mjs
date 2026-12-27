@@ -1,0 +1,116 @@
+import {reader} from './query.mjs';
+import {normalize} from './language.mjs';
+
+const format = 'synaplicity/history-v1';
+function check(ok, message = 'Invalid history') {
+  if (!ok) throw new Error(message);
+}
+function fields(value, names) {
+  check(value && Object.getPrototypeOf(value) === Object.prototype &&
+    Object.keys(value).every(k => names.includes(k) && value[k] !== undefined), 'Unexpected history fields');
+}
+
+// Hold new IDs separately until every reference in the batch has passed.
+function validateRows(records, earliest, existing) {
+  const pending = new Map();
+  const kindOf = id => pending.get(id) ?? existing.get(id);
+  check(Array.isArray(records) && records.length > 0, 'Empty revision');
+  for (const row of records) {
+    fields(row,['id','known','kind','refs','occurred','data']);
+    const {id,known,kind,occurred,data,refs=[]} = row;
+    check(Number.isSafeInteger(known) && known >= earliest && known <= 999999999,
+      'Disclosures must be in order');
+    earliest = known;
+    check(occurred == null || Number.isSafeInteger(occurred));
+    fields(data,['by','text','rule','value','requires','supports','about']);
+    check(typeof id === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(id) && !kindOf(id),
+      'Invalid or duplicate record ID');
+    check(['source','assumption','derived','reading','claim'].includes(kind));
+    check(typeof data.text === 'string' && typeof data.by === 'string');
+    if ('value' in data) check(data.value === null || Number.isFinite(data.value) ||
+      ['boolean','string'].includes(typeof data.value));
+    if (data.rule != null) check(kind === 'derived' && typeof data.rule === 'string' && data.rule);
+    if ('requires' in data) check(Array.isArray(data.requires) && Array.from(data.requires).every(kindOf),
+      'Missing disclosure requirement');
+    check(Array.isArray(refs) && new Set(refs).size === refs.length &&
+      Array.from(refs).every(key => kindOf(key) && kindOf(key) !== 'claim'), 'Missing or invalid premise');
+    check(['derived','reading'].includes(kind) ? refs.length > 0 : !refs.length);
+    check(!('supports' in data && 'about' in data));
+    for (const k of ['supports','about']) {
+      if (k in data) check(kind !== 'claim' && kindOf(data[k]) === 'claim', 'Unknown claim');
+    }
+    pending.set(id,kind);
+  }
+  return pending;
+}
+
+// Revisions start at one within each history. A fork shares a prefix by ID.
+export function history(dataset, unit) {
+  normalize({dataset,path:'root',asOf:0,select:['id']});
+  check(typeof unit === 'string' && unit.trim().length > 0);
+  const commits = [];
+  const heads = new Map();
+  const indexes = new Map();
+
+  function at(revision) {
+    check(Number.isSafeInteger(revision) && revision > 0 && revision <= commits.length,
+      'Unknown revision');
+    return commits[revision - 1];
+  }
+  function chain(revision) {
+    const batches = [];
+    while (revision !== null) {
+      const batch = at(revision);
+      batches.push(batch.records);
+      revision = batch.parent;
+    }
+    return batches.reverse().flat();
+  }
+  function append(input) {
+    fields(input,['path','parent','records']);
+    const {path,parent,records} = input;
+    normalize({dataset,path,asOf:0,select:['id']});
+    const first = commits.length === 0;
+    const fork = !first && !heads.has(path);
+    if (first) check(parent === null, 'Root requires a null parent');
+    else if (!fork) check(heads.get(path) === parent, 'Stale path revision');
+    const previous = first ? null : at(parent);
+    const batch = structuredClone(records);
+    const index = indexes.get(path) ?? new Map(chain(parent).map(r => [r.id,r.kind]));
+    const added = validateRows(batch, previous?.records.at(-1).known ?? 0, index);
+    const start = fork ? batch[0].known : previous?.start ?? 0;
+    const mode = fork ? 'hypothetical' : previous?.mode ?? 'record';
+    for (const [id,kind] of added) index.set(id,kind);
+    indexes.set(path,index);
+    const revision = commits.push({path,parent,records:batch,start,mode});
+    heads.set(path,revision);
+    return revision;
+  }
+  function view(revision, {rules = new Map(), allow = () => true} = {}) {
+    const {path,mode,start} = at(revision);
+    return {dataset,path,unit,mode,start,revision:dataset+'@'+revision,
+      records:structuredClone(chain(revision)),rules:new Map(rules),allow};
+  }
+  function query(revision, options) {
+    const snapshot = view(revision,options);
+    return reader((name,path) =>
+      name === dataset && path === snapshot.path ? snapshot : null);
+  }
+  function commit(revision) {
+    const {path,parent,records} = at(revision);
+    return {path,parent,records:structuredClone(records)};
+  }
+  function toJSON() {
+    return {format,dataset,unit,commits:commits.map((_,i)=>commit(i+1))};
+  }
+  return Object.freeze({append,commit,view,query,toJSON,head:path=>heads.get(path) ?? null,
+    get size(){return commits.length;}});
+}
+
+export function restore(packet) {
+  fields(packet,['format','dataset','unit','commits']);
+  check(packet.format === format && Array.isArray(packet.commits),'Unknown history format');
+  const store = history(packet.dataset,packet.unit);
+  for (const entry of packet.commits) store.append(entry);
+  return store;
+}

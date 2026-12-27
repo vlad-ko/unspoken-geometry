@@ -9,18 +9,14 @@ const rules = new Map([
   ['staffing-v1', ([site, staff]) => site === 'onsite' && staff === 'absent' ? true : null]
 ]);
 
-export function booking(turns, reply, acceptReport) {
-  const at = turns.length;
-  const path = at === 1 ? 'opening' : reply;
+export function bookingRecords(turns) {
   const records = [];
-  const source = new Map();
   const id = i => 't' + i;
   function derive(key, known, text, refs, rule = null) {
     records.push({id:key, known, kind:'derived', refs,
       data:{text, by:'Scenario rules', rule}});
   }
   for (const row of turns) {
-    source.set(id(row.i), row);
     records.push({id:id(row.i), known:row.i, kind:'source',
       data:{text:row.text, by:row.who, value:row.act}});
     if (row.i === 2) derive('booked',2,'The buyer requested a booking.',['t2'],'booking-v1');
@@ -31,7 +27,16 @@ export function booking(turns, reply, acceptReport) {
     }
   }
 
-  const read = studyReader('booking',path,at,records,rules,path === 'hold' ? 'hypothetical' : 'record');
+  return records;
+}
+
+export function booking(turns, reply, acceptReport, saved) {
+  const at = turns.length;
+  const path = at === 1 ? 'opening' : reply;
+  const source = new Map(turns.map(row=>['t'+row.i,row]));
+  const records = saved?.records ?? bookingRecords(turns);
+  const read = studyReader('booking',path,at,records,rules,
+    path === 'hold' ? 'hypothetical' : 'record',saved?.revision);
   const result = read.select();
   const evidence = result.rows.filter(r => r.kind === 'source').map(r => source.get(r.id));
   const hasReport = source.has('t19');

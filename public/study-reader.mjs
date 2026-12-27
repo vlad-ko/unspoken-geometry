@@ -2,10 +2,10 @@
 // No user credentials, server or mutable global cursor are involved.
 import { reader } from './vendor/synaplicity/query.mjs';
 
-export function studyReader(dataset, path, at, records, rules = new Map(), mode = 'record') {
+export function studyReader(dataset, path, at, records, rules = new Map(), mode = 'record', revision = dataset + '-v1') {
   const request = {dataset, path, asOf:at};
   const view = {
-    revision:dataset + '-v1', unit:dataset === 'porch' ? 'disclosure' : 'turn',
+    revision, unit:dataset === 'porch' ? 'disclosure' : 'turn',
     start:1, mode, records, rules, allow:() => true
   };
   const run = reader((name, branch, cutoff) =>

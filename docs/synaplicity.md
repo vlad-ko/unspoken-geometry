@@ -22,7 +22,7 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 ## What runs where
 
-[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/ad812dbb89c545054bdbb2c48c747a9b4daeaace/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/4cf094c910e95df3f627237751a660b12b8bdfd7/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
 
 | Operation | Use in the studies |
 | --- | --- |
@@ -34,21 +34,31 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 [booking.mjs](../public/booking.mjs) registers the fictional rules and maps results to plans. [porch.mjs](../public/porch.mjs) maps disclosure order and the chosen interpretation settings to a path. For example, `week-none-notes` means last week’s timer, no simulated pitch and readings visible. An address such as `light.0` on the canvas becomes `light-0` in the query. A reading flagged for review remains a human interpretation.
 
-The reader operates on in-memory data. Reloading resets the study. The cutoff controls replay. Anyone with the page can read the complete fixture. Keep private transcripts out of the public assets. No service stores edits or predicts what a speaker will say.
+## Save both replies
+
+At turn 19 choose **Hold Friday**. Clear **Use the vendor’s staffing report** and choose turn 2 in the evidence check. Select **Save both paths**. Close the tab and reopen this same address, then select **Reopen**. The hold leaves Monday available. The buyer’s own crew still needs verification. Switch to **Book Friday** and only Monday closes.
+
+The browser keeps one local save per site. **Replace local save** overwrites that slot. **Download JSON** keeps a separate copy, useful when the preview address changes. **Open file** reads the copy into the active view without replacing the local save. The two files you get from separate downloads can therefore coexist. Clearing site data removes the browser copy.
+
+[comparison.mjs](../public/comparison.mjs) writes the first turn once. Book and Hold each supply the rest of the script, with the opening revision as their parent. Both replays hold later words fixed. The report checkbox controls which evidence to use when reading the paths. It never removes the source.
+
+The exported file contains the complete fictional script, even if saved at an earlier turn. Its `history` field is a [Synaplicity history](https://github.com/vlad-ko/synaplicity/blob/4cf094c910e95df3f627237751a660b12b8bdfd7/docs/history.md). The surrounding file carries this study’s edition and cursor, including the selected plan and evidence line. On import the study checks that the sources and rules match this edition before restoring the history. It cannot load arbitrary dialogues or edited records.
+
+[bookmarks.mjs](../public/bookmarks.mjs) handles browser storage and file controls. The browser uses the portable history module and has no SQLite dependency. The porch light still resets on reload. This study has no server, private transcript storage or outcome prediction.
 
 ## Verify the dependency
 
-The two files in `public/vendor/synaplicity/` come from the linked source revision. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
+The three files in `public/vendor/synaplicity/` come from the linked source revision. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
-rev=ad812dbb89c545054bdbb2c48c747a9b4daeaace
-for file in language.mjs query.mjs; do
+rev=4cf094c910e95df3f627237751a660b12b8bdfd7
+for file in language.mjs query.mjs history.mjs; do
   git -C ../synaplicity show "$rev:src/$file" | cmp - "public/vendor/synaplicity/$file" || exit 1
 done
 npm run check
 ```
 
-For an upgrade, review the upstream diff, copy both modules together, then update the revision here and the file digests in [the integration tests](../tests/synaplicity.test.mjs). Keep the replay expectations fixed unless the behavior deliberately changes.
+For an upgrade, review the upstream diff, copy the three modules together, then update the revision here and the file digests in [the integration tests](../tests/synaplicity.test.mjs). Keep the replay expectations fixed unless the behavior deliberately changes.
 
 To compare the data behind every view with the earlier study branch, use a separate checkout.
 

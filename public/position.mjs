@@ -41,11 +41,11 @@ export function statement(i,reply='book'){
 }
 // Rules operate on visible moves only. Each dependency has a role in the derivation.
 // The speaker's final report can be treated as unverified without altering the script.
-export function replay(at,reply='book',acceptReport=true){
+export function replay(at,reply='book',acceptReport=true,history=null){
   statement(at,reply);
   if(typeof acceptReport!=='boolean')throw TypeError('Expected a boolean for the report');
   const turns=Array.from({length:at},(_,i)=>statement(i+1,reply));
-  const session=booking(turns,reply,acceptReport);
+  const session=booking(turns,reply,acceptReport,history?.snapshot(at,reply));
   const {rows,pending,released,blocked,pendingProof,sole,scheduled:schedule}=session;
   const move=key=>rows.find(r=>r.act===key)?.i;
   const request=move('book')||move('hold'), submit=move('submit'),clock=move('clock');
