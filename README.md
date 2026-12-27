@@ -39,6 +39,8 @@ Transcript processing stays in the browser. Exported JSON contains the text and 
 
 ## Research and development
 
+- [Research chapters and controlled variations](docs/chapters/README.md)
+- [Nebula Store concept log](docs/chapters/nebula-store.md)
 - [Project principles and architecture](docs/principles.md)
 - [Research notebook and annotated bibliography](docs/research.md)
 - [Roadmap and experiment design](docs/roadmap.md)
