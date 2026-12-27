@@ -1,0 +1,11 @@
+Buyer: Can we still make Friday?
+Supplier: Yes. The price is the same.
+Buyer: Friday is when the old contract ends.
+Supplier: We can hold the price through Monday.
+Buyer: We have no one on call over the weekend.
+Supplier: Then who signs on Friday?
+Buyer: I can sign today. I need someone to pick up the phone on Saturday.
+Supplier: I thought Friday was the deadline for the signature.
+Buyer: Friday is the last day our old team answers the phone.
+Supplier: If we cover the weekend, could you switch on Monday?
+Buyer: Yes. Put weekend coverage in the contract.

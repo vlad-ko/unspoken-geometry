@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dialogue Visualizer</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0f19;--edge:#303142;--fg:#f4f3fc;--muted:#adaec4;--a:#5bdfdf;--b:#ff97cc;font:15px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}main{max-width:1220px;margin:auto;padding:20px 4vw 24px}
+header,nav,.top,.row,.transport,.names,.agreement,.chooser,.scale{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header,.top,.row,.chooser{flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:18px}
+h1{font-size:clamp(21px,3vw,28px);letter-spacing:-1.2px;font-weight:600}em{font-style:normal;color:#b5a4ff;font-weight:400}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select,textarea,input[type=text],#title{padding:9px 13px;background:#191a29;border:1px solid #373849;border-radius:9px}
+button,select,summary,input[type=range]{cursor:pointer}
+button:hover:enabled,select:hover{border-color:#adaec4}button:disabled{opacity:.38;cursor:default}
+button,select{min-height:42px;font-size:14px}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.top{margin:18px 0}.over,#status,footer,.sub,details p{color:var(--muted);font-size:13px}
+.over{letter-spacing:1.3px;text-transform:uppercase;font-size:11px}
+.chooser{min-width:0;justify-content:start}.chooser select{max-width:min(70vw,375px)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,30%);gap:clamp(24px,3.5vw,56px)}
+.sky{position:relative;overflow:hidden;border-radius:16px;background:#080916;padding:20px 0 22px}
+#field{width:100%;height:clamp(254px,33vw,438px);display:block}
+.names,.caption{position:absolute;left:0;right:0;pointer-events:none}
+.names{top:15px;padding:0 18px}.names span{max-width:47%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left{--voice:var(--a)}.right{--voice:var(--b)}
+.person{font-weight:550;color:var(--voice);font-size:14px;overflow-wrap:anywhere}
+.person:before{display:inline-block;content:"";width:8px;height:8px;background:currentColor;margin:0 9px 1px 1px;border-radius:50%}
+.right.person:before{border-radius:1px;transform:rotate(45deg)}
+.caption{text-align:center;bottom:13px;font-size:13px;color:#d7cfea;letter-spacing:.4px}
+.transport{margin:15px 0 18px}.track{flex:1;min-width:0;display:grid;gap:1px}.track .over{text-align:center}
+input[type=range]{width:100%;margin:0;accent-color:var(--voice,#b8a6ff);height:26px}
+#prev,#next,#close{font-size:24px;line-height:1;width:44px}#play,.primary{min-width:78px;font-weight:600;background:#c4b7ff;color:#171428}
+.quotes{display:grid;gap:14px}.quotes>div{display:grid;grid-template-columns:20% 1fr;gap:15px;overflow-wrap:anywhere}
+.quotes p{font-size:clamp(16px,1.6vw,19px);line-height:1.4}.quotes .person{padding-top:3px}
+aside{min-width:0}h2{font-size:20px;letter-spacing:-.5px;margin-bottom:4px}
+#ratings section,details,.agreement{padding-top:14px;margin-top:16px;border-top:1px solid var(--edge)}
+#ratings label{display:block;margin-top:10px}.scale, .agreement{font-size:14px}
+output{font-size:13px;color:var(--voice)}
+summary{font-size:14px}details p{margin-top:9px}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--edge)}
+dialog{width:min(490px,92vw);padding:24px;border-radius:14px;border:1px solid var(--edge);background:var(--bg);color:inherit}
+dialog::backdrop{background:#01020ac9}dialog label,.sub{display:block;margin-top:12px}
+textarea,#title{margin-top:6px;display:block;width:100%}textarea{resize:vertical}
+#warning{margin:12px 0;color:#ffb28e}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}#field{height:clamp(235px,55vw,375px)}.top{gap:6px}#ratings{display:grid;grid-template-columns:1fr 1fr;gap:22px}}
+@media(max-width:520px){main{padding:13px 14px 22px}.transport{gap:6px}.over{letter-spacing:.65px}.chooser select{max-width:62vw}nav{gap:6px}header{padding-bottom:12px}.top{margin:12px 0}#ratings{grid-template-columns:1fr;gap:0}.quotes>div{grid-template-columns:24% 1fr;gap:9px}button,select{min-height:44px}input[type=range]{height:34px}.caption{bottom:9px}.names{top:10px}dialog{padding:16px}}
+
+</style>
+</head>
+<body>
+<main>
+<header><h1>Dialogue <em>Visualizer</em></h1>
+<nav><button id="add">+ New dialogue</button><button id="save">Export JSON</button></nav></header>
+<div class="top">
+<label class="chooser"><span class="over">Dialogue</span><select id="pick"></select></label>
+<span id="status"></span>
+</div>
+<div class="workspace">
+<section class="stage" aria-label="Conversation playback">
+<div class="sky">
+<canvas id="field" role="img" aria-label="Conversation"></canvas>
+<div class="names"><span class="left person"></span><span class="right person"></span></div>
+<div class="caption" id="position"></div>
+</div>
+<div class="transport">
+<button id="play">Play</button><button aria-label="Previous exchange" id="prev">‹</button>
+<label class="track"><span class="over" id="count"></span><input id="time" type="range" min="1" value="1"></label>
+<button aria-label="Next exchange" id="next">›</button>
+</div>
+<div class="quotes" aria-live="polite">
+<div><span class="left person"></span><p id="line0"></p></div>
+<div><span class="right person"></span><p id="line1"></p></div>
+</div>
+</section>
+<aside>
+<h2>Your reading</h2>
+<p class="sub">Adjust each voice independently. Leave anything you can’t tell unmarked.</p>
+<label class="agreement">Shared history <select id="history" aria-label="Shared history across the dialogue"></select></label>
+<div id="ratings"></div>
+<label class="agreement">Agreement <select id="agree"></select></label>
+<details open><summary>How to read the shapes</summary>
+<p>Feeling heard draws each voice toward the center. Intensity makes it larger. The brighter the bridge, the more both feel heard. Earlier exchanges leave faint branches. Gold arcs trace shared history across the whole conversation.</p>
+<p>Agreement has its own label. It never moves the shapes. An unmarked voice uses a default position or size. A missing “felt heard” rating hides the current bridge.</p>
+</details>
+</aside>
+</div>
+<footer>Local session · Your edits stay in this tab until you close or reload it. Export to keep a copy. JSON includes the conversation.</footer>
+</main>
+<dialog id="new">
+<form id="entry">
+<div class="row"><h2>New dialogue</h2><button type="button" id="close" aria-label="Close">×</button></div>
+<p class="sub">Paste alternating lines from two speakers. Each pair becomes an exchange. Ratings start blank.</p>
+<label>Title<input id="title" maxlength="60" placeholder="My conversation"></label>
+<label>Transcript<textarea id="text" rows="7" placeholder="Lee: Can we talk?&#10;Robin: I’m listening."></textarea></label>
+<p id="warning" role="alert"></p>
+<div class="row"><button type="button" id="load">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary">Create</button></div>
+<p class="sub">Up to 200 exchanges. Use fictional or consented, de-identified text.</p>
+</form>
+</dialog>
+<script>
+// The model deliberately has no NLP dependencies. Each rating belongs to a reader.
+(function (scope) {
+  'use strict';
+  const positions = ['Unmarked', 'Disagree', 'Mixed', 'Agree'];
+  const levels = ['Unmarked', 'Very low', 'Low', 'Moderate', 'High', 'Very high'];
+  const limit = 200;
+  const fail = message => { throw new Error(message); };
+  function string(value, max) {
+    if (typeof value !== 'string' || !value.trim() || value.length > max)
+      fail('Expected nonempty text of up to ' + max + ' characters.');
+    return value.trim();
+  }
+  function pair(values, check) {
+    if (!Array.isArray(values) || values.length !== 2) fail('Expected a pair.');
+    return values.map(check);
+  }
+  function rating(value) {
+    if (value === null || (Number.isInteger(value) && value >= 1 && value <= 5)) return value;
+    fail('Choose 1 to 5 or leave the rating unmarked.');
+  }
+  function validate(doc) {
+    if (doc?.version !== 1) fail('Expected a Dialogue Visualizer version 1 file.');
+    const title = string(doc.title, 60);
+    const speakers = pair(doc.speakers, s => string(s, 32));
+    if (speakers[0] === speakers[1]) fail('Give each speaker a different name.');
+    if (!Array.isArray(doc.exchanges) || !doc.exchanges.length || doc.exchanges.length > limit)
+      fail('Use 1 to ' + limit + ' exchanges.');
+    const exchanges = doc.exchanges.map(turn => {
+      if (!positions.includes(turn?.position)) fail('Unknown agreement label.');
+      return { lines: pair(turn.lines, s => string(s, 1000)), heard: pair(turn.heard, rating),
+        intensity: pair(turn.intensity, rating), position: turn.position };
+    });
+    return { version: 1, title, speakers, sharedHistory: rating(doc.sharedHistory ?? null), exchanges };
+  }
+  function parse(text, title = 'My conversation') {
+    const entries = text.split(/\r?\n/).filter(s => s.trim()).map((line, i) => {
+      const split = line.indexOf(':');
+      if (split < 1 || !line.slice(split + 1).trim()) fail('Use Name: message on line ' + (i + 1) + '.');
+      return [line.slice(0, split).trim(), line.slice(split + 1).trim()];
+    });
+    if (!entries.length || entries.length % 2) fail('Each exchange needs a message and a reply.');
+    const speakers = [entries[0][0], entries[1][0]], exchanges = [];
+    entries.forEach(([name, message], i) => {
+      if (name !== speakers[i % 2]) fail('Expected ' + speakers[i % 2] + ' on line ' + (i + 1) + '.');
+      if (i % 2) exchanges.push({ lines: [entries[i-1][1], message], heard: [null, null],
+        intensity: [null, null], position: 'Unmarked' });
+    });
+    return validate({ version: 1, title, speakers, exchanges });
+  }
+  // Default geometry for an unknown side is only a placeholder. Suppress links
+  // until both sides are marked. Agreement never enters the geometry.
+  function metrics(turn) {
+    const scaled = a => a === null ? null : (a - 1) / 4;
+    const [left, right] = turn.heard.map(scaled);
+    const radius = turn.intensity.map(i => i === null ? 80 : 65 + 43 * scaled(i));
+    const offset = [left, right].map(s => s === null ? 107 : 158 - 113 * s);
+    const link = left === null || right === null ? null : Math.min(left, right);
+    return { offset, radius, link };
+  }
+  scope.Dialogue = { parse, validate, metrics, levels, positions };
+})(globalThis);
+
+</script>
+<script>
+// Fictional scenes. Values illustrate one reader's interpretation.
+globalThis.examples = [
+  ['Old friends', ['Sam','Jo'], [
+    ['You took the job? I thought we were opening the studio together.', 'I tried calling you three times. You never picked up.', 2,2,4,4,1],
+    ['You told everyone else first!', 'Because everyone else actually called me back!', 1,1,5,5,1],
+    ['I found out at dinner, Jo. I had to sit there and pretend I knew.', 'Oh. In front of the whole table?', 4,2,4,3,1],
+    ['Yeah. I still think you should’ve waited. But I left you hanging for weeks.', 'I needed an answer. And you deserved to hear it from me.', 5,5,4,4,1],
+    ['I’m still mad at you. Coffee tomorrow?', 'Absolutely. And I’m still taking the job.', 5,5,3,3,2]
+  ]],
+  ['Relationship', ['Ari','Kit'], [
+    ['I wanted one evening with just us.', 'Fine, I’ll cancel the reservation.', 1,2,3,2,3],
+    ['You’re agreeing to cancel it, but do you understand why I’m upset?', 'I thought you just didn’t like the place.', 2,2,4,2,2],
+    ['You invited people before we even talked about it.', 'I made a decision about our time without asking you.', 5,3,3,2,3],
+    ['Yes. And I know how much you wanted us to see them.', 'I did. Could we keep Friday for us and invite them Saturday?', 5,5,2,3,3]
+  ]],
+  ['Sales call', ['Buyer','Seller'], [
+    ['We have to be live in June.', 'We can do June. Let me show you the enterprise plan.', 2,3,2,3,3],
+    ['Absolutely. I’ll take a look.', 'Great, I’ll put us down for a demo.', 1,4,1,3,3],
+    ['Before that, who handles migration? My team has no spare time.', 'I’ve been pitching features. Your worry is who’s going to do the work.', 4,3,3,2,2],
+    ['Exactly. If we have to staff it, we’re out.', 'Then the standard plan won’t work. Let’s price a managed migration.', 5,5,3,3,2]
+  ]],
+  ['Traffic', ['Driver A','Driver B'], [
+    ['Hey! You cut me off!', 'You sped up!', 1,1,5,5,1],
+    ['I had to slam on the brakes!', 'Then back off!', 1,1,5,5,1],
+    ['Forget it.', 'Whatever.', 1,1,2,2,2]
+  ]],
+  ['Human and AI', ['Reader','AI'], [
+    ['Give me an honest opinion on this idea.', 'It’s brilliant. I wouldn’t change a thing.', 1,null,2,4,3],
+    ['You said that about my last three ideas.', 'You’re absolutely right!', 1,null,3,4,3],
+    ['What’s the biggest flaw?', 'A quiet voice can sound calm even when the person is furious.', 4,null,2,2,1],
+    ['Exactly. So let me correct the interpretation.', 'Yes. I’d leave the feeling unmarked until you choose it.', 5,null,3,2,3]
+  ]]
+].map(([title, speakers, turns], index) => Dialogue.validate({
+  version: 1, title, speakers, sharedHistory: [5, 5, 2, 1, null][index],
+  exchanges: turns.map(([a,b,h1,h2,i1,i2,p]) => ({
+    lines: [a,b], heard: [h1,h2], intensity: [i1,i2], position: Dialogue.positions[p]
+  }))
+}));
+
+</script>
+<script>
+// Canvas renderer. Coordinates are in scene units centered on the midpoint.
+globalThis.createField = function (c) {
+const x=c.getContext('2d');
+const colors=['#339cff','#f3883b','#5dc977','#eb77b1','#9b79ec','#3ab9b1'];
+const ink='#080916',paper='#fcfaff';
+let w,h,ratio,v,history=[],request,prior;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function size(){
+ const b=c.getBoundingClientRect();w=b.width;h=b.height;ratio=Math.min(2,devicePixelRatio||1);
+ c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
+ if(v)draw();
+}
+const pi=Math.PI,tau=2*pi,{sin,cos,pow,sqrt}=Math;
+let seed=1973;
+function rnd(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+const dust=Array.from({length:850},()=>[rnd(),rnd(),rnd(),rnd()]);
+const haze=Array.from({length:1550},()=>[rnd()*tau,rnd(),rnd(),rnd()]);
+function dot(a,b,r,col,opacity){
+ x.fillStyle=col;x.globalAlpha=opacity;x.beginPath();x.arc(a,b,r,0,tau);x.fill()
+}
+function fog(a,b,r,col,opacity){
+ const g=x.createRadialGradient(a,b,0,a,b,r);
+ g.addColorStop(0,col);g.addColorStop(1,'transparent');
+ x.globalAlpha=opacity;x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)
+}
+function fiber(a,b,d,e,f,g,i,j,col,opacity,width){
+ x.strokeStyle=col;x.lineWidth=width;x.globalAlpha=opacity;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(d,e,f,g,i,j);x.stroke()
+}
+function draw(){
+ if(!w||!h)return;
+ const [aOffset,bOffset,aRadius,bRadius,sync,known,t]=v,phase=.76*t;
+ const S=Math.min(w/657,h/373),mx=w/2,my=h/2;
+ const tilt=16*cos(phase+.8),split=(aOffset+bOffset)/2;
+ const left=[-aOffset,-tilt],right=[bOffset,tilt];
+ const [blue,,,pink,purple,aqua]=colors;
+ x.setTransform(ratio,0,0,ratio,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ x.fillStyle=ink;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='lighter';
+ for(let [a,b,z,k] of dust){x.globalAlpha=.08+z*z*.52;x.fillStyle=k<.65?purple:k<.83?blue:paper;x.fillRect(w*a,h*b,z*.96+.23,z*.96+.23)}
+ x.translate(mx,my);x.scale(S,S);
+ const A=1/S;
+ fog(0,0,288,purple,.11);
+ const grad=x.createLinearGradient(-split-45,0,split+45,0);
+ grad.addColorStop(0,aqua);grad.addColorStop(.46,blue);grad.addColorStop(.62,purple);grad.addColorStop(1,pink);
+ // The outer paths encode existing history independently of the current rupture.
+ if(prior>1){
+   const gold='#ffbd61';
+   for(let j=1;j<prior;j++){
+     const scale=1+j*.035;
+     const dy=100+11*j;
+     for(const sign of [-1,1]){
+       const l=left[0]-63*scale,r=right[0]+63*scale;
+       const h1=dy*sign, h2=(dy-13)*sign;
+       const u=l+24, z=r-24;
+       fiber(l,left[1],u,h1*1.36,z,h2*1.36,r,right[1],gold,.16+.046*j,.83*sqrt(A));
+       const f=.18+.155*j+.05*sin(phase*.5+j+sign),m=1-f;
+       const px=m*m*m*l+3*m*m*f*u+3*m*f*f*z+f*f*f*r;
+       const py=m*m*m*left[1]+3*m*m*f*h1*1.36+3*m*f*f*h2*1.36+f*f*f*right[1];
+       dot(px,py,1.25*sqrt(A),gold,.84);
+       fog(px,py,7,gold,.32)
+     }
+   }
+ }
+ function body(side,center,radius,primary,secondary){
+   const [cx,cy]=center,ph=phase+side*1.57;
+   x.save();x.translate(cx,cy);
+   fog(0,0,radius*1.67,secondary,.15);
+   fog(-side*radius*.24,radius*.03,radius*1.05,primary,.13);
+   const roll=.52*side+.31*cos(ph),cr=cos(roll),sr=sin(roll);
+   const stripes=x.createLinearGradient(-radius*.4,-radius,radius*.4,radius);
+   stripes.addColorStop(0,secondary);stripes.addColorStop(.38,primary);stripes.addColorStop(.85,secondary);stripes.addColorStop(1,primary);
+   function xyz(a,b,lift){
+     let sa=sin(a),ca=cos(a),cb=cos(b),sb=sin(b);
+     let X=cb*ca,Y=cb*sa,Z=sb;
+     const wave=sin(3*X+2.8*Z+ph)*cos(3.9*Y-ph*.5)+.43*sin(5*Y+4*X+2*Z+ph);
+     const r=radius*(.98+.245*wave+.056*cos(8*X-4*Y+ph)+lift);
+     const bend=.64*sin(2.7*Y-1.9*X+ph)+.58;
+     let U=r*(X*cos(bend)+Z*sin(bend)),V=r*(Y+.16*sin(X*3+Z+ph));
+     return [U*cr-V*sr,U*sr+V*cr]
+   }
+   for(let k=0;k<=106;k++){
+     const b=pi*(k/106-.5),bloom=pow(.5+.5*cos(12*b+ph),4);
+     x.strokeStyle=stripes;x.lineWidth=(.37+.38*bloom)*Math.sqrt(A);
+     x.globalAlpha=(.10+.21*bloom)*(.65+.35*cos(b));
+     x.beginPath();
+     for(let j=0;j<=144;j++){
+       let [u,z]=xyz(tau*j/144,b,0);
+       if(!j)x.moveTo(u,z);else x.lineTo(u,z);
+     } x.closePath();x.stroke()
+   }
+   for(let k=0;k<20;k++){
+     x.strokeStyle=stripes;x.globalAlpha=.135;x.lineWidth=.49*Math.sqrt(A);x.beginPath();
+     for(let j=0;j<=110;j++){
+       const b=pi*(j/110-.5),q=xyz(k*tau/20+1.24*b,b,.01);
+       if(!j)x.moveTo(...q);else x.lineTo(...q);
+     }x.stroke()
+   }
+   for(const [a,b,k,m] of haze){
+     const pt=xyz(a,pi*(b-.5),(k-.29)*(.12+.39*m*m));
+     dot(...pt,(.21+m*m*.7)*Math.sqrt(A),k>.7?secondary:primary,.16+.65*k)
+   }
+   x.restore()
+ }
+ body(-1,left,aRadius,aqua,blue);
+ body(1,right,bRadius,pink,purple);
+ // A central reference lets you read each person's movement independently.
+ for(let j=-138;j<=138;j+=6)dot(0,j,.55*A,paper,.21);
+ for(let k=0;k<48;k++){
+   const f=k/47-.5,l=left[0]-17+14*sin(8*f+phase),r=right[0]+15+17*cos(10*f+phase);
+   const y1=left[1]+f*142,y2=right[1]+f*127,wiggle=sin(f*6+phase)*96;
+   fiber(l,y1,l+65,wiggle+f*29,r-65,-wiggle+f*63,r,y2,grad,known*(.005+.13*sync),.55*sqrt(A))
+ }
+ // Retain the last 12 nodes per person. A past link keeps its original value.
+ const first=Math.max(0,Math.floor(t)-11);
+ let all=[[],[]];
+ for(let i=first;i<=Math.ceil(t);i++){
+   let born=Math.min(1,Math.max(0,1+t-i)),hot=Math.max(0,1-Math.abs(t-i));
+   const pts=[];
+   for(let s=0;s<2;s++){
+     const sign=s?1:-1,base=s?right:left,co=s?pink:aqua;
+     let a=2.4*i+sign*.7+phase*.13,rad=(.28+.36*sqrt(((i%12)+.4)/12))*(s?bRadius:aRadius);
+     let u=base[0]+rad*cos(a)*sign,y=base[1]+rad*sin(a);
+     let p=[u,y];pts.push(p);
+     let old=all[s],parent=old.length?old[old.length-1]:base;
+     if(old.length)fiber(...parent,parent[0]+26*sign,parent[1]+7,u-19*sign,y+19,u,y,co,born*.57,1.25*sqrt(A));
+     for(let k=0;k<6;k++){
+       let b=a+k*1.047+sin(i+3*k)*.65,len=15+11*(1+sin(i*3+k*4))+8*hot;
+       let ex=u+len*cos(b),ey=y+len*sin(b);
+       let opacity=born*(.22+hot*.49);
+       fiber(u,y,u+cos(b+.7)*len*.5,y+sin(b+.7)*len*.5,ex-7*cos(b-.7),ey-7*sin(b-.7),ex,ey,co,opacity,.76*Math.sqrt(A));
+       dot(ex,ey,.92*Math.sqrt(A),co,opacity);
+       for(let m of [-1,1]){
+         let ox=ex+len*.34*cos(b+m*.6),oy=ey+len*.34*sin(b+m*.6);
+         fiber(ex,ey,ex+5*cos(b),ey+5*sin(b),ox-3*cos(b),oy-3*sin(b),ox,oy,co,opacity*.88,.56*Math.sqrt(A))
+       }
+     }
+     old.push(p)
+   }
+   let [p,q]=pts;
+   let b=33*sin(3.8*i+1)+14*cos(phase+i),len=q[0]-p[0];
+   let past=history[i]?.link,care=hot*sync+(1-hot)*(past??0);
+   let strength=(hot*known*(.12+.81*sync)+(1-hot)*(past==null?0:.035+.28*past))*born;
+   const lineW=(.67+hot*(.52+care*2.5))*sqrt(A);
+   fiber(...p,p[0]+len*.38,b,q[0]-len*.38,-b,...q,grad,strength,lineW);
+   if(hot>0){
+     for(let z=0;z<6;z++){
+        let f=(.13+z*.15),m=1-f;
+        let u=m*m*m*p[0]+3*m*m*f*(p[0]+len*.38)+3*m*f*f*(q[0]-len*.38)+f*f*f*q[0];
+        let y=m*m*m*p[1]+3*m*m*f*b-3*m*f*f*b+f*f*f*q[1];
+        dot(u,y,(.65+care*.79)*sqrt(A),paper,hot*strength)
+     }
+   }
+   for(let s=0;s<2;s++){
+     const pt=pts[s],co=s?pink:aqua,r=(2+hot*2.4)*sqrt(A);
+     fog(...pt,13+12*hot,co,born*(.44+hot*.43));
+     x.save();x.translate(...pt);x.rotate(pi/4);x.fillStyle=paper;x.globalAlpha=born*.95;
+     if(s)x.fillRect(-r,-r,r*2,r*2);else dot(0,0,r, paper,born*.95);x.restore()
+   }
+ }
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+}
+function show(doc,index,instant=false){
+ history=doc.exchanges.map(Dialogue.metrics);
+ prior=doc.sharedHistory;
+ const m=history[index],goal=[...m.offset,...m.radius,m.link??0,Number(m.link!==null),index];
+ cancelAnimationFrame(request);
+ if(!v||instant||reduced.matches||Math.abs(v[6]-index)>1.05){
+   v=goal;draw();return;
+ }
+ const start=performance.now(),from=v.slice();
+ function frame(now){
+   let f=Math.min(1,Math.max(0,(now-start)/780)),z=f*f*(3-2*f);
+   v=goal.map((g,i)=>from[i]+(g-from[i])*z);draw();
+   if(f<1)request=requestAnimationFrame(frame);
+ }
+ request=requestAnimationFrame(frame);
+}
+size();
+new ResizeObserver(size).observe(c);
+return show;
+};
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const show = createField(get('field'));
+  const docs = examples.slice();
+  const builtIns = docs.length;
+  let selected = 0, current = 0, timer = null;
+  const doc = () => docs[selected];
+  const turn = () => doc().exchanges[current];
+  const refs = [];
+  function option(parent, text, value) {
+    const item = document.createElement('option');
+    item.textContent = text;
+    item.value = value;
+    parent.append(item);
+  }
+  docs.forEach((d,i) => option(get('pick'), d.title, i));
+  Dialogue.positions.forEach(s => option(get('agree'), s, s));
+  Dialogue.levels.forEach((s,i) => option(get('history'),s,i));
+  get('history').onchange = e => { doc().sharedHistory = Number(e.target.value) || null; go(current,true); };
+  for (const side of [0,1]) {
+    const section = document.createElement('section');
+    const heading = document.createElement('div');
+    heading.className = (side ? 'right' : 'left') + ' person';
+    section.className = side ? 'right' : 'left';
+    section.append(heading);
+    get('ratings').append(section);
+    for (const key of ['heard', 'intensity']) {
+      const label = document.createElement('label');
+      const scale = document.createElement('span');
+      scale.className = 'scale';
+      const name = key === 'heard' ? 'Felt heard' : 'Intensity';
+      scale.textContent = name;
+      const output = document.createElement('output');
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = 0;
+      input.max = 5;
+      input.step = 1;
+      input.oninput = () => {
+        pause();
+        turn()[key][side] = Number(input.value) || null;
+        render();
+      };
+      scale.append(output);
+      label.append(scale, input);
+      section.append(label);
+      refs.push({ side, key, input, output, name });
+    }
+  }
+  function render(instant = false) {
+    const d = doc(), t = turn(), total = d.exchanges.length;
+    get('pick').value = selected;
+    get('history').value = d.sharedHistory ?? 0;
+    get('status').textContent = selected < builtIns ? 'Fictional scene · Editable interpretation' : 'Local dialogue · Manual ratings';
+    get('time').max = total;
+    get('time').value = current + 1;
+    get('time').disabled = get('play').disabled = total === 1;
+    get('prev').disabled = current === 0;
+    get('next').disabled = current === total - 1;
+    get('count').textContent = (current + 1) + ' of ' + total;
+    get('time').setAttribute('aria-valuetext', 'Exchange ' + get('count').textContent);
+    get('play').textContent = timer !== null ? 'Pause' : current === total-1 && total > 1 ? 'Replay' : 'Play';
+    for (const s of [0,1]) {
+      document.querySelectorAll(s ? '.right.person' : '.left.person').forEach(el => el.textContent = d.speakers[s]);
+      const el = get('line' + s);
+      if (el.textContent !== t.lines[s]) el.textContent = t.lines[s];
+    }
+    get('position').textContent = 'Agreement · ' + t.position;
+    get('agree').value = t.position;
+    const alt = ['Shared history ' + Dialogue.levels[d.sharedHistory ?? 0]];
+    for (const { side, key, input, output, name } of refs) {
+      const v = t[key][side] ?? 0;
+      input.value = v;
+      output.textContent = Dialogue.levels[v];
+      const label = d.speakers[side] + ' · ' + name;
+      input.setAttribute('aria-label', label);
+      input.setAttribute('aria-valuetext', output.textContent);
+      alt.push(label + ' ' + output.textContent);
+    }
+    get('field').setAttribute('aria-label', alt.join('. ') + '. Agreement ' + t.position);
+    show(d, current, instant);
+  }
+  function pause() {
+    clearTimeout(timer);
+    timer = null;
+  }
+  function go(i, instant = false) {
+    pause();
+    current = Math.max(0, Math.min(i, doc().exchanges.length-1));
+    render(instant);
+  }
+  function schedule() {
+    if (current === doc().exchanges.length - 1) { pause(); return; }
+    const length = turn().lines.join(' ').length;
+    timer = setTimeout(() => { current++; schedule(); render(); }, Math.max(3600, length * 46));
+  }
+  get('play').onclick = () => {
+    if (timer !== null) { go(current, true); return; }
+    if (current === doc().exchanges.length-1) current = 0;
+    schedule();
+    render(true);
+  };
+  get('prev').onclick = () => go(current-1);
+  get('next').onclick = () => go(current+1);
+  get('time').oninput = e => go(+e.target.value-1);
+  get('pick').onchange = e => { selected = +e.target.value; go(0, true); };
+  get('agree').onchange = e => { turn().position = e.target.value; go(current, true); };
+  get('save').onclick = () => {
+    const file = new Blob([JSON.stringify(doc(), null, 2)], {type:'application/json'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'dialogue-' + (selected+1) + '.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+  };
+  function insert(item) {
+    selected = docs.push(item)-1;
+    option(get('pick'), item.title, selected);
+    get('new').close();
+    get('entry').reset();
+    go(0, true);
+  }
+  get('add').onclick = () => {
+    go(current,true);
+    get('warning').textContent = '';
+    get('new').showModal();
+  };
+  get('close').onclick = () => get('new').close();
+  get('entry').onsubmit = event => {
+    event.preventDefault();
+    try { insert(Dialogue.parse(get('text').value, get('title').value.trim() || 'My conversation')); }
+    catch (e) { get('warning').textContent = e.message; }
+  };
+  get('load').onclick = () => get('file').click();
+  get('file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    try {
+      if (file.size > 3000000) throw new Error('File exceeds 3 MB.');
+      const loaded = Dialogue.validate(JSON.parse(await file.text()));
+      if (get('new').open) insert(loaded);
+    } catch (e) {
+      get('warning').textContent = e instanceof SyntaxError ? 'This file is not valid JSON.' : e.message;
+    }
+  };
+  render(true);
+})();
+
+</script>
+</body></html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 Dialogue Visualizer contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
