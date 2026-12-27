@@ -29,7 +29,7 @@ These are research questions. No reader results have been collected here. The ex
 
 **Academic research** · [Clark and Schaefer (1987)](https://doi.org/10.1080/01690968708406350) describe how participants establish enough understanding for their current purpose. Their framework leaves open what counts as sufficient evidence in these messages.
 
-**Nebula Store** · Keep exact turns and independent readings. Hiding either reading should leave all three messages untouched.
+**Synaplicity** · Keep exact turns and independent readings. Hiding either reading should leave all three messages untouched.
 
 ## 02 · What counts as a repair?
 
@@ -37,7 +37,7 @@ Start with 01B. Change T3 alone. **02A** · “The porch light?” **02B** · �
 
 **Academic research** · [Dingemanse and colleagues (2015)](https://doi.org/10.1371/journal.pone.0136100) studied how listeners signal trouble across 12 languages. This motivates comparing a partial repeat with a more specific question. It gives us no automatic test of success.
 
-**Nebula Store** · Distinguish a repeated phrase from a reader's proposed link. Check against the separate missed-joke fixture. At turn six, C repeats four selected words from turn four. A and B repeat none. That is a property of the filter. What readers remember remains open.
+**Synaplicity** · Distinguish a repeated phrase from a reader's proposed link. Check against the separate missed-joke fixture. At turn six, C repeats four selected words from turn four. A and B repeat none. That is a property of the filter. What readers remember remains open.
 
 ## 03 · Who was there?
 
@@ -45,7 +45,7 @@ Return to 01B. Reveal a month-old exchange where Kit connects the light with tea
 
 **Academic research** · [Metzing and Brennan (2003)](https://www.psychology.sunysb.edu/sbrennan-/papers/metzbren.pdf) found speaker-specific effects when familiar objects were described differently. Here the listener changes and an outsider interprets the exchange. That extension is a hypothesis.
 
-**Nebula Store** · Record who was present, who later learned about the exchange and when. Dev's presence alone tells us nothing about what Mara may have learned elsewhere.
+**Synaplicity** · Record who was present, who later learned about the exchange and when. Dev's presence alone tells us nothing about what Mara may have learned elsewhere.
 
 ## 04 · A familiar signal changes
 
@@ -53,7 +53,7 @@ Start with 03A. The next morning Kit adds one line. **04A** · “I switched the
 
 **Academic research** · [Wahlheim and Zacks (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6312502/) study how past experience guides perception when events change. Their work suggests testing both helpful reminders and misleading ones. It does not determine anyone's intent here.
 
-**Nebula Store** · The time of the switch, the moment of disclosure and the moment a reader revises a link may all differ. Replay the original reading before showing the revision. See the [worked example](nebula-store.md#the-timer-test).
+**Synaplicity** · The time of the switch, the moment of disclosure and the moment a reader revises a link may all differ. Replay the original reading before showing the revision. See the [worked example](synaplicity.md#the-timer-test).
 
 ## 05 · What does silence add?
 
@@ -61,7 +61,7 @@ Use 04A as a fixed script. First compare two readings of the **same audio** with
 
 **Academic research** · [Templeton and colleagues (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9985966/) found that long gaps related differently to connection among friends and strangers. The people on these cards are fictional. The two durations are experimental choices, with no emotional labels attached.
 
-**Nebula Store** · Keep the source recording, consent scope, edit and measured interval distinguishable. Treat text-only timing as unknown. Use consented performances and keep recordings private.
+**Synaplicity** · Keep the source recording, consent scope, edit and measured interval distinguishable. Treat text-only timing as unknown. Use consented performances and keep recordings private.
 
 ## 06 · Who knows what in a group?
 
@@ -69,7 +69,7 @@ Retain the prior history and fixed timing. Add Dev as a listener to the current 
 
 **Academic research** · [Battiston and colleagues (2020)](https://arxiv.org/abs/2006.01764) survey interactions involving more than two elements. Compare one event carrying its audience with independent pairs. Keep the simpler account if both reproduce the same evidence.
 
-**Nebula Store** · Represent the audience of each event and a reading that depends on several events together. Never expose the private follow-up in Dev's reconstruction of 06A.
+**Synaplicity** · Represent the audience of each event and a reading that depends on several events together. Never expose the private follow-up in Dev's reconstruction of 06A.
 
 ## 07 · Can the shape remember?
 
@@ -79,13 +79,13 @@ Freeze one version of 06. A week later Mara says, “I brought the blue mug.” 
 
 **Academic research** · [Behera and colleagues (2023)](https://doi.org/10.1103/PhysRevX.13.041043) study memory in physical systems, including particle configurations. The analogy suggests a test of spatial recall. Their results do not establish that geometry improves dialogue retrieval.
 
-**Nebula Store** · Explain each route back to source events. If removing the spatial rule preserves recall, leave geometry with the renderer. Test any promising mechanism on a fresh negotiation, simulated session or courtroom scene before considering new infrastructure.
+**Synaplicity** · Explain each route back to source events. If removing the spatial rule preserves recall, leave geometry with the renderer. Test any promising mechanism on a fresh negotiation, simulated session or courtroom scene before considering new infrastructure.
 
 ## How a branch earns its place
 
 Use a short branch such as `research/ch04-timer` for a new comparison. Keep existing branch names intact. Fork from the simplest version that contains the required material. Reference the chapter and parent condition in the draft PR. A research branch can consist entirely of a question and a fictional scene.
 
-Copy the [branch record](branch-record.md) into the PR. Include both the adjacent literature and a [Nebula Store entry](nebula-store.md), even if the conclusion is that no new concept is needed. Log the decision in [issue #2](https://github.com/vlad-ko/unspoken-geometry/issues/2). Keep private readings out of GitHub.
+Copy the [branch record](branch-record.md) into the PR. Include both the adjacent literature and a [Synaplicity entry](synaplicity.md), even if the conclusion is that no new concept is needed. Log the decision in [issue #2](https://github.com/vlad-ko/unspoken-geometry/issues/2). Keep private readings out of GitHub.
 
 Advance when we can name what the simpler comparison missed, replay the simpler version, and explain what would make us drop the added complexity. A negative result can close a branch. Contradictory readings can coexist.
 
