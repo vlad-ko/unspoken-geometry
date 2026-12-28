@@ -96,15 +96,66 @@ function difference(before, after, touched) {
   return 'unchanged';
 }
 
+// In this append-only model, only terminal claims can acquire new links.
+// Build each claim's visible prefix as we go. The final graph already knows
+// its later arguments, which must stay out of the earlier events.
+function timeline(rows, rules, since) {
+  const events = [], values = new Map(), targets = new Map();
+  const dirty = new Set(), previous = new Map();
+  let tick = since;
+  function record(row) {
+    const {id,refs,context,value,...metadata} = row;
+    const state = evaluate(row,values,rules);
+    if (row.kind !== 'claim') values.set(id,state);
+    const after = {state,refs:[...refs],context:[...context]};
+    if (tick > since) {
+      events.push({id,...metadata,at:tick,before:previous.get(id) ?? null,after});
+    }
+    if (row.kind === 'claim') previous.set(id,after);
+  }
+  function finish() {
+    for (const claim of dirty) record(claim);
+    dirty.clear();
+  }
+  let last = -Infinity;
+  for (const row of rows.values()) {
+    check(row.known >= last);
+    last = row.known;
+    if (row.known > tick) {
+      finish();
+      tick = row.known;
+    }
+    if (row.kind === 'claim') {
+      const claim = {...row,refs:[],context:[]};
+      for (const field of ['refs','context']) {
+        for (const id of row[field]) targets.set(id,{claim,field});
+      }
+      dirty.add(claim);
+    } else {
+      record(row);
+      const link = targets.get(row.id);
+      if (link) {
+        link.claim[link.field].push(row.id);
+        dirty.add(link.claim);
+      }
+    }
+  }
+  finish();
+  return events;
+}
+
 // The host binds the dataset version, scope and rule registry. Query text
 // cannot supply callbacks, adjust the grant, or access a live store directly.
 export function reader(resolve, {fullScan = false} = {}) {
   return input => {
     const q = typeof input === 'string' ? parse(input) : normalize(input);
     const view = resolve(q.dataset,q.path,q.asOf);
-    if (!view || q.asOf < view.start) unavailable();
+    if (!view || (q.since ?? q.asOf) < view.start) unavailable();
     const {revision,unit,mode,records,allow,rules} = view;
     const {rows,ordered,next} = graph(records,q.asOf,allow);
+    if (q.since !== undefined) {
+      return {version:1,request:q,revision,unit,mode,rows:timeline(rows,rules,q.since)};
+    }
     const omit = q.record ?? q.without;
     const target = q.claim ?? omit;
     if (target && !rows.has(target)) unavailable();

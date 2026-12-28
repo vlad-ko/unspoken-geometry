@@ -13,6 +13,7 @@ export function studyReader(dataset, path, at, records, rules = new Map(), mode 
   return {
     select:() => run({...request, select:['id','kind','known','text','by','refs','state']}),
     review:claim => run({...request, claim}),
+    timeline:since => run({...request, since}),
     changes:without => run({...request, without, select:['id','known','text','refs','change'],
       where:{field:'change',value:'unchanged',negate:true}}),
     impact:record => run({...request, record})

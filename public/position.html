@@ -174,6 +174,48 @@ h2{font-size:26px}
  .sequence small{display:inline-block;margin:0 12px 0 0}
  .trail>div:first-child span{display:block;margin:3px 0 0}
 }
+#time{padding:20px 22px;border-radius:15px;background:#101321;border:1px solid #333853;margin:18px 0}
+#time .row{flex-wrap:wrap}
+#time h2{font-size:27px}
+#time label{color:#c4c5db;font-size:13px}
+#time select{margin-left:6px;background:#1c2135;border:1px solid #444a65;color:var(--ink);padding:7px;border-radius:8px;font:16px monospace}
+#time select:focus-visible{outline:2px solid var(--blue)}
+#time-summary,#time-note{font-size:14px;margin-top:8px}
+#time-note{color:var(--amber)}
+#tracks{margin:20px 0}
+.plan-line{display:grid;grid-template-columns:145px 1fr 200px;align-items:center;gap:18px;min-height:40px;font-size:14px}
+.plan-state{font-size:13px;color:#cecfe2;text-align:right}
+.track{display:flex;align-items:center;gap:2px}
+.track i{flex:1;position:relative;border-radius:2px;height:4px;background:var(--blue)}
+.track i.risk,.track i.unknown{background:var(--amber)}
+.track i.closed{height:2px;background:#716e8c}
+.track button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:20px;padding:4px;color:#110f1d;background:inherit;font:600 12px monospace;z-index:1}
+.track .closed button{background:#b4a9d6}
+.track button:before{content:"";position:absolute;inset:-7px}
+.track button[aria-pressed=true],.track button:enabled:hover{outline:1px solid white;outline-offset:3px;color:#110f1d}
+.track .risk button,.track .unknown button{background:var(--amber)}
+.track button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#moments{display:flex;flex-wrap:wrap;gap:7px}
+#moments button{border:1px solid #434961;padding:10px 13px;color:#d3d5ea}
+#moments b,.moment-words b{font:13px monospace;margin-right:6px}
+#moments [aria-pressed=true]{background:#1d3448;border-color:var(--blue);color:var(--blue)}
+#moment:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;background:#0a0d18;padding:15px;border-radius:10px}
+.moment-words{flex:1 1 290px;display:flex;flex-wrap:wrap;gap:6px}
+.moment-words p{width:100%;color:#edeefe;font-size:15px;margin-bottom:4px}
+.moment-words span{font-size:13px;padding:5px 8px;background:#202336;border-radius:6px}
+.moment-words .trigger{color:var(--amber);background:#322921}
+#time details{padding:0;border:none;margin:8px 0 0}
+#time summary{font-size:13px;padding:6px 0}
+#time code,#time pre{display:block;color:var(--blue);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace}
+#time pre{max-height:250px;overflow:auto;background:#090b13;padding:12px;border-radius:8px}
+@media(max-width:810px){
+ #time{padding:14px}
+ .plan-line{grid-template-columns:auto 1fr;gap:14px 5px;font-size:13px}
+ .plan-state{font-size:12px}
+ .track{grid-column:1/-1;grid-row:2;margin:0 7px 21px}
+ #tracks{margin-bottom:7px}
+ #moments button{padding:9px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -196,6 +238,17 @@ h2{font-size:26px}
 <div class="transport"><div class="inline"><button id="prev" aria-label="Previous turn">❮</button><button id="play" aria-label="Replay">↻</button><button id="next" aria-label="Next turn">❯</button></div><div id="steps"></div><small id="count"></small></div>
 </section>
 <section class="row" id="result"><div><h3 id="summary"></h3><p id="detail"></p></div><button id="compare"></button></section>
+<section id="time" aria-labelledby="time-title">
+<div class="row"><h2 id="time-title">When did the options change?</h2>
+<div class="inline"><label>From <select id="since" aria-label="Compare from turn"></select></label>
+<label>Through <select id="through" aria-label="Compare through turn"></select></label></div></div>
+<p id="time-summary" role="status"></p>
+<p id="time-note">The record includes the staffing report. The buyer’s team stays unverified while the report is disputed.</p>
+<div id="tracks"></div><div id="moments" role="group" aria-label="Inspect a change"></div>
+<div id="moment" aria-live="polite"></div>
+<details id="time-query"><summary>Inspect the time query and JSON</summary>
+<code id="time-code"></code><pre id="time-json" tabindex="0"></pre></details>
+</section>
 <section id="evidence"></section>
 <section id="history" aria-labelledby="history-title">
 <div><small>Saved comparison</small><h2 id="history-title">Revisit both replies</h2>
@@ -214,8 +267,10 @@ h2{font-size:26px}
 <p><b class="pink">Pink reach</b> marks an explicitly worded demand for speed or approval. A blue arrow bends away when a question redirects a demand. Watch whether any plan disappears. Look at turns 11 and 12. We have no recording, and no measure of anger, intent or dominance.</p>
 <p><b>Gold turns</b> point to evidence already available. A proposal is distinct from acceptance. Only the date rule and an on-site staffing constraint can close paths here. Try contesting the final claim.</p>
 <p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p>
+<p><b>Compare turns.</b> From sets the starting position. Through follows playback. Each segment is one turn. Blue means possible, amber means at risk or unverified and grey means closed. Select a numbered mark or a change below it to see its sources. The last phrase in gold marks when the rule took effect.</p>
 <p><b>Evidence check.</b> Choose a line to see what would lose support without it. Select a conclusion to see each phrase it relies on. The crossed-out phrase is the one set aside. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
 <script type="module">
+import {historyPanel} from './plan-history.mjs';
 import {showTrail} from './booking-trail.mjs';
 import {bookmarks} from './bookmarks.mjs';
 import {newComparison} from './comparison.mjs';
@@ -412,6 +467,10 @@ function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true,$('
 function go(i,option=related(i),auto=false){
   const forward=i===at+1;at=i;picked=option;if(!auto)stop();render(forward);
 }
+const updateTime=historyPanel($('time'),{length,pause:stop,seek(turn,plan,jump){
+  go(turn,plan);
+  if(jump){canvas.focus({preventScroll:true});focusPanel();}
+}});
 const updateEvidence=inspector($('evidence'),stop);
 const examples=add($('evidence'),'div','');
 examples.id='examples';
@@ -425,6 +484,7 @@ const demand=btn(examples,'','Try the demand · 11',()=>checkLine('t11'));
 function render(animate,focus='t'+at){
   snap=replay(at,reply,$('proof').checked,study);
   const session=inspectBooking(snap);
+  updateTime(snap,study);
   early.hidden=at<2;
   early.textContent=at<2?'':'Follow “'+phrase(snap.rows[1])+'” · 02';
   demand.hidden=at<11;
@@ -513,11 +573,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 go(at);
 bookmarks({
   pause:stop,
-  capture:()=>study.encode({at,reply,plan:picked,proof:$('proof').checked,premise:$('premise').value}),
+  capture:()=>study.encode({at,reply,since:Number($('since').value),plan:picked,proof:$('proof').checked,premise:$('premise').value}),
   apply(cursor,saved) {
     study=saved;
     reply=cursor.reply;
     $('proof').checked=cursor.proof;
+    $('since').value=cursor.since??1;
     go(cursor.at,cursor.plan);
     checkLine(cursor.premise);
     focusPanel();

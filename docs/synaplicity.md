@@ -6,6 +6,22 @@ Open [Room to move](../public/position.html) at `/position.html` in the running 
 
 Select **Hold Friday** to keep Monday available. The alternative reply changes what the desk does at noon. The rest of the script stays fixed.
 
+## When did Monday close?
+
+Select **Book Friday** and use the staffing report. Under **When did the options change?** compare turn 1 through turn 19. Each segment covers one turn. Select **09** on Monday’s line. The buyer said “Book” at turn 2, the vendor forwarded the request at 3 and the scheduler released the backup at 9. Select **Go to turn 09** to inspect the conversation at noon.
+
+Change **Through** to 19 and **From** to 8. The opening position includes everything through turn 8. Only changes after that point get a numbered mark. Change **From** to 10. Monday starts closed. The vendor’s demand at 11 changes no plan. Now select **Hold Friday**. Monday stays open for the entire interval.
+
+Expand **Inspect the time query and JSON**. For the original reply and turns 8 to 19 the study runs
+
+```sql
+CHANGES IN booking ON book BETWEEN 8 AND 19
+```
+
+Synaplicity returns new records and updates to claims on the selected path, including sources that affect no plan. [The study](../public/plan-history.mjs) checks the options at each rule disclosure using the same replay as the field. A disputed report still appears in the record. The study marks the buyer’s Friday plan unverified and counts it as possible. To see whether a particular phrase matters, use the separate evidence check below.
+
+**Through** follows playback. Rewinding past **From** moves the start back to the current turn. Saved comparisons keep both endpoints. Older saves start at turn 1.
+
 ## Check one source
 
 Under **What depends on this line?**, choose a turn. The field above stays where you left it. Each check starts with all the evidence available for that reply at the selected turn. Withholding a source asks which claims lose support. The original words stay in the transcript. Turn 11 is a useful control. The vendor presses for a decision, but removing that demand changes no plan.
@@ -32,10 +48,11 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 ## What runs where
 
-[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/e9d7075f122571be7518658306bc725da529d23c/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/886c4c04cc3a6bec083e4a5b10f4ab01484d9a49/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
 
 | Operation | Use in the studies |
 | --- | --- |
+| `CHANGES` | Find rule disclosures after the baseline through the current turn on one pinned path. |
 | `SELECT` | Retrieve the records visible at this turn or disclosure. Evaluate the scheduling and staffing rules. |
 | `REVIEW` | Follow a claim back to its sources. A phrase reached twice still counts once. |
 | `IMPACT` | Temporarily withhold a record and return the before and after states. The staffing checkbox applies that comparison to the field. |
@@ -61,7 +78,7 @@ The exported file contains the complete fictional script, even if saved at an ea
 The query reader and grammar share one revision. The history module stays pinned to the SQLite draft. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
-rev=e9d7075f122571be7518658306bc725da529d23c
+rev=886c4c04cc3a6bec083e4a5b10f4ab01484d9a49
 history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
 for file in language.mjs query.mjs; do

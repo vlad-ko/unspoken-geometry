@@ -17,12 +17,13 @@ function build() {
   return log;
 }
 
-function position({at,reply,proof,premise,plan}) {
+function position({at,reply,proof,premise,plan,since}) {
   if (!Number.isInteger(at) || at < 1 || at > length || !replies.includes(reply) ||
+      (since!==undefined && (!Number.isInteger(since) || since<1 || since>at)) ||
       typeof proof !== 'boolean' || ![0,1,2].includes(plan) ||
       !Array.from({length:at},(_,i)=>'t'+(i+1)).includes(premise))
     throw Error('Unknown study position');
-  return {at,reply,proof,premise,plan};
+  return {at,reply,proof,premise,plan,...(since===undefined?{}:{since})};
 }
 
 function comparison(log) {
