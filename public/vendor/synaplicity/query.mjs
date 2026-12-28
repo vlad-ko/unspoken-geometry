@@ -88,7 +88,9 @@ function evaluate(row, previous, rules) {
 function difference(before, after, touched) {
   if (after.status === 'withheld') return 'withheld';
   if (!touched) return 'unchanged';
-  if (after.status === 'needs-review') return 'review';
+  // Removing a pending interpretation can leave a claim with no support.
+  // Neither side had an active route, but the question still changed.
+  if (after.status === 'needs-review' || before.status === 'needs-review') return 'review';
   if (before.status === 'supported' && after.status === 'unsupported') return 'lost';
   if (before.via.length !== after.via.length) return 'fewer-routes';
   return 'unchanged';
@@ -127,8 +129,9 @@ export function reader(resolve, {fullScan = false} = {}) {
       const base = before.get(id);
       const change = omit && difference(base,after.get(id),affected.has(id));
       if (q.where) {
-        const field = q.where.field;
-        if ((field === 'change' ? change : row[field]) !== q.where.value) continue;
+        const {field, value, negate} = q.where;
+        const equal = (field === 'change' ? change : row[field]) === value;
+        if (negate ? equal : !equal) continue;
       }
       if (q.select) {
         const selected = {};

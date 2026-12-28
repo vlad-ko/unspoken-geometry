@@ -10,7 +10,17 @@ Select **Hold Friday** to keep Monday available. The alternative reply changes w
 
 Under **What depends on this line?**, choose a turn. The field above stays where you left it. Each check starts with all the evidence available for that reply at the selected turn. Withholding a source asks which claims lose support. The original words stay in the transcript. Turn 11 is a useful control. The vendor presses for a decision, but removing that demand changes no plan.
 
-Open **Inspect the query and JSON**. The default check at the end of the booking path runs the equivalent of
+At turn 19, select **Book Friday** and then **Follow “Book” · 02**. The buyer requested a booking at turn 2. At turn 9 the scheduler released Monday. By turn 19 the vendor appeared to be the only choice. Select **Monday released**. Its evidence stops at noon. Select **Only the vendor remains**. Now the two staffing lines matter as well. The crossed-out phrase is the one you set aside.
+
+Try **Hold Friday** with the same evidence line selected. The scheduling rule never released Monday, so removing the hold costs the booking argument nothing. Try the demand at turn 11 on either path. It presses for approval without changing the schedule. The arrows connect conclusions that depend on one another under these fictional rules. They say nothing about how the buyer felt.
+
+Open **Inspect the query and JSON**. The short reply includes the selected line and the consequences of setting it aside. For the original booking at turn 19, the query for turn 2 is
+
+```sql
+SELECT id, known, text, refs, change FROM booking ON book AS OF 19 WITHOUT t2 WHERE change <> 'unchanged'
+```
+
+An omitted row can still help explain a conclusion. The study follows each conclusion back to the complete record with REVIEW. Choose turn 19 in the menu, then **Show full impact** to include unaffected rows as well.
 
 ```sql
 IMPACT t19 IN booking ON book AS OF 19
@@ -22,7 +32,7 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 ## What runs where
 
-[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/4cf094c910e95df3f627237751a660b12b8bdfd7/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/e9d7075f122571be7518658306bc725da529d23c/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
 
 | Operation | Use in the studies |
 | --- | --- |
@@ -48,17 +58,19 @@ The exported file contains the complete fictional script, even if saved at an ea
 
 ## Verify the dependency
 
-The three files in `public/vendor/synaplicity/` come from the linked source revision. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
+The query reader and grammar share one revision. The history module stays pinned to the SQLite draft. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
-rev=4cf094c910e95df3f627237751a660b12b8bdfd7
-for file in language.mjs query.mjs history.mjs; do
+rev=e9d7075f122571be7518658306bc725da529d23c
+history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
+git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
+for file in language.mjs query.mjs; do
   git -C ../synaplicity show "$rev:src/$file" | cmp - "public/vendor/synaplicity/$file" || exit 1
 done
 npm run check
 ```
 
-For an upgrade, review the upstream diff, copy the three modules together, then update the revision here and the file digests in [the integration tests](../tests/synaplicity.test.mjs). Keep the replay expectations fixed unless the behavior deliberately changes.
+For an upgrade, review the upstream diff, keep the grammar and reader together, then update the relevant revision here and the file digests in [the integration tests](../tests/synaplicity.test.mjs). Keep the replay expectations fixed unless the behavior deliberately changes.
 
 To compare the data behind every view with the earlier study branch, use a separate checkout.
 

@@ -18,8 +18,9 @@ export const requestSchema = {
       const select = {type:'array', minItems:1, uniqueItems:true,
         items:{enum:columns(compare)}};
       const where = object({
-        field:{enum:whereFields.filter(f => compare || f !== 'change')}, value:id
-      });
+        field:{enum:whereFields.filter(f => compare || f !== 'change')}, value:id,
+        negate:{const:true}
+      }, ['field','value']);
       const props = {...common, select, ...(compare ? {without:id} : {})};
       return object({...props, where}, Object.keys(props));
     })
@@ -70,11 +71,14 @@ export function normalize(input) {
     q.without = input.without;
   }
   if (Object.hasOwn(input,'where')) {
-    exact(input.where,['field','value']);
+    const negative = Object.hasOwn(input.where ?? {},'negate');
+    exact(input.where,negative ? ['field','value','negate'] : ['field','value']);
+    if (negative) requireThat(input.where.negate === true, 'Expected negate to be true');
     const {field,value} = input.where;
     requireThat(whereFields.includes(field) && options.includes(field) && validId(value),
       'Expected id, kind or a comparison change and a quoted identifier');
     q.where = {field,value};
+    if (negative) q.where.negate = true;
   }
   exact(input,Object.keys(q));
   return q;
@@ -82,7 +86,7 @@ export function normalize(input) {
 
 export function parse(text) {
   requireThat(typeof text === 'string' && text.length <= 4096,'Expected at most 4096 characters');
-  const tokens = text.match(/[A-Za-z0-9-]+|'[a-z][a-z0-9-]*'|[^\s]/g) || [];
+  const tokens = text.match(/<>|[A-Za-z0-9-]+|'[a-z][a-z0-9-]*'|[^\s]/g) || [];
   let i = 0;
   function accept(word) {
     if (tokens[i]?.toUpperCase() !== word) return false;
@@ -116,10 +120,12 @@ export function parse(text) {
   if (q.select?.length === 0) q.select = columns(Boolean(q.without));
   if (q.select && accept('WHERE')) {
     const field = take()?.toLowerCase();
-    need('=');
+    const negative = accept('<>');
+    if (!negative) need('=');
     const raw = take();
     requireThat(/^'[a-z][a-z0-9-]*'$/.test(raw), 'Quote the filter value with single quotes');
     q.where = {field, value:raw.slice(1,-1)};
+    if (negative) q.where.negate = true;
   }
   accept(';');
   requireThat(i === tokens.length, 'Expected the end of one statement');
@@ -132,5 +138,5 @@ export function format(input) {
     (q.record ? 'IMPACT ' + q.record : 'REVIEW ' + q.claim) + ' IN ';
   return start + q.dataset + ' ON ' + q.path + ' AS OF ' + q.asOf +
     (q.without ? ' WITHOUT ' + q.without : '') +
-    (q.where ? ' WHERE ' + q.where.field + " = '" + q.where.value + "'" : '');
+    (q.where ? ' WHERE ' + q.where.field + (q.where.negate ? " <> '" : " = '") + q.where.value + "'" : '');
 }

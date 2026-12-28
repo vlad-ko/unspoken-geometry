@@ -150,6 +150,30 @@ h2{font-size:26px}
 #history #notice{color:var(--blue)}
 #history #saved{color:#f4d8a6}
 @media(max-width:570px){#history .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}#history button{font-size:13px;padding:10px 6px}}
+.trail{margin:15px 0;padding:16px;background:#0d0f1d;border-radius:10px}
+.trail>p,.trail>div:first-child{color:#e6e1ff;font-size:14px}
+.trail>div:first-child span{margin-left:12px;color:var(--amber);font:12px monospace}
+.sequence{display:flex;gap:28px;margin:12px 0}
+.sequence button{position:relative;flex:1;text-align:left;padding:12px 15px;background:#191d2f;border:1px solid #363c56}
+.sequence button+button:before{content:'→';position:absolute;left:-23px;top:calc(50% - 12px);font:18px system-ui;color:var(--dim)}
+.sequence [aria-pressed=true]{background:#1c3046;border-color:var(--blue);color:var(--blue)}
+.sequence small{display:block;font:11px monospace;color:var(--dim);margin-bottom:5px}
+.grounds{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.grounds p{width:100%;margin-bottom:4px;color:#cecee1}
+.grounds>span{border-radius:5px;background:#1e2133;padding:5px 9px}
+.grounds b{color:var(--blue);font:12px monospace}
+.grounds em,.grounds s{font-style:normal;color:var(--amber)}
+.impact details button,#examples button{font-size:13px;padding:7px 11px;color:var(--lilac);border:1px solid #494966}
+#examples{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 13px}
+#examples button{min-height:38px}
+.grounds p strong{color:#f1f1fc;font-weight:500}
+@media(max-width:650px){
+ .trail{padding:12px}
+ .sequence{flex-direction:column;gap:21px}
+ .sequence button+button:before{content:'↓';left:18px;top:-22px;font-size:15px}
+ .sequence small{display:inline-block;margin:0 12px 0 0}
+ .trail>div:first-child span{display:block;margin:3px 0 0}
+}
 </style>
 </head>
 <body>
@@ -172,6 +196,7 @@ h2{font-size:26px}
 <div class="transport"><div class="inline"><button id="prev" aria-label="Previous turn">❮</button><button id="play" aria-label="Replay">↻</button><button id="next" aria-label="Next turn">❯</button></div><div id="steps"></div><small id="count"></small></div>
 </section>
 <section class="row" id="result"><div><h3 id="summary"></h3><p id="detail"></p></div><button id="compare"></button></section>
+<section id="evidence"></section>
 <section id="history" aria-labelledby="history-title">
 <div><small>Saved comparison</small><h2 id="history-title">Revisit both replies</h2>
 <p>Keep both 19-turn paths and your place. Download a copy to move between sites or devices.</p>
@@ -179,7 +204,6 @@ h2{font-size:26px}
 <div class="actions"><button id="save">Save both paths</button><button class="outline" id="resume" disabled>Reopen</button>
 <button class="outline" id="download">Download JSON</button><button class="outline" id="choose">Open file</button>
 <input hidden type="file" id="upload" accept=".json,application/json"></div></section>
-<section id="evidence"></section>
 <section id="trace"><div class="row"><h2>Trace the position</h2><button id="start" class="outline">From the start</button></div><p id="story"></p><div id="chain"></div></section>
 <details><summary>Read the conversation so far</summary><div id="list"></div></details>
 <footer>Fictional scenario · Only the three listed plans are counted. A buyer can still pause or walk away.<a href="depth.html">Explore the porch light →</a></footer>
@@ -190,8 +214,9 @@ h2{font-size:26px}
 <p><b class="pink">Pink reach</b> marks an explicitly worded demand for speed or approval. A blue arrow bends away when a question redirects a demand. Watch whether any plan disappears. Look at turns 11 and 12. We have no recording, and no measure of anger, intent or dominance.</p>
 <p><b>Gold turns</b> point to evidence already available. A proposal is distinct from acceptance. Only the date rule and an on-site staffing constraint can close paths here. Try contesting the final claim.</p>
 <p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p>
-<p><b>Evidence check.</b> Choose a line to see what would lose support without it. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
+<p><b>Evidence check.</b> Choose a line to see what would lose support without it. Select a conclusion to see each phrase it relies on. The crossed-out phrase is the one set aside. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
 <script type="module">
+import {showTrail} from './booking-trail.mjs';
 import {bookmarks} from './bookmarks.mjs';
 import {newComparison} from './comparison.mjs';
 import {inspector,planCheck} from './evidence.mjs';
@@ -383,17 +408,30 @@ function routes(){
   for(const [j,b] of Array.from($('steps').children).entries())b.classList.toggle('clue',cited.has(j+1));
 }
 const related=i=>[1,2,3,9,15].includes(i)?1:[5,11,12].includes(i)?2:0;
-function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true)}
+function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true,$('premise').value)}
 function go(i,option=related(i),auto=false){
   const forward=i===at+1;at=i;picked=option;if(!auto)stop();render(forward);
 }
 const updateEvidence=inspector($('evidence'),stop);
-function render(animate){
+const examples=add($('evidence'),'div','');
+examples.id='examples';
+$('evidence').querySelector('.ask').after(examples);
+function checkLine(id){
+  $('premise').value=id;
+  $('premise').dispatchEvent(new Event('change'));
+}
+const early=btn(examples,'','',()=>checkLine('t2'));
+const demand=btn(examples,'','Try the demand · 11',()=>checkLine('t11'));
+function render(animate,focus='t'+at){
   snap=replay(at,reply,$('proof').checked,study);
   const session=inspectBooking(snap);
+  early.hidden=at<2;
+  early.textContent=at<2?'':'Follow “'+phrase(snap.rows[1])+'” · 02';
+  demand.hidden=at<11;
   updateEvidence({
     sources:snap.rows.map(r=>({id:'t'+r.i,label:'T'+pad(r.i)+' · '+phrase(r)})),
-    focus:'t'+at,
+    focus,
+    trace:(root,id)=>showTrail(root,session,id,stop),
     run:id=>id==='t19'?session.comparison:session.read.impact(id),
     explain:planCheck,
     follow:i=>{select(i);$('aside').scrollIntoView({block:'nearest'});}
@@ -468,7 +506,7 @@ $('play').onclick=()=>{
   $('play').classList.remove('triangle');$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause');
   timer=setInterval(()=>{go(at+1,related(at+1),true);if(at===length)stop()},4600);
 };
-$('proof').onchange=()=>{stop();picked=0;render(true)};
+$('proof').onchange=()=>{stop();picked=0;render(true,$('premise').value)};
 $('book').onclick=()=>changeReply('book');$('hold').onclick=()=>changeReply('hold');
 $('help').onclick=()=>{stop();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -481,8 +519,7 @@ bookmarks({
     reply=cursor.reply;
     $('proof').checked=cursor.proof;
     go(cursor.at,cursor.plan);
-    $('premise').value=cursor.premise;
-    $('premise').dispatchEvent(new Event('change'));
+    checkLine(cursor.premise);
     focusPanel();
   }
 });
