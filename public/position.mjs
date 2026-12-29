@@ -32,20 +32,34 @@ function frozen(o){
 }
 frozen(script);frozen(hold);
 export const length=script.length;
-export function statement(i,reply='book'){
+// Each variation adds one sentence to the same buyer reply. The action
+// that drives the scheduling and staffing rules stays exactly the same.
+export const variations = frozen({original:0,early:10,question:16,late:16});
+export function statement(i,reply='book',variation='original'){
+  if(typeof variation!=='string'||!Object.hasOwn(variations,variation))throw RangeError('Unknown variation');
   if(!Number.isInteger(i)||i<1||i>length||!['hold','book'].includes(reply))throw RangeError('Invalid turn or reply');
   const [text,phrase,title,reason,act]=i===2&&reply==='hold'?hold:script[i-1];
+  if(i===variations[variation]){
+    const question=variation==='question';
+    const words=question?'Did we lose Monday?':'Monday’s gone.';
+    return frozen({i,who:'Buyer',text:words+' '+text,start:0,end:words.length,
+      title:question?'The buyer asks about Monday':'The buyer says Monday is gone',
+      reason:question?'The question leaves the buyer’s conclusion open.':
+        reply==='book'?'The statement agrees with the calendar. The buyer may have noticed earlier.':
+        'The buyer says Monday is gone, but the hold kept it available.',
+      act,variation});
+  }
   const start=text.indexOf(phrase);
   if(start<0)throw Error('Missing source');
   return frozen({i,who:i%2?'Vendor':'Buyer',text,start,end:start+phrase.length,title,reason,act});
 }
 // Rules operate on visible moves only. Each dependency has a role in the derivation.
 // The speaker's final report can be treated as unverified without altering the script.
-export function replay(at,reply='book',acceptReport=true){
-  statement(at,reply);
+export function replay(at,reply='book',acceptReport=true,history=null,variation='original'){
+  statement(at,reply,variation);
   if(typeof acceptReport!=='boolean')throw TypeError('Expected a boolean for the report');
-  const turns=Array.from({length:at},(_,i)=>statement(i+1,reply));
-  const session=booking(turns,reply,acceptReport);
+  const turns=Array.from({length:at},(_,i)=>statement(i+1,reply,variation));
+  const session=booking(turns,reply,acceptReport,history?.snapshot(at,reply));
   const {rows,pending,released,blocked,pendingProof,sole,scheduled:schedule}=session;
   const move=key=>rows.find(r=>r.act===key)?.i;
   const request=move('book')||move('hold'), submit=move('submit'),clock=move('clock');
