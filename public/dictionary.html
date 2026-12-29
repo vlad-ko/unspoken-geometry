@@ -203,6 +203,34 @@ textarea{resize:vertical}
  .contextBar small{margin:0}
  .head b{font-size:13px}
 }
+
+.ride article{display:block;min-width:0;background:#0b0c18}
+.ride .action,.ride .badges,.ride .line,.ride .letter{display:none}
+.ride .cardtop{justify-content:center;padding:14px 0 0}
+.ride .head b{font-size:clamp(15px,2vw,22px)}
+.ride .art{margin:0 0 10px;background:none}
+.ride .art canvas{margin:0;max-width:none}
+.ride .names{bottom:0}
+.ride.single article+article{display:none}
+.ride.single{grid-template-columns:minmax(0,580px);justify-content:center}
+#conversation{max-width:740px;margin:14px auto 0;padding:8px 12px}
+#conversation p{display:grid;grid-template-columns:46px 1fr;gap:6px;margin:0;padding:6px 10px;color:#b9bace;font-size:15px;line-height:1.4;border-radius:7px}
+#conversation .current{background:#252339;color:white}
+#conversation .timing{display:flex;align-items:center;padding:2px 0 2px 52px;font-size:12px;color:#bab2dc}
+#conversation b{font-size:13px}
+#review .notes{max-width:740px;margin:auto;padding:0 16px;line-height:1.5;color:#cccde0}
+#review summary{cursor:pointer;color:var(--accent);padding:12px 0}
+.ridePage #finding{padding:12px;text-align:center;line-height:1.45}
+.ridePage .transport{position:static}
+@media(max-width:710px){
+ .ride.pair:not(.single){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ride .head b{font-size:13px}
+ .ride .art canvas{margin-bottom:16px}
+ .ride .cardtop{padding-top:8px}
+ .ridePage .contextBar small{display:none}
+ #conversation{padding:6px}
+ #conversation p{font-size:14px;padding:5px}
+}
 </style>
 </head>
 <body>
@@ -217,10 +245,11 @@ textarea{resize:vertical}
 </div>
 <div class="contextBar" id="contextBar" hidden>
   <label>Pause before 02 <select id="pause"><option value="1">1 second</option><option value="4" selected>4 seconds</option></select></label>
-  <label><input type="checkbox" id="include" checked>Include notes at 04</label>
+  <label><input type="checkbox" id="include" checked>Show history</label>
   <small>Scripted timing · Playback speed stays fixed</small>
 </div>
 <div class="pair" id="pair"></div>
+<section id="conversation" class="trace" aria-label="Shared dialogue" hidden></section>
 <section class="transport" aria-label="Synchronized playback">
 <div class="tools"><button id="prev" aria-label="Previous turn"></button><button id="play"></button><button id="next" aria-label="Next turn"></button></div>
 <div id="timeline" aria-label="Choose turn"></div><span id="count"></span>
@@ -373,12 +402,12 @@ function field(canvas,state){
   if(state.history>0){
     // Keep the history cue legible on a phone without changing its meaning.
     const weight=Math.min(4,Math.max(1,490/(canvas.clientWidth||560)));
-    for(let sign of [1,-1]){
-      let h=sign*106;
+    for(const sign of [1,-1]) for(const radius of (state.ride?[88,96,104,112]:[106])){
+      let h=sign*radius;
       c.beginPath();c.moveTo(left,mid);c.bezierCurveTo(left,mid+h*1.32,right,mid+h*1.32,right,mid);
-      c.strokeStyle=gold;c.globalAlpha=.78*state.history;c.lineWidth=1.15*weight;c.stroke();
+      c.strokeStyle=gold;c.globalAlpha=(radius===106||radius===104?.78:.29)*state.history;c.lineWidth=1.15*weight;c.stroke();
       c.globalAlpha=state.history;
-      for(let t of [.32,.68]){
+      for(let t of [.32+(radius-106)*.006,.68+(radius-106)*.006]){
         const x=left+(right-left)*t*t*(3-2*t),y=mid+3*h*1.32*t*(1-t);
         dot(x,y,1.8*weight,gold);glow(x,y,8*weight,gold,.48*state.history);
       }
@@ -393,7 +422,8 @@ function field(canvas,state){
       c.beginPath();
       for(let i=0;i<=144;i++){
         const a=i*tau/144, wave=Math.sin(a*3+f*3.5)*9+Math.cos(2*a-f*3)*7;
-        const u=(80+wave)*Math.cos(a),v=(42+wave)*Math.sin(a);
+        const fold=state.ride?12*Math.sin(5*a+flip*f*4)+6*Math.sin(7*a-f*3):0;
+        const u=(80+wave+fold)*Math.cos(a),v=(42+wave+fold)*Math.sin(a);
         const X=u*cr-v*sr+14*Math.cos(f*5),Y=(v*cr+u*sr)*.94+12*Math.sin(f*5);
         if(i===0)c.moveTo(X,Y);else c.lineTo(X,Y);
       }
@@ -447,7 +477,7 @@ function field(canvas,state){
   }
 }
 function drawing(s){
-  return {link:s.link,stance:s.stance,history:+s.history,gap:[148,163,177,145,119,183][s.link],
+  return {ride:s.ride,link:s.link,stance:s.stance,history:+s.history,gap:[148,163,177,145,119,183][s.link],
     size:s.emphasis.map(high=>high?1.11:.94)};
 }
 const frames=new WeakMap();
@@ -533,21 +563,28 @@ function refreshMenus(){
 let rides=[];
 function render(animate=false){
   document.querySelector('h1').textContent=mode===2?'A moment of quiet':'Where did it turn?';
+  document.body.classList.toggle('ridePage',mode===2);
+  $('include').parentElement.hidden=at<3;
+  $('pair').classList.toggle('ride',mode===2);
+  $('pair').classList.toggle('single',mode===2&&!hidden&&(at<3||!$('include').checked));
+  $('conversation').hidden=mode!==2||hidden;
+  $('conversation').replaceChildren();
   $('past').setAttribute('aria-pressed',mode===2);
   $('contextBar').hidden=mode!==2||hidden;
   $('topics').setAttribute('aria-pressed',mode===0);$('fork').setAttribute('aria-pressed',mode===1);
-  $('hide').setAttribute('aria-pressed',hidden);$('hide').innerHTML=eye+(hidden?'Show words':'Hide words');
+  $('hide').setAttribute('aria-pressed',hidden);$('hide').innerHTML=eye+(hidden?'Show words':mode===2?'Blind replay':'Hide words');
   $('guide').disabled=hidden;
-  $('sub').textContent=hidden?'Mark a change, then reveal the words to check your reading.':mode===2?'How do you read Jo’s pause? Revisit it after the notes arrive at turn 04.':mode?'Three shared turns, then two replies. Does either one address the concern?':'Pick two conversations. Follow the question, the missed reply and the repair.';
+  $('sub').textContent=hidden?'Mark a change, then reveal the words to check your reading.':mode===2?'Same words, same pause. Does knowing their history change how you hear Jo’s reply?':mode?'Three shared turns, then two replies. Does either one address the concern?':'Pick two conversations. Follow the question, the missed reply and the repair.';
   const states=[];
   rides=[];
   for(const k of [0,1]){
     const s=getScene(k),i=clamp(s,at),t=s.lines[i],state=readTurn(s,i);
     if(mode===2){
       rides[k]=rideView(s,hidden);
+      state.ride=true;
       state.history=rides[k].arcs;
       const title=$('select'+k).firstChild;
-      title.textContent=hidden?'Ride '+ 'AB'[k]:s.title;
+      title.textContent=hidden?'Ride '+ 'AB'[k]:!rides[k].evidence?'Both rides · History unknown':k===1?'Strangers in traffic':s.title;
       title.classList.toggle('gold',state.history&&!hidden);
     }
     states.push(state);
@@ -561,7 +598,7 @@ function render(animate=false){
     $('inspect'+k).disabled=hidden;$('edit'+k).disabled=hidden;
     $('badges'+k).innerHTML=hidden?'':'<span class="bridge">'+symbols[state.link]+links[state.link]+'</span><span>'+(state.stance===1?agree:state.stance===2?disagree:path('M5 12H19'))+positions[state.stance]+'</span>';
     $('badges'+k).title='See how to read these signals';
-    $('line'+k).innerHTML=hidden?'<div class="blind">Words hidden</div>':'<div class="speaker v'+t.who+'">'+esc(s.people[t.who])+' · '+(i<at?'Ended at ':'Turn ')+num(i+1)+'</div><div class="quote">“'+esc(t.text)+'”</div><p class="reason">'+esc(t.reason)+'</p>';
+    $('line'+k).innerHTML=mode===2?'':hidden?'<div class="blind">Words hidden</div>':'<div class="speaker v'+t.who+'">'+esc(s.people[t.who])+' · '+(i<at?'Ended at ':'Turn ')+num(i+1)+'</div><div class="quote">“'+esc(t.text)+'”</div><p class="reason">'+esc(t.reason)+'</p>';
   }
   const N=max()+1;
   const firstMiss=[0,1].map(k=>review(getScene(k),clamp(getScene(k),at)).first);
@@ -577,35 +614,34 @@ function render(animate=false){
   const rail=$('timeline'),active=rail.children[at];
   if(rail.scrollWidth>rail.clientWidth)rail.scrollLeft=active.offsetLeft-rail.offsetLeft-(rail.clientWidth-active.clientWidth)/2;
   $('count').textContent=num(at+1)+' / '+num(N);controls();
+  if(mode===2&&!hidden)return renderRide(getScene(0),rides);
   const a=traits(states[0]),b=traits(states[1]);
   const dif=['connection','position','shared history','first voice emphasis','second voice emphasis'].filter((x,j)=>a[j]!==b[j]);
   let equalWords=getScene(0).lines[clamp(getScene(0),at)].text===getScene(1).lines[clamp(getScene(1),at)].text;
   $('finding').innerHTML=hidden?'<button id="mark">'+(marked.has(at)?'Remove mark':'Mark this turn')+'</button>':'<span class="spark">✧</span><strong>'+(dif.length?'What differs':'Same visual traits')+'</strong><span>'+(dif.length?dif.join(' · '):equalWords?'The same cues are visible in both readings.':'Different words produce the same shape at this turn.')+'</span>';
-  if(mode===2&&!hidden){
-    const {pause}=rides[0];
-    const ticks=Array.from({length:4},(_,i)=>'<i class="'+(i<pause.value?'on':'')+'"></i>').join('');
-    const caption=rides[0].evidence
-      ? 'A · '+rides[0].summary+' B · '+rides[1].summary
-      : rides[0].summary+(at<3?' Step to 04 to check for notes.':' Turn on “Include notes at 04” to compare the rides.');
-    $('finding').innerHTML=(pause.value!==null?'<strong>'+esc(pause.label)+'</strong><span class="pauseTrack" aria-hidden="true">'+ticks+'</span><strong>'+pause.value+' '+esc(pause.unit)+'</strong>':'')+'<span>'+esc(caption)+'</span>';
-  }
   if(hidden)$('mark').onclick=()=>{stop();if(marked.has(at))marked.delete(at);else marked.add(at);render()};
-  $('review').innerHTML=hidden?'':'<div class="reviewtitle row"><h2>Trace the turn</h2><span>'+(mode===2?'One script, two histories':mode?'Two possible outcomes':'One possible reading')+'</span></div><div class="pair">'+[0,1].map(k=>trace(k,rides[k])).join('')+'</div><p class="fine">'+(mode===2?esc(rides[0].pause.limit)+' Change the pause to move the ticks. The voices and their connection stay the same.':'These readings describe the exchange. A single conversation cannot establish intent, lasting trust or the cause of a lost deal.')+'</p>';
+  $('review').innerHTML=hidden?'':'<div class="reviewtitle row"><h2>Trace the turn</h2><span>'+(mode?'Two possible outcomes':'One possible reading')+'</span></div><div class="pair">'+[0,1].map(k=>trace(k)).join('')+'</div><p class="fine">These readings describe the exchange. A single conversation cannot establish intent, lasting trust or the cause of a lost deal.</p>';
+}
+function renderRide(scene,views){
+  const {pause,evidence}=views[0];
+  const ticks=Array.from({length:4},(_,i)=>'<i class="'+(i<pause.value?'on':'')+'"></i>').join('');
+  $('conversation').innerHTML=scene.lines.slice(0,at+1).map((t,i)=>{
+    const timing=i===1?'<p class="timing" data-source="'+esc(pause.sources[0])+'"><span class="pauseTrack" aria-hidden="true">'+ticks+'</span>'+pause.value+' s of silence</p>':'';
+    return timing+'<p class="'+(i===at?'current':'')+'"><b class="v'+t.who+'">'+esc(scene.people[t.who])+'</b><span>'+esc(t.text)+'</span></p>';
+  }).join('');
+  $('finding').innerHTML=evidence?
+    '<span>'+esc(views[0].summary)+' In the other car, Sam and Jo just met. '+esc(views[0].explanation)+'</span>':
+    '<span>'+(at<3?'Both rides look alike until the notes arrive at 04.':'With history hidden, the same words give both rides the same shape.')+'</span> <button class="jump" id="reveal">'+(at>3?'Show history':'Compare at 04')+'</button>';
+  if(!evidence)$('reveal').onclick=()=>{$('include').checked=true;seek(Math.max(3,at),false)};
+  $('review').innerHTML=evidence?'<details class="notes"><summary>Read the two notes from turn 04</summary>'+
+    views.map((v,k)=>'<p data-source="'+esc(v.evidence.id)+'"><b>'+(k?'First meeting':'Old friends')+'</b> · '+esc(v.evidence.text)+'</p>').join('')+'</details>':'';
 }
 function description(s){
   return [links[s.link],positions[s.stance],s.history?'Shared history marked':'History unmarked',...s.emphasis.map((e,j)=>e?'Voice '+(j+1)+' emphasized':'')].filter(Boolean).join('. ');
 }
-function trace(k,view){
+function trace(k){
   const s=getScene(k),i=clamp(s,at),t=s.lines[i],v=readTurn(s,i),r=review(s,i);
   const jump=(j,label)=>j<0||j==null||j>i?'':'<button class="jump" data-go="'+j+'">'+num(j+1)+' · '+label+'</button>';
-  if(mode===2){
-    const {arcs,evidence,pause,summary,explanation}=view;
-    const context=evidence?'<p data-source="'+esc(evidence.id)+'"><b class="'+(arcs?'gold':'')+'">Note received at '+num(evidence.turn)+'</b> · '+esc(evidence.text)+'</p>':'';
-    return `<section class="trace"><h3>${'AB'[k]} &nbsp; / &nbsp; ${s.title}</h3>
-      <div class="jumps">${jump(1,'Reply')}${jump(2,'Before the notes')}${evidence?jump(evidence.turn-1,'With the notes'):''}</div>
-      ${context}${pause.value!==null?'<blockquote data-source="'+esc(pause.sources[0])+'">“'+esc(s.lines[1].text)+'” followed '+pause.value+(pause.value===1?' second':' seconds')+' of silence.</blockquote>':''}
-      <p>${esc(summary)} ${esc(explanation)}</p><button class="text" data-transcript="${k}">Inspect the dialogue ${arrow}</button></section>`;
-  }
   const initial=r.named>r.first&&r.first>=0?'<p>Turn '+num(r.first+1)+' is worth revisiting. The speaker flags a mismatch at turn '+num(r.named+1)+'.</p><blockquote><button data-go="'+r.first+'">↖ '+num(r.first+1)+' · '+esc(s.people[s.lines[r.first].who])+'</button> “'+esc(s.lines[r.first].text)+'”</blockquote>':'';
   const evidence=t.back!=null?'<blockquote><button data-go="'+t.back+'">↖ '+num(t.back+1)+' · '+esc(s.people[s.lines[t.back].who])+'</button> “'+esc(s.lines[t.back].text)+'”</blockquote>':'';
   const details=[[r.first,'Possible miss'],[r.named,'Correction'],[r.check,'Check'],[r.confirmed,'Confirmed']];
@@ -638,9 +674,7 @@ function guide(){
 }
 function transcript(k){
   const s=getScene(k);
-  const evidence=rides[k]?.evidence;
-  const note=evidence?'<p><b>Note at '+num(evidence.turn)+'</b> · '+esc(evidence.text)+'</p>':'';
-  modal(s.title,note+`<p>Choose a line to replay it. Later turns stay hidden until you reach them.</p>`+s.lines.slice(0,at+1).map((t,j)=>`<button class="turn" data-go="${j}"><b class="v${t.who}">${num(j+1)} · ${esc(s.people[t.who])}</b>${esc(t.text)}<small>${esc(t.reason)}</small></button>`).join(''));
+  modal(s.title,`<p>Choose a line to replay it. Later turns stay hidden until you reach them.</p>`+s.lines.slice(0,at+1).map((t,j)=>`<button class="turn" data-go="${j}"><b class="v${t.who}">${num(j+1)} · ${esc(s.people[t.who])}</b>${esc(t.text)}<small>${esc(t.reason)}</small></button>`).join(''));
 }
 function editor(k){
   const s=getScene(k);
@@ -681,11 +715,12 @@ function editor(k){
 }
 $('close').onclick=()=>$('dialog').close();
 $('guide').onclick=guide;
-$('hide').onclick=()=>{stop();$('body').replaceChildren();$('mt').textContent='';hidden=!hidden;if(hidden){at=0;marked.clear()}render()};
+$('hide').onclick=()=>{stop();$('body').replaceChildren();$('mt').textContent='';hidden=!hidden;if(hidden){at=0;marked.clear();if(mode===2)$('include').checked=true}render()};
 $('play').onclick=play;
 $('prev').onclick=()=>seek(at-1);
 $('next').onclick=()=>seek(at+1);
-for(const id of ['pause','include'])$(id).onchange=()=>{marked.clear();seek(at,false)};
+$('pause').onchange=()=>{marked.clear();seek(at,false)};
+$('include').onchange=()=>{marked.clear();seek($('include').checked?Math.max(3,at):at,false)};
 for(const k of [0,1]){
   $('inspect'+k).onclick=()=>transcript(k);
   $('edit'+k).onclick=()=>editor(k);
@@ -697,7 +732,7 @@ for(const [k,id] of ['topics','fork','past'].entries()){
     if(mode===1&&across){picks=across;across=null}
     mode=k;
     if(mode===1){across=[...picks];if(picks[0]===3)picks[0]=0}
-    marked.clear();refreshMenus();seek(hidden?0:mode===2?1:mode===1?2:Math.min(at,max()),false);
+    marked.clear();refreshMenus();seek(hidden?0:mode===2?3:mode===1?2:Math.min(at,max()),false);
   };
 }
 document.addEventListener('click',e=>{
@@ -711,7 +746,8 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
 });
 refreshMenus();render();
-if(location.hash==='#history')$('past').click();
+if(location.hash==='#blind-ride')hidden=true;
+if(hidden||location.hash==='#history')$('past').click();
 window.addEventListener('resize',()=>render(false));
 
 </script></body></html>

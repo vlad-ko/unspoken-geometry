@@ -44,7 +44,9 @@ At turn 03 neither ride has a gold arc. At 04 the right side still has none. Wha
 
 The [ride dictionary](../public/ride-channels.mjs) gives prior history three values. Unknown and a documented first meeting draw alike. The explanation and transcript retain the distinction. Both use the same disclosed note as the drawing. The blind view receives only the arc flag. The timing key has its own source. Neither change requires a new storage format.
 
-To check the example, serve the built site over HTTP and open `/dictionary.html#history`. Advance to 04, inspect both notes and toggle **Include notes at 04**. Switch the pause between one and four seconds. Only the timing display and its text should change. Rewind to 03 and check that neither transcript offers the later note. Use **Hide words** and step forward again. The drawings should remain available without the explanations. Whether a first-time reader understands this distinction remains an open question.
+The first mobile review raised a question. Why show two identical rides and two copies of the same reply? The guided comparison now opens at 04 and shows the script once. When the histories are unavailable, a single drawing represents both rides. The blind replay keeps both fields so that their number cannot signal when a note arrives.
+
+Serve the built site over HTTP and open `/dictionary.html#history`. Inspect both notes, toggle **Show history**, then rewind to 03. Check that the notes disappear. Select **Compare at 04** and switch between one and four seconds. Only the timing key and duration should change. For an unprompted first pass, open `/dictionary.html#blind-ride` directly. Whether the revised comparison helps readers remains an open question.
 
 ## Entry protocol
 
