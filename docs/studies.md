@@ -1,28 +1,28 @@
 # Finding the words behind a shape
 
-The initial player, the visual dictionary and the two later studies answer different questions. Open the first player from the [main checkout](../README.md). Use the research checkout below for the other pages.
-
-## Open the research pages
-
-Use Git, Node.js 24 and npm. Run from a clone with this project as `origin`. Choose a new directory for the worktree.
-
-```sh
-git fetch origin research/room-to-move
-git worktree add --detach ../ug-study FETCH_HEAD
-cd ../ug-study
-npm ci
-npm run dev
-```
-
-At the local address Vite prints, open one of the paths below. If the main player appears instead, check that `public/position.html` exists in the checkout running Vite. This guide covers [revision 02bd7ebb](https://github.com/vlad-ko/unspoken-geometry/tree/02bd7ebbe17cfab791e1cdae23cff5b05d5be4cae1d2630beb1c128e42dfa357). The research branch may move.
+Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app locally](../README.md#run-it-locally) from `main`. Use the paths below at the address Vite prints.
 
 | Page | What to try |
 | --- | --- |
-| [Visual dictionary](https://github.com/vlad-ko/unspoken-geometry/pull/8) at `/dictionary.html` | Compare the sales and negotiation examples. Follow the first possible miss and the later turn that names it. The examples give the same pattern different words. A confirmed reading can still include disagreement. |
-| [The porch light](https://github.com/vlad-ko/unspoken-geometry/pull/9) at `/depth.html` | Rotate the field and zoom to a phrase. Compare last week with this morning. |
-| [Room to move](https://github.com/vlad-ko/unspoken-geometry/pull/10) at `/position.html` | Trace a lost option back to a word seventeen turns earlier. |
+| [Visual dictionary](https://unspoken-geometry.vercel.app/dictionary.html) at `/dictionary.html` | Compare the sales call and negotiation. Which reply misses a concern? Which speaker says so? |
+| [Shared history](https://unspoken-geometry.vercel.app/dictionary.html#history) at `/dictionary.html#history` | Keep the pause fixed. Change what you know about the two people in the car. |
+| [The porch light](https://unspoken-geometry.vercel.app/depth.html) at `/depth.html` | Rotate the field and zoom to a phrase. Compare last week with this morning. |
+| [Room to move](https://unspoken-geometry.vercel.app/position.html) at `/position.html` | Trace a lost option back to a word seventeen turns earlier. |
 
-The dictionary tracks an annotated connection, stance, history and emphasis for each speaker. Change one annotation at a time. The shared pattern checks how the drawing responds to the labels. Would two independent readers choose the same labels?
+## Shared history
+
+At turn 02, Sam has offered to put the radio on. Jo has waited four seconds and replied, “No, this is fine.” Write down what you think Jo meant. Go to 04. Jo gives an answer and two background notes arrive. To isolate the effect of the notes, stay at 04 and clear **Include notes at 04**. Jo’s answer remains on screen in both panels.
+
+| Mark | What you can check |
+| --- | --- |
+| Gold arcs in A | The note quotes Jo on an earlier drive. The arcs mark that reference. Their size says nothing about the strength of the friendship. |
+| First meeting in B | A separate note explicitly says they just met. Without the notes, both headings read **Unknown history**. |
+| Segments below the timeline | Each filled segment represents one scripted second before Jo’s reply. Change **Pause before 02**. The bridge and playback speed stay the same. |
+| Diamond between the speakers | Jo confirms the preference for quiet. Only at turn 05 does Sam agree to leave the radio off. |
+
+Rewind to 03. Both notes disappear, along with the gold arcs. The left and right arrow keys step through turns when focus is on a playback button. **Hide words** lets you mark a visual change before reading the exchange.
+
+[Templeton and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC9985966/) compared pauses among friends and strangers. This fictional ride lets you vary one detail at a time. The one- and four-second settings are examples. They carry no automatic judgment about comfort.
 
 ## The porch light
 
@@ -56,15 +56,15 @@ Blue size follows the number of listed plans still in play, including unresolved
 
 ## Verify the evidence
 
-Run from the research worktree.
+Run from the project root after `npm ci`.
 
 ```sh
 node --test tests/dictionary.test.mjs tests/threads.test.mjs tests/position.test.mjs
 ```
 
-Expect 16 tests to pass at the reviewed revision. The tests cover authored examples, including 76 combinations of turn, reply and report acceptance. They cannot tell us whether a reader understands the pictures. Use the [reader comparison](roadmap.md) for that question.
+The tests cover authored examples, including 76 combinations of turn, reply and report acceptance. They cannot tell us whether a reader understands the pictures. Use the [reader comparison](roadmap.md) for that question.
 
-The studies use local copies of [threads.mjs](https://github.com/vlad-ko/synaplicity/blob/594871f8dbcc669b0fff132eeee502aa36fa4bd6/research/threads.mjs) and [position.mjs](https://github.com/vlad-ko/synaplicity/blob/594871f8dbcc669b0fff132eeee502aa36fa4bd6/research/position.mjs). They run independently of a storage service. A quotation uses a scenario revision, reply, turn and a zero-based UTF-16 range with the end excluded. Preserve that address when the camera moves.
+The porch and booking studies run on [local copies of the Synaplicity reader](synaplicity.md#verify-the-dependency). The dictionary works independently. A quotation uses a scenario revision, reply, turn and a zero-based UTF-16 range with the end excluded. Preserve that address when the camera moves.
 
 ## Reasons to change the drawing
 

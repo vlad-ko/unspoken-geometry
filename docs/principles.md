@@ -19,7 +19,7 @@ In the porch-light study, density reflects how often readers cite a phrase. In t
 
 For a common dictionary, reserve color for speaker identity and a stable address for each source. A selection should take the reader to the exact words and any competing accounts. A layer may change how a connection looks. Hiding that layer must leave the original words and their order intact. Test whether two paraphrased exchanges with the same annotated pattern still look related after swapping speakers.
 
-Old friends may have twenty years of shared references. Draw a strand to a particular earlier exchange when it is available. An empty history can also mean that the application has no earlier record. Leave that distinction visible. A stranger and a friend whose history is unavailable must not become indistinguishable by accident.
+In [Shared history](studies.md#shared-history), a gold arc refers to the earlier drive described in a note. A first meeting also needs evidence. When neither note is available, both histories are unknown. The pause has its own scale so a longer silence never pulls the speakers apart.
 
 ## Where to look in the code
 
@@ -29,4 +29,4 @@ Old friends may have twenty years of shared references. Draw a strand to a parti
 
 ## What the store needs to know
 
-A person can learn on Friday what a remark on Monday referred to. Keep Monday’s text, Friday’s disclosure and the reader’s new explanation separately. Follow a [specific timer example](chapters/synaplicity.md). The proposed adapter passes references and their availability to Synaplicity. The meaning of a pause and the shape of a fold stay here.
+A person can learn on Friday what a remark on Monday referred to. Keep Monday’s text, Friday’s disclosure and the reader’s new explanation separately. Follow a [specific timer example](chapters/synaplicity.md). The [porch and booking studies](synaplicity.md) pass references and their availability to a local copy of the Synaplicity reader. The meaning of a pause and the shape of a fold stay here.
