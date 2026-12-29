@@ -216,6 +216,57 @@ h2{font-size:26px}
  #tracks{margin-bottom:7px}
  #moments button{padding:9px;font-size:13px}
 }
+#recognition{background:radial-gradient(ellipse at 86% 0%,#1c233a 0,transparent 65%),#101320;border:1px solid #343956;border-radius:16px;padding:23px;margin:19px 0;scroll-margin-top:14px}
+#recognition h2{margin:12px 0 6px}
+#recognition p{font-size:14px;line-height:1.5}
+#recognition small{letter-spacing:1.2px;color:var(--dim);font:12px monospace;text-transform:uppercase}
+#recognition #word-mode{color:var(--lilac)}
+#word-choices{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+#word-choices button{border:1px solid #414865;padding:10px 14px;font-size:14px}
+#word-choices [aria-pressed=true]{border-color:var(--lilac)}
+#word-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#word-pair>div{padding:14px 16px;background:#090d19;border-radius:10px}
+#word-pair small{display:block}
+#word-pair button{display:block;text-align:left;margin:6px 0 0 -5px;padding:5px;font:21px/1.25 Georgia,serif;color:var(--amber)}
+#word-pair #buyer-jump{color:var(--blue)}
+#word-pair button:disabled{color:#b8bfd3;opacity:1}
+#word-pair button:enabled:after{content:' ↑';font:15px system-ui}
+#word-track{display:flex;align-items:center;padding:21px 7px}
+#word-track i{position:relative;flex:1;display:grid;place-items:center;height:28px;font:600 12px monospace;color:#111423;isolation:isolate}
+#word-track i:before,#word-track i:after{content:'';position:absolute;z-index:-1;background:#454d69}
+#word-track i:before{height:1px;left:0;right:0}
+#word-track i:after{border-radius:50%;width:6px;height:6px}
+#word-track .between:before{background:var(--lilac)}
+#word-track .between:after{background:#c4b3fd}
+#word-track .future{opacity:.18}
+#word-track .released:after,#word-track .spoken:after,#word-track .asked:after{width:28px;height:28px;background:var(--amber);box-shadow:0 0 19px #ffbf644d}
+#word-track .spoken:after,#word-track .asked:after{background:var(--blue);box-shadow:0 0 19px #5cc5ff55}
+#word-track .asked:after{background:#101320;border:1px dashed var(--blue)}
+#word-track .asked{color:var(--blue)}
+#word-result{padding:13px 16px;background:#191c2e;border-radius:10px}
+#word-finding{color:var(--blue);font:22px Georgia,serif}
+#word-result[data-status=conflict] strong{color:var(--pink)}
+#word-note{margin-top:4px}
+#word-switch{flex-shrink:0;color:var(--lilac)}
+#recognition details{margin:10px 0 0;padding:0;border:0}
+#recognition summary{padding:6px 0;font-size:13px}
+#recognition code,#recognition pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--blue);font:13px/1.55 monospace}
+#recognition pre{max-height:240px;overflow:auto;background:#080b15;border-radius:8px;padding:12px}
+@media(max-width:700px){
+ #recognition{padding:15px}
+ #recognition small{font-size:10px}
+ #recognition h2{font-size:26px}
+ #word-choices{display:grid;grid-template-columns:1fr 1fr}
+ #word-choices button{padding:11px 3px;font-size:13px}
+ #word-result,#recognition>.row{flex-wrap:wrap}
+ #word-pair{grid-template-columns:1fr;gap:7px}
+ #word-pair>div{padding:11px 13px}
+ #word-pair button{font-size:18px;margin-top:2px}
+ #word-track i{font-size:10px}
+ #word-track .released:after,#word-track .spoken:after,#word-track .asked:after{width:23px;height:23px}
+ #word-track:has(.released+.spoken) .released{transform:translateY(-10px)}
+ #word-track .released+.spoken{transform:translateY(10px)}
+}
 </style>
 </head>
 <body>
@@ -249,6 +300,27 @@ h2{font-size:26px}
 <details id="time-query"><summary>Inspect the time query and JSON</summary>
 <code id="time-code"></code><pre id="time-json" tabindex="0"></pre></details>
 </section>
+<section id="recognition" aria-labelledby="word-title">
+<div class="row"><small id="word-mode"></small><small id="word-through"></small></div>
+<h2 id="word-title">Did the buyer say Monday was gone?</h2>
+<p>Try adding one sentence to the buyer’s reply. The scheduling rules stay the same.</p>
+<div id="word-choices" role="group" aria-label="Change what the buyer says">
+<button data-version="original">Original</button>
+<button data-version="early">Statement · 10</button>
+<button data-version="late">Statement · 16</button>
+<button data-version="question">Question · 16</button>
+</div>
+<div id="word-pair">
+<div><small>Calendar</small><button id="calendar-jump"></button></div>
+<div><small>Buyer’s words</small><button id="buyer-jump"></button></div>
+</div>
+<div id="word-track" aria-hidden="true"></div>
+<div id="word-result" class="row">
+<div role="status"><strong id="word-finding"></strong><p id="word-note"></p></div>
+<button class="outline" id="word-switch"></button></div>
+<details id="word-proof"><summary>Inspect both queries and the evidence</summary>
+<code id="word-code"></code><pre id="word-json" tabindex="0"></pre></details>
+</section>
 <section id="evidence"></section>
 <section id="history" aria-labelledby="history-title">
 <div><small>Saved comparison</small><h2 id="history-title">Revisit both replies</h2>
@@ -268,8 +340,10 @@ h2{font-size:26px}
 <p><b>Gold turns</b> point to evidence already available. A proposal is distinct from acceptance. Only the date rule and an on-site staffing constraint can close paths here. Try contesting the final claim.</p>
 <p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p>
 <p><b>Compare turns.</b> From sets the starting position. Through follows playback. Each segment is one turn. Blue means possible, amber means at risk or unverified and grey means closed. Select a numbered mark or a change below it to see its sources. The last phrase in gold marks when the rule took effect.</p>
+<p><b>The buyer’s words.</b> The original dialogue leaves the timing open. A hypothetical sentence can make a statement explicit or ask a question. Select the calendar or buyer’s words to revisit that turn. An amber dot marks the release and a blue dot marks a statement. A hollow dot marks a question. The time between the two events cannot tell us when the buyer noticed.</p>
 <p><b>Evidence check.</b> Choose a line to see what would lose support without it. Select a conclusion to see each phrase it relies on. The crossed-out phrase is the one set aside. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
 <script type="module">
+import {recognitionPanel} from './recognition.mjs';
 import {historyPanel} from './plan-history.mjs';
 import {showTrail} from './booking-trail.mjs';
 import {bookmarks} from './bookmarks.mjs';
@@ -280,7 +354,7 @@ let study=newComparison();
 const $=id=>document.getElementById(id), pad=i=>String(i).padStart(2,'0');
 const canvas=$('field'),c=canvas.getContext('2d'),tau=2*Math.PI;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let at=19,reply='book',picked=0,snap,yaw=0,frame,geometry,timer,drag;
+let at=19,reply='book',variation='original',picked=0,snap,yaw=0,frame,geometry,timer,drag;
 const mid=175,left=174,right=646;
 const point=(i,t)=>[left+(right-left)*t,mid+4*t*(1-t)*(i-1)*86];
 function paint(size,reach){
@@ -467,6 +541,11 @@ function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true,$('
 function go(i,option=related(i),auto=false){
   const forward=i===at+1;at=i;picked=option;if(!auto)stop();render(forward);
 }
+const updateWords=recognitionPanel($('recognition'),{
+  pause:stop,switchReply:changeReply,
+  choose(value){stop();variation=value;render(false,$('premise').value);},
+  seek(turn){go(turn,1);canvas.focus({preventScroll:true});focusPanel();}
+});
 const updateTime=historyPanel($('time'),{length,pause:stop,seek(turn,plan,jump){
   go(turn,plan);
   if(jump){canvas.focus({preventScroll:true});focusPanel();}
@@ -482,9 +561,10 @@ function checkLine(id){
 const early=btn(examples,'','',()=>checkLine('t2'));
 const demand=btn(examples,'','Try the demand · 11',()=>checkLine('t11'));
 function render(animate,focus='t'+at){
-  snap=replay(at,reply,$('proof').checked,study);
+  snap=replay(at,reply,$('proof').checked,study,variation);
   const session=inspectBooking(snap);
   updateTime(snap,study);
+  updateWords(snap,variation);
   early.hidden=at<2;
   early.textContent=at<2?'':'Follow “'+phrase(snap.rows[1])+'” · 02';
   demand.hidden=at<11;
@@ -503,10 +583,10 @@ function render(animate,focus='t'+at){
   $('scope').textContent=snap.pendingProof?'still possible · 1 unverified':'plans still possible';
   $('prooflabel').hidden=!last;
   $('speaker').textContent='T'+pad(at)+' · '+r.who;$('speaker').className=r.who;
-  $('signal').textContent=r.title;
+  $('signal').textContent=(r.variation?'Hypothetical · ':'')+r.title;
   const p=$('phrase');p.replaceChildren('“'+r.text.slice(0,r.start));
   const link=btn(p,'',phrase(r),()=>{
-    select(related(at),true);
+    select(r.variation?1:related(at),true);
     const area=$('reason');
     if(!reduced.matches)area.animate([{backgroundColor:'#634128'}, {backgroundColor:'transparent'}],700);
   });
@@ -525,7 +605,7 @@ function render(animate,focus='t'+at){
   });
   centerTurn();
   routes();draw(animate);
-  const other=replay(at,book?'hold':'book',$('proof').checked,study);
+  const other=replay(at,book?'hold':'book',$('proof').checked,study,variation);
   const diff=other.remaining!==snap.remaining;
   $('summary').textContent=last?(snap.sole?'One plan left. The buyer hasn’t agreed to it.':
     snap.pendingProof?'Friday still needs a fact check.':'Monday is still an escape.') :
@@ -540,9 +620,9 @@ function render(animate,focus='t'+at){
   $('chain').replaceChildren();$('list').replaceChildren();
   for(const item of snap.rows){
     const i=item.i;
-    if([1,2,3,9,11,12,17,19].includes(i)){
+    if(item.variation||[1,2,3,9,11,12,17,19].includes(i)){
       const event=btn($('chain'),'event','',()=>{go(i);focusPanel()});
-      add(event,'small','T'+pad(i)+' · '+(i===1||i===11||i===12?'Pressure':i<11?'Calendar':'Staffing'));
+      add(event,'small','T'+pad(i)+' · '+(item.variation?'Hypothetical':i===1||i===11||i===12?'Pressure':i<11?'Calendar':'Staffing'));
       add(event,'b','“'+phrase(item)+'”',item.who);
       add(event,'span',i===9?(book?'Monday released':'Monday retained'):item.title);
     }
@@ -573,10 +653,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 go(at);
 bookmarks({
   pause:stop,
-  capture:()=>study.encode({at,reply,since:Number($('since').value),plan:picked,proof:$('proof').checked,premise:$('premise').value}),
+  capture:()=>study.encode({at,reply,variation,since:Number($('since').value),plan:picked,proof:$('proof').checked,premise:$('premise').value}),
   apply(cursor,saved) {
     study=saved;
     reply=cursor.reply;
+    variation=cursor.variation??'original';
     $('proof').checked=cursor.proof;
     $('since').value=cursor.since??1;
     go(cursor.at,cursor.plan);

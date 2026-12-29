@@ -5,10 +5,10 @@ import {format} from './vendor/synaplicity/language.mjs';
 // Find their disclosure times, then use the same projection as the field.
 // The evidence log always includes the report, even if the buyer doubts it.
 export function planHistory(view, since, study) {
-  const report = inspectBooking(view).read.timeline(since);
-  const reply = report.request.path === 'hold' ? 'hold' : 'book';
+  const {read,reply,variation} = inspectBooking(view);
+  const report = read.timeline(since);
   const ticks = new Set(report.rows.filter(r=>r.kind==='derived').map(r=>r.at));
-  const project = turn => turn === view.at ? view : replay(turn,reply,!view.pendingProof,study);
+  const project = turn => turn === view.at ? view : replay(turn,reply,!view.pendingProof,study,variation);
   const start = project(since);
   const changes = [];
   let previous = start;
