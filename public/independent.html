@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b16">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Independent readings · Unspoken Geometry</title>
+<link rel="stylesheet" href="./independent.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/"><svg viewBox="0 0 40 36" width="36" height="32" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#f6a2d9" transform="rotate(-40 20 18)"/></svg>Unspoken Geometry</a>
+<nav aria-label="Reading files"><button id="new">New reading</button><button id="open">Open file</button><button id="compare">Compare two</button></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<svg id="wave" viewBox="0 0 440 120" aria-hidden="true"></svg>
+<div class="kicker" id="mode"></div>
+<h1 tabindex="-1">The second plate</h1>
+<p id="intro"></p>
+</section>
+<div id="status" role="status"></div>
+<div id="work"></div>
+<footer><span>Fictional dialogue · Files stay on your device unless you share them.</span><button id="help">How to read together</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div><p role="alert" id="error"></p></dialog>
+<script type="module" src="./independent.mjs"></script>
+</body>
+</html>

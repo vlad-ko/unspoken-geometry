@@ -30,6 +30,14 @@ In [The second plate](readings.md) the phrase appears at turn 1. We can show bot
 
 [Issue #21](https://github.com/vlad-ko/unspoken-geometry/issues/21) covers the authored example. The next question is whether [saving an independent first reading](https://github.com/vlad-ko/unspoken-geometry/issues/22) changes what a reader can explain after seeing the second.
 
+## 2026-12-29 · Before comparing notes
+
+Implementation note for [#18](https://github.com/vlad-ko/unspoken-geometry/issues/18). Two readers underline the same words. Have they agreed on anything besides the quotation?
+
+The [independent study](independent.md) saves each answer before revealing more of the conversation. The program compares the passages. Whoever opens the pair can record whether the explanations agree. A later assessment belongs to the comparison file, leaving both readers’ answers intact.
+
+[First pass](https://github.com/vlad-ko/unspoken-geometry/issues/22) and [comparison](https://github.com/vlad-ko/unspoken-geometry/issues/23) cover the mechanics. We still need to find out whether the picture helps a reader locate better evidence than a plain list of citations. Keep that [comparison](https://github.com/vlad-ko/unspoken-geometry/issues/25) separate from the software checks.
+
 ## Entry protocol
 
 Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which contains the public examples. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.

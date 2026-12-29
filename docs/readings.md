@@ -31,4 +31,4 @@ The browser supplies the dataset. The standalone store CLI has its own [incident
 
 [The scene adapter](../public/plate.mjs) passes only the visible prefix to the [pinned reader](synaplicity.md#verify-the-dependency). The static site contains the whole fictional script, so rewind is a display feature. It offers no access control. Run `node --test tests/plate.test.mjs` to check every prefix against the archived dialogue.
 
-[Issue #21](https://github.com/vlad-ko/unspoken-geometry/issues/21) tracks the display. [Synaplicity #24](https://github.com/vlad-ko/synaplicity/issues/24) tracks the query. Collecting someone’s own first reading and comparing independent annotation files remain [separate tasks](roadmap.md).
+[Issue #21](https://github.com/vlad-ko/unspoken-geometry/issues/21) tracks the display. [Synaplicity #24](https://github.com/vlad-ko/synaplicity/issues/24) tracks the query. Use [independent readings](independent.md) to collect and compare two readers’ answers before showing them this example.
