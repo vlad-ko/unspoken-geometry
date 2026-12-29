@@ -13,6 +13,7 @@ const object = (properties, required = Object.keys(properties)) =>
 export const requestSchema = {
   oneOf: [
     object({...common, since:common.asOf}),
+    object({...common, firstSupport:id}),
     object({...common, claim:id}),
     object({...common, record:id}),
     ...[false,true].map(compare => {
@@ -60,7 +61,7 @@ export function normalize(input) {
       'Expected an integer baseline from 0 through the final cutoff');
     return {...q,since};
   }
-  for (const key of ['claim','record']) {
+  for (const key of ['claim','record','firstSupport']) {
     if (Object.hasOwn(input,key)) {
       exact(input,[...Object.keys(q),key]);
       requireThat(validId(input[key]), 'Invalid target');
@@ -120,7 +121,11 @@ export function parse(text) {
   } else {
     if (accept('REVIEW')) q.claim = take();
     else if (accept('IMPACT')) q.record = take();
-    else throw new SyntaxError('Start with SELECT, REVIEW, IMPACT or CHANGES');
+    else if (accept('FIRST')) {
+      need('SUPPORT');
+      need('FOR');
+      q.firstSupport = take();
+    } else throw new SyntaxError('Start with SELECT, REVIEW, IMPACT, FIRST SUPPORT or CHANGES');
     need('IN');
   }
   q.dataset = take();
@@ -157,6 +162,7 @@ export function format(input) {
     return 'CHANGES IN ' + q.dataset + ' ON ' + q.path + ' BETWEEN ' + q.since + ' AND ' + q.asOf;
   }
   const start = q.select ? 'SELECT ' + q.select.join(', ') + ' FROM ' :
+    q.firstSupport ? 'FIRST SUPPORT FOR ' + q.firstSupport + ' IN ' :
     (q.record ? 'IMPACT ' + q.record : 'REVIEW ' + q.claim) + ' IN ';
   return start + q.dataset + ' ON ' + q.path + ' AS OF ' + q.asOf +
     (q.without ? ' WITHOUT ' + q.without : '') +

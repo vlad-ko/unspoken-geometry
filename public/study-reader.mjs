@@ -12,6 +12,7 @@ export function studyReader(dataset, path, at, records, rules = new Map(), mode 
     name === dataset && branch === path && cutoff === at ? view : null);
   return {
     select:() => run({...request, select:['id','kind','known','text','by','refs','state']}),
+    first:firstSupport => run({...request, firstSupport}),
     review:claim => run({...request, claim}),
     timeline:since => run({...request, since}),
     changes:without => run({...request, without, select:['id','known','text','refs','change'],

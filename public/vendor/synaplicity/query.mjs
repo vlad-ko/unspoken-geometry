@@ -144,6 +144,33 @@ function timeline(rows, rules, since) {
   return events;
 }
 
+// Terminal claims collect alternatives. Every other supported row uses
+// fixed, earlier premises, so its support begins at its own disclosure.
+// Restrict output to complete routes available at the earliest legal cutoff.
+function firstProof(target, rows, states, start) {
+  const result = states.get(target);
+  if (result.status !== 'supported') return {firstAt:null,rows:[]};
+  const row = rows.get(target);
+  let firstAt = row.known;
+  let roots = result.via;
+  if (row.kind === 'claim') {
+    const time = id => rows.get(id).known;
+    firstAt = roots.reduce((t,id)=>Math.min(t,time(id)),Infinity);
+    roots = roots.filter(id=>time(id)<=Math.max(start,firstAt));
+  }
+  firstAt = Math.max(start,firstAt);
+  const links = id => id===target ? roots : states.get(id).via;
+  const keep = reach(target,links);
+  const proof = [];
+  for (const [id,item] of rows) {
+    if (!keep.has(id)) continue;
+    const {value,...data}=item;
+    const via=links(id);
+    proof.push({...data,refs:[...via],context:[],state:{...states.get(id),via:[...via]}});
+  }
+  return {firstAt,rows:proof};
+}
+
 // The host binds the dataset version, scope and rule registry. Query text
 // cannot supply callbacks, adjust the grant, or access a live store directly.
 export function reader(resolve, {fullScan = false} = {}) {
@@ -157,11 +184,19 @@ export function reader(resolve, {fullScan = false} = {}) {
       return {version:1,request:q,revision,unit,mode,rows:timeline(rows,rules,q.since)};
     }
     const omit = q.record ?? q.without;
-    const target = q.claim ?? omit;
+    const trace = q.claim ?? q.firstSupport;
+    const target = trace ?? omit;
     if (target && !rows.has(target)) unavailable();
-    const review = q.claim && reach(q.claim, id => {
+    if (q.firstSupport) {
+      let previous = -Infinity;
+      for (const row of rows.values()) {
+        check(row.known >= previous);
+        previous = row.known;
+      }
+    }
+    const review = trace && reach(trace, id => {
       const row = rows.get(id);
-      return [...row.refs,...row.context];
+      return q.firstSupport ? row.refs : [...row.refs,...row.context];
     });
     const affected = omit && reach(omit, id => next.get(id) || []);
     const before = new Map(), after = new Map();
@@ -173,6 +208,9 @@ export function reader(resolve, {fullScan = false} = {}) {
       if (row.id === omit) after.set(row.id,state('withheld'));
       else if (fullScan || affected.has(row.id)) after.set(row.id,evaluate(row,after,rules));
       else after.set(row.id,initial);
+    }
+    if (q.firstSupport) {
+      return {version:1,request:q,revision,unit,mode,...firstProof(target,rows,before,view.start)};
     }
     const results = [];
     for (const [id,row] of rows) {

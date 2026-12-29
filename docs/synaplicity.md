@@ -22,6 +22,23 @@ Synaplicity returns new records and updates to claims on the selected path, incl
 
 **Through** follows playback. Rewinding past **From** moves the start back to the current turn. Saved comparisons keep both endpoints. Older saves start at turn 1.
 
+## Did the buyer say Monday was gone?
+
+At turn 19 on the original booking path, the schedule shows Monday was released at turn 9. The vendor’s comment about Dana at turn 15 leaves the buyer’s understanding open. No buyer statement confirms that the date is gone.
+
+In [the comparison](../public/position.html#recognition), select **Statement · 16**. This adds “Monday’s gone.” to the start of the buyer’s existing reply. The seven turns measure the distance between the calendar event and the statement. The buyer could have understood it earlier. Use **Statement · 10** to move the same sentence six turns earlier. With **Question · 16**, the buyer asks “Did we lose Monday?” The question supplies context without asserting an answer.
+
+Now choose **Statement · 16** and **Try “Hold”**. The buyer says Monday is gone even though the schedule retained it. The discrepancy survives because the study checks two independent claims.
+
+```sql
+FIRST SUPPORT FOR monday IN booking ON hold-late AS OF 19
+FIRST SUPPORT FOR stated IN booking ON hold-late AS OF 19
+```
+
+Run these queries through the panel. The first returns an empty proof and the second returns turn 16. For the schedule in this exercise, the visible hold and the scheduler’s rule establish retention. An empty proof alone cannot establish the opposite of a claim.
+
+The study author marked the alternative sentences explicitly. No model classifies a speaker’s intent. The full transcript and evidence checks use the selected words. Before the edited turn the original prefix remains intact. The saved cursor stores the variation separately from the two original scripts. Older saves open on **Original**. Reopen with this edition to restore the optional sentence.
+
 ## Check one source
 
 Under **What depends on this line?**, choose a turn. The field above stays where you left it. Each check starts with all the evidence available for that reply at the selected turn. Withholding a source asks which claims lose support. The original words stay in the transcript. Turn 11 is a useful control. The vendor presses for a decision, but removing that demand changes no plan.
@@ -48,10 +65,11 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 ## What runs where
 
-[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/886c4c04cc3a6bec083e4a5b10f4ab01484d9a49/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/586978102c822d8d554fb44f7130966d0f84b29c/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
 
 | Operation | Use in the studies |
 | --- | --- |
+| `FIRST SUPPORT` | Trace a schedule change and a spoken assertion separately. |
 | `CHANGES` | Find rule disclosures after the baseline through the current turn on one pinned path. |
 | `SELECT` | Retrieve the records visible at this turn or disclosure. Evaluate the scheduling and staffing rules. |
 | `REVIEW` | Follow a claim back to its sources. A phrase reached twice still counts once. |
@@ -78,7 +96,7 @@ The exported file contains the complete fictional script, even if saved at an ea
 The query reader and grammar share one revision. The history module stays pinned to the SQLite draft. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
-rev=886c4c04cc3a6bec083e4a5b10f4ab01484d9a49
+rev=586978102c822d8d554fb44f7130966d0f84b29c
 history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
 for file in language.mjs query.mjs; do
