@@ -13,7 +13,8 @@ const object = (properties, required = Object.keys(properties)) =>
 export const requestSchema = {
   oneOf: [
     object({...common, since:common.asOf}),
-    object({...common, firstSupport:id}),
+    object({...common, firstSupport:id, without:id}, [...Object.keys(common),'firstSupport']),
+    object({...common, readings:id}),
     object({...common, claim:id}),
     object({...common, record:id}),
     ...[false,true].map(compare => {
@@ -61,11 +62,16 @@ export function normalize(input) {
       'Expected an integer baseline from 0 through the final cutoff');
     return {...q,since};
   }
-  for (const key of ['claim','record','firstSupport']) {
+  for (const key of ['claim','record','firstSupport','readings']) {
     if (Object.hasOwn(input,key)) {
-      exact(input,[...Object.keys(q),key]);
       requireThat(validId(input[key]), 'Invalid target');
-      return {...q,[key]:input[key]};
+      q[key] = input[key];
+      if (key === 'firstSupport' && Object.hasOwn(input,'without')) {
+        requireThat(validId(input.without), 'Invalid record');
+        q.without = input.without;
+      }
+      exact(input,Object.keys(q));
+      return q;
     }
   }
   const compare = Object.hasOwn(input,'without');
@@ -121,11 +127,14 @@ export function parse(text) {
   } else {
     if (accept('REVIEW')) q.claim = take();
     else if (accept('IMPACT')) q.record = take();
-    else if (accept('FIRST')) {
+    else if (accept('READINGS')) {
+      need('FOR');
+      q.readings = take();
+    } else if (accept('FIRST')) {
       need('SUPPORT');
       need('FOR');
       q.firstSupport = take();
-    } else throw new SyntaxError('Start with SELECT, REVIEW, IMPACT, FIRST SUPPORT or CHANGES');
+    } else throw new SyntaxError('Start with SELECT, REVIEW, READINGS, IMPACT, FIRST SUPPORT or CHANGES');
     need('IN');
   }
   q.dataset = take();
@@ -140,7 +149,7 @@ export function parse(text) {
     need('OF');
   }
   q.asOf = cutoff();
-  if (q.select && accept('WITHOUT')) q.without = take();
+  if ((q.select || q.firstSupport) && accept('WITHOUT')) q.without = take();
   if (q.select?.length === 0) q.select = columns(Boolean(q.without));
   if (q.select && accept('WHERE')) {
     const field = take()?.toLowerCase();
@@ -162,6 +171,7 @@ export function format(input) {
     return 'CHANGES IN ' + q.dataset + ' ON ' + q.path + ' BETWEEN ' + q.since + ' AND ' + q.asOf;
   }
   const start = q.select ? 'SELECT ' + q.select.join(', ') + ' FROM ' :
+    q.readings ? 'READINGS FOR ' + q.readings + ' IN ' :
     q.firstSupport ? 'FIRST SUPPORT FOR ' + q.firstSupport + ' IN ' :
     (q.record ? 'IMPACT ' + q.record : 'REVIEW ' + q.claim) + ' IN ';
   return start + q.dataset + ' ON ' + q.path + ' AS OF ' + q.asOf +

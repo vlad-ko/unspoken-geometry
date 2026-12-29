@@ -22,6 +22,14 @@ The immediate experiment here is [a twelve-turn exchange](roadmap.md). An earlie
 
 Open question for the adapter proposal. Can we recover the [same sources](chapters/synaplicity.md) while letting either project change its implementation independently?
 
+## 2026-12-29 · Competing interpretations
+
+Design decision, summarized. Two people can agree on every observable detail and give different accounts of it. Keep their explanations on the same history. A change to the underlying exchange gets a separate path.
+
+In [The second plate](readings.md) the phrase appears at turn 1. We can show both interpretations only at turn 9. The speaker labels and the choice of citations belong to this study. [Synaplicity #26](https://github.com/vlad-ko/synaplicity/pull/26) supplies a query for the accounts visible at a given turn.
+
+[Issue #21](https://github.com/vlad-ko/unspoken-geometry/issues/21) covers the authored example. The next question is whether [saving an independent first reading](https://github.com/vlad-ko/unspoken-geometry/issues/22) changes what a reader can explain after seeing the second.
+
 ## Entry protocol
 
 Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which contains the public examples. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.

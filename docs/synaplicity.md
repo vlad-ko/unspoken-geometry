@@ -65,10 +65,11 @@ In [The porch light](../public/depth.html) at `/depth.html`, go to disclosure 5.
 
 ## What runs where
 
-[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/586978102c822d8d554fb44f7130966d0f84b29c/src) evaluates structured queries in the browser. Unspoken Geometry supplies two fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
+[Synaplicity](https://github.com/vlad-ko/synaplicity/tree/5edd7f8ec5df0f48c26e610bb204f764088a29d4/src) evaluates structured queries in the browser. Unspoken Geometry supplies fictional records and their rules. The reader has no knowledge of people, negotiations or drawing.
 
 | Operation | Use in the studies |
 | --- | --- |
+| `READINGS FOR` | Compare [two accounts](readings.md) of the same phrase and inspect their sources. |
 | `FIRST SUPPORT` | Trace a schedule change and a spoken assertion separately. |
 | `CHANGES` | Find rule disclosures after the baseline through the current turn on one pinned path. |
 | `SELECT` | Retrieve the records visible at this turn or disclosure. Evaluate the scheduling and staffing rules. |
@@ -96,7 +97,7 @@ The exported file contains the complete fictional script, even if saved at an ea
 The query reader and grammar share one revision. The history module has its own revision. Later additions to the store’s query language appear here only after a separate upgrade. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
-rev=586978102c822d8d554fb44f7130966d0f84b29c
+rev=5edd7f8ec5df0f48c26e610bb204f764088a29d4
 history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
 for file in language.mjs query.mjs; do

@@ -13,6 +13,7 @@ It’s one application of [Synaplicity](https://github.com/vlad-ko/synaplicity),
 ## Start here
 
 - [Try a study or bring a transcript](docs/start.md) · [Run locally](docs/start.md#run-it-locally)
+- [Compare two readings](https://unspoken-geometry.vercel.app/readings.html?turn=6) · [Follow the citations](docs/readings.md)
 - [Read the visual dictionary](docs/studies.md) · [What the marks can tell you](docs/principles.md)
 - [Why the store is separate](docs/architecture.md) · [Trace a booking through the code](docs/synaplicity.md)
 - [Research](docs/research.md) · [Project journal](docs/journal.md)
