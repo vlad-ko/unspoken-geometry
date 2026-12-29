@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b13">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Room to move · Unspoken Geometry</title>
+<style>
+:root{color-scheme:dark;--edge:#2c3042;--dim:#acb1c7;--blue:#77d9ff;--pink:#ff9cd8;--amber:#ffcf86;--ink:#f5f5ff;--lilac:#c3b7ff}
+*{box-sizing:border-box}
+body{margin:0;background:#090b13;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+button,a,summary{color:inherit;cursor:pointer;font:inherit}
+button,a{background:none;border:none;border-radius:8px;padding:9px 12px;line-height:1.3;text-decoration:none;font-size:14px}
+button:enabled:hover,a:hover{background:#ffffff0d;color:white}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2{font:400 53px/1.1 Georgia,serif;letter-spacing:-1.8px}
+h2{font-size:30px;letter-spacing:-.9px}
+p{color:var(--dim)}
+main,header{width:min(1250px,93%);margin:auto}
+header,.row,.inline,.switch,.transport,.brand,.tally,.route,.evidence,footer{display:flex;align-items:center;gap:10px}
+header,.row,.route,footer{justify-content:space-between}
+header{height:70px;border-bottom:1px solid var(--edge)}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.5px}
+header a,footer{color:var(--dim);font-size:13px}
+.outline{border:1px solid #44485d}
+.intro{margin:23px 0;align-items:end}
+.intro p{margin:7px 0 0;font-size:16px}
+.kicker,small{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase;color:var(--dim)}
+.kicker{color:var(--amber);margin-bottom:5px}
+.switch{background:#10121e;border:1px solid var(--edge);border-radius:11px;padding:4px;gap:3px}
+.switch button{padding:11px 17px;color:var(--dim)}
+[aria-pressed=true],.switch button[aria-pressed=true]{background:#2c2a46;color:#e0d9ff}
+.panel{border:1px solid var(--edge);background:#101320;border-radius:19px;overflow:hidden}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 355px}
+.left{min-width:0}
+.art{position:relative;background:radial-gradient(ellipse at 56% 48%,#1c1729,#0b0e1b 72%);border-bottom:1px solid var(--edge)}
+canvas{display:block;width:100%;aspect-ratio:820/350;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.roles{position:absolute;inset:16px 21px auto;pointer-events:none}
+.roles span{font-size:13px;font-weight:600}
+.blue,.Buyer{color:var(--blue)}.pink,.Vendor{color:var(--pink)}
+.gold{color:var(--amber)}
+.artkey{position:absolute;bottom:9px;width:100%;text-align:center;color:var(--dim);font-size:12px;pointer-events:none}
+.speech{padding:20px 26px;min-height:159px}
+#phrase{font:400 25px/1.32 Georgia,serif;margin:8px 0 10px}
+#phrase button{font:inherit;color:var(--amber);border-bottom:1px dashed #deb671af;padding:0;border-radius:0}
+#phrase button:hover{background:#ffcf8612}
+#meaning{font-size:14px}
+#signal{font-size:13px;color:var(--dim)}
+#aside{border-left:1px solid var(--edge);padding:20px 22px}
+.tally{margin:6px 0 13px;align-items:baseline}
+.tally b{font:normal 35px/1.1 Georgia,serif;color:var(--blue)}
+.tally p{font-size:13px}
+.route{width:100%;padding:13px 10px;border:1px solid #30354a;margin:7px 0;min-height:49px;text-align:left;background:#111627}
+.route span{font-size:13px}
+.route[aria-pressed=true]{border-color:#b89a6e;background:#251f21}
+.route:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+.route b{flex:1;font-weight:500;color:var(--ink)}
+.closed{color:#b5b4c6}.closed:before{box-shadow:none;background:none;border:1px solid}
+.risk,.unknown{color:var(--amber)}.open{color:var(--blue)}
+#reason{margin-top:18px;font-size:14px;min-height:91px}
+#reason p{margin-top:6px}
+.jump{font-size:12px;color:var(--amber);border:1px solid #65523b;padding:6px 9px}
+.evidence{gap:6px;margin-top:10px;flex-wrap:wrap}
+#prooflabel{font-size:13px;display:flex;gap:7px;align-items:center;padding:10px 0;color:#d6d6e7}
+input{accent-color:var(--lilac)}
+.transport{padding:17px 20px;border-top:1px solid var(--edge);gap:18px}
+.transport .inline{gap:4px}
+.transport button{padding:8px}
+#play{border-radius:50%;background:var(--lilac);color:#17132d;font-size:19px;width:42px;height:42px}
+#play.triangle:before{content:"";display:block;margin:auto;width:0;height:0;border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;transform:translateX(1px)}
+#steps{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));flex:1}
+#steps button{border-radius:0;position:relative;font:12px monospace;display:grid;gap:6px;justify-items:center;color:var(--dim);padding:8px 0}
+#steps button:before{content:'';position:absolute;left:0;right:0;top:13px;height:1px;background:#414355}
+#steps button:first-child:before{left:50%}#steps button:last-child:before{right:50%}
+#steps i{background:#25293e;border:1px solid #565875;border-radius:50%;width:11px;height:11px;position:relative}
+#steps .seen i{background:#a398d5}
+#steps .clue i{background:var(--amber);border-color:#ffda99}
+#steps .clue{color:var(--amber)}
+#steps [aria-current=step] i{outline:1px solid white;outline-offset:3px;background:white}
+#steps [aria-current=step]{color:white}
+#count{white-space:nowrap}
+#result{margin:16px 0 21px;padding:17px 21px;background:#131523;border-radius:13px;border:1px solid #31344a}
+#result h3{font-size:16px;font-weight:550;margin-bottom:4px}
+#result p{font-size:14px}
+#compare{color:#ded7ff;flex-shrink:0;background:#2d2b47}
+#trace{padding:4px 0 15px}
+#trace h2{margin-bottom:9px}
+#chain{display:flex;align-items:stretch;gap:10px;margin-top:15px;flex-wrap:wrap}
+.event{background:#101320;border:1px solid var(--edge);border-radius:12px;flex:1;min-width:150px;text-align:left;display:flex;flex-direction:column;gap:8px;padding:15px;font-size:14px}
+.event b{font-size:15px;font-weight:550}
+.event small{color:var(--amber)}
+.event span{color:var(--dim)}
+#list{padding:12px 0}
+#list button{width:100%;text-align:left;display:flex;align-items:baseline;gap:11px;padding:12px;border-bottom:1px solid var(--edge)}
+#list b{flex:0 0 87px}
+summary{padding:13px 0;color:var(--lilac)}
+footer{padding:20px 0 34px;border-top:1px solid var(--edge)}
+dialog{background:#151726;color:var(--ink);padding:23px;width:min(550px,94%);border-radius:17px;border:1px solid #414357;max-height:90dvh}
+dialog p{margin:14px 0}dialog b{color:var(--ink)}
+dialog::backdrop{background:#050713ce}
+@media(max-width:1000px){
+.main{grid-template-columns:minmax(0,1fr) 300px}
+.speech{padding:16px}
+.intro{align-items:start;flex-direction:column}
+#aside{padding:15px}
+.art canvas{height:300px;aspect-ratio:auto}
+#phrase{font-size:22px}
+}
+@media(max-width:790px){
+header{height:55px}
+header a{display:none}
+.brand{font-size:15px}
+.intro{margin:14px 0}
+.intro p{font-size:14px}
+h1{font-size:39px}
+h2{font-size:26px}
+.switch{width:100%}
+.switch button{flex:1;padding:10px 5px}
+.main{display:contents}
+.panel{display:flex;flex-direction:column}
+#aside{order:3;border-left:0;border-top:1px solid var(--edge)}
+.art canvas{height:clamp(215px,54vw,330px)}
+.roles{inset:10px 12px auto}.roles span{font-size:11px}
+.artkey{font-size:10px}
+.speech{min-height:168px}
+#phrase{font-size:21px}
+#signal{font-size:11px}
+#meaning{font-size:13px}
+.transport{padding:9px;gap:6px;flex-wrap:wrap;justify-content:center}
+#steps{order:-1;flex:1 0 100%;display:flex;overflow-x:auto;scrollbar-width:thin;position:relative}
+#steps button{flex:1;min-width:29px}
+#play{height:34px;width:34px;padding:3px}
+#count{margin-left:5px}
+.tally{margin:0}
+.tally b{font-size:30px}
+.route{margin:6px 0;min-height:38px;padding:10px}
+#reason{min-height:0;margin-top:10px}
+#result,footer{flex-direction:column;align-items:start}
+.event{min-width:130px}
+}
+#history{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:16px 20px;border:1px solid #353953;border-radius:14px;background:#111423}
+#history h2{font-size:23px;letter-spacing:-.4px;margin:4px 0}
+#history p{font-size:13px;line-height:1.55}
+#history .actions{display:flex;flex-wrap:wrap;gap:7px}
+#history #save{background:#b5dcf8;color:#0a1824;font-weight:600}
+#history #notice{color:var(--blue)}
+#history #saved{color:#f4d8a6}
+@media(max-width:570px){#history .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}#history button{font-size:13px;padding:10px 6px}}
+.trail{margin:15px 0;padding:16px;background:#0d0f1d;border-radius:10px}
+.trail>p,.trail>div:first-child{color:#e6e1ff;font-size:14px}
+.trail>div:first-child span{margin-left:12px;color:var(--amber);font:12px monospace}
+.sequence{display:flex;gap:28px;margin:12px 0}
+.sequence button{position:relative;flex:1;text-align:left;padding:12px 15px;background:#191d2f;border:1px solid #363c56}
+.sequence button+button:before{content:'→';position:absolute;left:-23px;top:calc(50% - 12px);font:18px system-ui;color:var(--dim)}
+.sequence [aria-pressed=true]{background:#1c3046;border-color:var(--blue);color:var(--blue)}
+.sequence small{display:block;font:11px monospace;color:var(--dim);margin-bottom:5px}
+.grounds{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.grounds p{width:100%;margin-bottom:4px;color:#cecee1}
+.grounds>span{border-radius:5px;background:#1e2133;padding:5px 9px}
+.grounds b{color:var(--blue);font:12px monospace}
+.grounds em,.grounds s{font-style:normal;color:var(--amber)}
+.impact details button,#examples button{font-size:13px;padding:7px 11px;color:var(--lilac);border:1px solid #494966}
+#examples{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 13px}
+#examples button{min-height:38px}
+.grounds p strong{color:#f1f1fc;font-weight:500}
+@media(max-width:650px){
+ .trail{padding:12px}
+ .sequence{flex-direction:column;gap:21px}
+ .sequence button+button:before{content:'↓';left:18px;top:-22px;font-size:15px}
+ .sequence small{display:inline-block;margin:0 12px 0 0}
+ .trail>div:first-child span{display:block;margin:3px 0 0}
+}
+#time{padding:20px 22px;border-radius:15px;background:#101321;border:1px solid #333853;margin:18px 0}
+#time .row{flex-wrap:wrap}
+#time h2{font-size:27px}
+#time label{color:#c4c5db;font-size:13px}
+#time select{margin-left:6px;background:#1c2135;border:1px solid #444a65;color:var(--ink);padding:7px;border-radius:8px;font:16px monospace}
+#time select:focus-visible{outline:2px solid var(--blue)}
+#time-summary,#time-note{font-size:14px;margin-top:8px}
+#time-note{color:var(--amber)}
+#tracks{margin:20px 0}
+.plan-line{display:grid;grid-template-columns:145px 1fr 200px;align-items:center;gap:18px;min-height:40px;font-size:14px}
+.plan-state{font-size:13px;color:#cecfe2;text-align:right}
+.track{display:flex;align-items:center;gap:2px}
+.track i{flex:1;position:relative;border-radius:2px;height:4px;background:var(--blue)}
+.track i.risk,.track i.unknown{background:var(--amber)}
+.track i.closed{height:2px;background:#716e8c}
+.track button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:20px;padding:4px;color:#110f1d;background:inherit;font:600 12px monospace;z-index:1}
+.track .closed button{background:#b4a9d6}
+.track button:before{content:"";position:absolute;inset:-7px}
+.track button[aria-pressed=true],.track button:enabled:hover{outline:1px solid white;outline-offset:3px;color:#110f1d}
+.track .risk button,.track .unknown button{background:var(--amber)}
+.track button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#moments{display:flex;flex-wrap:wrap;gap:7px}
+#moments button{border:1px solid #434961;padding:10px 13px;color:#d3d5ea}
+#moments b,.moment-words b{font:13px monospace;margin-right:6px}
+#moments [aria-pressed=true]{background:#1d3448;border-color:var(--blue);color:var(--blue)}
+#moment:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;background:#0a0d18;padding:15px;border-radius:10px}
+.moment-words{flex:1 1 290px;display:flex;flex-wrap:wrap;gap:6px}
+.moment-words p{width:100%;color:#edeefe;font-size:15px;margin-bottom:4px}
+.moment-words span{font-size:13px;padding:5px 8px;background:#202336;border-radius:6px}
+.moment-words .trigger{color:var(--amber);background:#322921}
+#time details{padding:0;border:none;margin:8px 0 0}
+#time summary{font-size:13px;padding:6px 0}
+#time code,#time pre{display:block;color:var(--blue);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace}
+#time pre{max-height:250px;overflow:auto;background:#090b13;padding:12px;border-radius:8px}
+@media(max-width:810px){
+ #time{padding:14px}
+ .plan-line{grid-template-columns:auto 1fr;gap:14px 5px;font-size:13px}
+ .plan-state{font-size:12px}
+ .track{grid-column:1/-1;grid-row:2;margin:0 7px 21px}
+ #tracks{margin-bottom:7px}
+ #moments button{padding:9px;font-size:13px}
+}
+#recognition{background:radial-gradient(ellipse at 86% 0%,#1c233a 0,transparent 65%),#101320;border:1px solid #343956;border-radius:16px;padding:23px;margin:19px 0;scroll-margin-top:14px}
+#recognition h2{margin:12px 0 6px}
+#recognition p{font-size:14px;line-height:1.5}
+#recognition small{letter-spacing:1.2px;color:var(--dim);font:12px monospace;text-transform:uppercase}
+#recognition #word-mode{color:var(--lilac)}
+#word-choices{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+#word-choices button{border:1px solid #414865;padding:10px 14px;font-size:14px}
+#word-choices [aria-pressed=true]{border-color:var(--lilac)}
+#word-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#word-pair>div{padding:14px 16px;background:#090d19;border-radius:10px}
+#word-pair small{display:block}
+#word-pair button{display:block;text-align:left;margin:6px 0 0 -5px;padding:5px;font:21px/1.25 Georgia,serif;color:var(--amber)}
+#word-pair #buyer-jump{color:var(--blue)}
+#word-pair button:disabled{color:#b8bfd3;opacity:1}
+#word-pair button:enabled:after{content:' ↑';font:15px system-ui}
+#word-track{display:flex;align-items:center;padding:21px 7px}
+#word-track i{position:relative;flex:1;display:grid;place-items:center;height:28px;font:600 12px monospace;color:#111423;isolation:isolate}
+#word-track i:before,#word-track i:after{content:'';position:absolute;z-index:-1;background:#454d69}
+#word-track i:before{height:1px;left:0;right:0}
+#word-track i:after{border-radius:50%;width:6px;height:6px}
+#word-track .between:before{background:var(--lilac)}
+#word-track .between:after{background:#c4b3fd}
+#word-track .future{opacity:.18}
+#word-track .released:after,#word-track .spoken:after,#word-track .asked:after{width:28px;height:28px;background:var(--amber);box-shadow:0 0 19px #ffbf644d}
+#word-track .spoken:after,#word-track .asked:after{background:var(--blue);box-shadow:0 0 19px #5cc5ff55}
+#word-track .asked:after{background:#101320;border:1px dashed var(--blue)}
+#word-track .asked{color:var(--blue)}
+#word-result{padding:13px 16px;background:#191c2e;border-radius:10px}
+#word-finding{color:var(--blue);font:22px Georgia,serif}
+#word-result[data-status=conflict] strong{color:var(--pink)}
+#word-note{margin-top:4px}
+#word-switch{flex-shrink:0;color:var(--lilac)}
+#recognition details{margin:10px 0 0;padding:0;border:0}
+#recognition summary{padding:6px 0;font-size:13px}
+#recognition code,#recognition pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--blue);font:13px/1.55 monospace}
+#recognition pre{max-height:240px;overflow:auto;background:#080b15;border-radius:8px;padding:12px}
+@media(max-width:700px){
+ #recognition{padding:15px}
+ #recognition small{font-size:10px}
+ #recognition h2{font-size:26px}
+ #word-choices{display:grid;grid-template-columns:1fr 1fr}
+ #word-choices button{padding:11px 3px;font-size:13px}
+ #word-result,#recognition>.row{flex-wrap:wrap}
+ #word-pair{grid-template-columns:1fr;gap:7px}
+ #word-pair>div{padding:11px 13px}
+ #word-pair button{font-size:18px;margin-top:2px}
+ #word-track i{font-size:10px}
+ #word-track .released:after,#word-track .spoken:after,#word-track .asked:after{width:23px;height:23px}
+ #word-track:has(.released+.spoken) .released{transform:translateY(-10px)}
+ #word-track .released+.spoken{transform:translateY(10px)}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 36" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#ff9cd8" transform="rotate(-40 20 18)"/><circle cx="20" cy="18" r="2.5" fill="white"/></svg>Unspoken Geometry</div>
+<nav><a href="depth.html">The porch light</a><button id="help" class="outline">How to read</button></nav></header>
+<main>
+<section class="row intro"><div><div class="kicker">Study 04 &nbsp; / &nbsp; Negotiation &nbsp; · &nbsp; Synaplicity</div><h1>Room to move</h1><p>Change one word on turn 2. See what it costs 17 turns later.</p></div>
+<div class="switch" role="group" aria-label="Change the buyer’s reply on turn 2"><button id="book">Book Friday.</button><button id="hold">Hold Friday.</button></div></section>
+<section class="panel"><div class="main">
+<div class="left"><div class="art">
+<canvas id="field" tabindex="0" aria-label="Blue is the buyer’s remaining plans. Pink strands reach out on a demand. Drag or use arrow keys to rotate."></canvas>
+<div class="row roles"><span class="blue">● &nbsp; Buyer · possible plans</span><span class="pink">Vendor · pressure &nbsp; ●</span></div>
+<div class="artkey">Drag to rotate · Select a thread to see its source</div>
+</div>
+<div class="speech" aria-live="polite"><div class="row"><small id="speaker"></small><span id="signal"></span></div>
+<div id="phrase"></div><p id="meaning"></p></div></div>
+<div id="aside"><small>Buyer’s launch plans</small><div class="tally"><b id="total"></b><p id="scope"></p></div><div id="routes"></div><div id="reason"></div>
+<label id="prooflabel"><input type="checkbox" id="proof" checked> Use the vendor’s staffing report</label></div>
+</div>
+<div class="transport"><div class="inline"><button id="prev" aria-label="Previous turn">❮</button><button id="play" aria-label="Replay">↻</button><button id="next" aria-label="Next turn">❯</button></div><div id="steps"></div><small id="count"></small></div>
+</section>
+<section class="row" id="result"><div><h3 id="summary"></h3><p id="detail"></p></div><button id="compare"></button></section>
+<section id="time" aria-labelledby="time-title">
+<div class="row"><h2 id="time-title">When did the options change?</h2>
+<div class="inline"><label>From <select id="since" aria-label="Compare from turn"></select></label>
+<label>Through <select id="through" aria-label="Compare through turn"></select></label></div></div>
+<p id="time-summary" role="status"></p>
+<p id="time-note">The record includes the staffing report. The buyer’s team stays unverified while the report is disputed.</p>
+<div id="tracks"></div><div id="moments" role="group" aria-label="Inspect a change"></div>
+<div id="moment" aria-live="polite"></div>
+<details id="time-query"><summary>Inspect the time query and JSON</summary>
+<code id="time-code"></code><pre id="time-json" tabindex="0"></pre></details>
+</section>
+<section id="recognition" aria-labelledby="word-title">
+<div class="row"><small id="word-mode"></small><small id="word-through"></small></div>
+<h2 id="word-title">Did the buyer say Monday was gone?</h2>
+<p>Try adding one sentence to the buyer’s reply. The scheduling rules stay the same.</p>
+<div id="word-choices" role="group" aria-label="Change what the buyer says">
+<button data-version="original">Original</button>
+<button data-version="early">Statement · 10</button>
+<button data-version="late">Statement · 16</button>
+<button data-version="question">Question · 16</button>
+</div>
+<div id="word-pair">
+<div><small>Calendar</small><button id="calendar-jump"></button></div>
+<div><small>Buyer’s words</small><button id="buyer-jump"></button></div>
+</div>
+<div id="word-track" aria-hidden="true"></div>
+<div id="word-result" class="row">
+<div role="status"><strong id="word-finding"></strong><p id="word-note"></p></div>
+<button class="outline" id="word-switch"></button></div>
+<details id="word-proof"><summary>Inspect both queries and the evidence</summary>
+<code id="word-code"></code><pre id="word-json" tabindex="0"></pre></details>
+</section>
+<section id="evidence"></section>
+<section id="history" aria-labelledby="history-title">
+<div><small>Saved comparison</small><h2 id="history-title">Revisit both replies</h2>
+<p>Keep both 19-turn paths and your place. Download a copy to move between sites or devices.</p>
+<p id="saved"></p><p id="notice" role="status"></p></div>
+<div class="actions"><button id="save">Save both paths</button><button class="outline" id="resume" disabled>Reopen</button>
+<button class="outline" id="download">Download JSON</button><button class="outline" id="choose">Open file</button>
+<input hidden type="file" id="upload" accept=".json,application/json"></div></section>
+<section id="trace"><div class="row"><h2>Trace the position</h2><button id="start" class="outline">From the start</button></div><p id="story"></p><div id="chain"></div></section>
+<details><summary>Read the conversation so far</summary><div id="list"></div></details>
+<footer>Fictional scenario · Only the three listed plans are counted. A buyer can still pause or walk away.<a href="depth.html">Explore the porch light →</a></footer>
+</main>
+<dialog id="guide"><div class="row"><h2>How to read the match</h2><button id="close">✕</button></div>
+<p><b>The situation.</b> A buyer needs to move a service to a new platform. They start with three plans. A Friday booking releases the Monday backup at noon. A hold keeps both dates. These are rules of this fictional scheduler.</p>
+<p><b class="blue">Blue size</b> tracks how many listed plans remain possible. Each thread represents one plan. A break marks a closed route. Gold dashes mean a pending decision or an unverified claim. Tap a thread for its evidence.</p>
+<p><b class="pink">Pink reach</b> marks an explicitly worded demand for speed or approval. A blue arrow bends away when a question redirects a demand. Watch whether any plan disappears. Look at turns 11 and 12. We have no recording, and no measure of anger, intent or dominance.</p>
+<p><b>Gold turns</b> point to evidence already available. A proposal is distinct from acceptance. Only the date rule and an on-site staffing constraint can close paths here. Try contesting the final claim.</p>
+<p><b>Compare replies.</b> Only the verb at turn 2 changes. Later dialogue stays fixed to isolate its effect. Real participants could respond differently.</p>
+<p><b>Compare turns.</b> From sets the starting position. Through follows playback. Each segment is one turn. Blue means possible, amber means at risk or unverified and grey means closed. Select a numbered mark or a change below it to see its sources. The last phrase in gold marks when the rule took effect.</p>
+<p><b>The buyer’s words.</b> The original dialogue leaves the timing open. A hypothetical sentence can make a statement explicit or ask a question. Select the calendar or buyer’s words to revisit that turn. An amber dot marks the release and a blue dot marks a statement. A hollow dot marks a question. The time between the two events cannot tell us when the buyer noticed.</p>
+<p><b>Evidence check.</b> Choose a line to see what would lose support without it. Select a conclusion to see each phrase it relies on. The crossed-out phrase is the one set aside. This check always starts from the full evidence for the selected reply and turn. Clear the staffing checkbox to apply that particular change to the field. Unverified plans count as possible.</p></dialog>
+<script type="module">
+import {recognitionPanel} from './recognition.mjs';
+import {historyPanel} from './plan-history.mjs';
+import {showTrail} from './booking-trail.mjs';
+import {bookmarks} from './bookmarks.mjs';
+import {newComparison} from './comparison.mjs';
+import {inspector,planCheck} from './evidence.mjs';
+import {inspectBooking,replay,length} from './position.mjs';
+let study=newComparison();
+const $=id=>document.getElementById(id), pad=i=>String(i).padStart(2,'0');
+const canvas=$('field'),c=canvas.getContext('2d'),tau=2*Math.PI;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let at=19,reply='book',variation='original',picked=0,snap,yaw=0,frame,geometry,timer,drag;
+const mid=175,left=174,right=646;
+const point=(i,t)=>[left+(right-left)*t,mid+4*t*(1-t)*(i-1)*86];
+function paint(size,reach){
+  geometry={size,reach};
+  const W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(3,devicePixelRatio||1);
+  const k=Math.min(W/820,H/350);
+  if(!k)return;
+  canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
+  c.setTransform(k*d,0,0,k*d,(W-k*820)*d/2,(H-k*350)*d/2);
+  function glow(x,y,r,color,alpha){
+    const grad=c.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,color);grad.addColorStop(1,'transparent');
+    c.globalAlpha=alpha;c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;
+  }
+
+  function dot(x,y,size,color){
+    c.fillStyle=color;c.beginPath();c.arc(x,y,size,0,tau);c.fill();
+  }
+  const blue='#59caff',pink='#ff88cd',gold='#fbc379';
+  c.globalCompositeOperation='lighter';
+  function voice(x,flip,color,r){
+    c.save();c.translate(x,mid);c.scale(flip*r,r);c.rotate(-.23);
+    glow(0,0,135,color,.13);glow(8,0,73,color,.07);
+    // Two families of continuous, nested contours, with a fixed phase per speaker.
+    for(let n=0;n<84;n++){
+      const f=n/83,rot=f*2.62+flip*.42,cr=Math.cos(rot),sr=Math.sin(rot);
+      c.beginPath();
+      for(let i=0;i<=144;i++){
+        const a=i*tau/144, wave=Math.sin(a*3+f*3.5)*9+Math.cos(2*a-f*3)*7;
+        const u=(80+wave)*Math.cos(a),v=(42+wave)*Math.sin(a);
+        const X=u*cr-v*sr+14*Math.cos(f*5),Y=(v*cr+u*sr)*.94+12*Math.sin(f*5);
+        const Z=60*Math.sin(a*2+f*4)+14*Math.cos(a+f*6);
+        const xx=X*Math.cos(yaw)+Z*Math.sin(yaw);
+        const ext=flip===-1?reach*113*Math.max(0,xx/90)**2*Math.exp(-Y*Y/2300):0;
+        if(i===0)c.moveTo(xx+ext,Y);else c.lineTo(xx+ext,Y);
+      }
+      c.closePath();c.lineWidth=n%17===0?.96:.57;c.strokeStyle=color;
+      c.globalAlpha=n%17===0?.58:.17+.10*Math.cos(f*13);c.stroke();
+    }
+    c.globalAlpha=1;
+    let seed=flip>0?17:473;
+    const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    for(let i=0;i<450;i++){
+      const a=rand()*tau,d=rand()**.7*113;
+      c.globalAlpha=.15+.65*rand();dot(Math.cos(a+yaw)*d,Math.sin(a)*d*.88,rand()**3+.22,color);
+    }
+    c.globalAlpha=1;
+    c.restore();
+    glow(x,mid,22,color,.56);dot(x,mid,4.4,'#fff');
+  }
+  c.globalAlpha=.32;c.strokeStyle=blue;c.lineWidth=1.25;c.setLineDash([3,7]);
+  c.beginPath();c.arc(left,mid,119,0,tau);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+  voice(left,1,blue,size);voice(right,-1,pink,1.16);
+  c.globalCompositeOperation='source-over';
+  const font=Math.max(15,Math.min(29,11.5/k));
+  snap.options.forEach(({state},i)=>{
+    const selected=i===picked,broken=state==='closed',pending=state==='risk'||state==='unknown';
+    const color=pending?gold:broken?'#9e98b7':'#a4e3ff';
+    const [x,y]=point(i,.5);
+    c.font='500 '+font+'px system-ui';
+    const name=(broken?'× ':pending?'? ':'')+['Fri · own','Mon · own','Fri · vendor'][i];
+    const w=c.measureText(name).width+24,h=font+13;
+    const stop=.5-(w/2+18)/(right-left);
+    for(const [a,b] of broken?[[0,stop],[1-stop,1]]:[[0,1]]){
+      c.strokeStyle=color;c.setLineDash(pending?[8,6]:[]);
+      for(let j=-2;j<=2;j++){
+        c.globalAlpha=j===0?(broken?.65:.96):.23;
+        c.lineWidth=j===0?(selected?3.7:2.3):.9;
+        c.beginPath();
+        for(let m=0;m<=80;m++){
+          const t=a+(b-a)*m/80,[xx,yy]=point(i,t);
+          c.lineTo(xx,yy+j*4*Math.sin(t*tau*1.5)*Math.sin(t*Math.PI));
+        }
+        c.stroke();
+      }
+      c.setLineDash([]);c.globalAlpha=1;
+      if(broken)dot(...point(i,a===0?b:a),4,color);
+    }
+    c.fillStyle=selected?'#302334':'#111628';
+    c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,12);c.fill();
+    c.strokeStyle=selected?gold:color;c.lineWidth=selected?2:1;c.stroke();
+    c.fillStyle=selected?'#ffe2ae':'#f3f3ff';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(name,x,y);
+  });
+  if(snap.pressure||snap.redirect){
+    const push=snap.pressure;
+    c.strokeStyle=push?pink:blue;c.lineWidth=3;c.beginPath();
+    if(push){
+      c.moveTo(660,146);c.quadraticCurveTo(578,74,502,63);
+      c.lineTo(518,55);c.moveTo(502,63);c.lineTo(516,76);
+    }else{
+      c.moveTo(174,175);c.bezierCurveTo(292,150,231,49,359,46);
+      c.lineTo(345,36);c.moveTo(359,46);c.lineTo(345,56);
+    }
+    c.stroke();
+  }
+}
+function draw(animate=false){
+  cancelAnimationFrame(frame);
+  const old=geometry,size=[0,.65,.95,1.24][snap.remaining],reach=+snap.pressure;
+  if(!old||!animate||reduced.matches)return paint(size,reach);
+  const start=performance.now();
+  function tick(t){
+    const u=Math.max(0,1-(t-start)/420)**3;
+    paint(size+(old.size-size)*u,reach+(old.reach-reach)*u);
+    if(u>0)frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+}
+canvas.onpointerdown=e=>{
+  drag={x:e.clientX,y:e.clientY,yaw};canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  yaw=drag.yaw+(e.clientX-drag.x)/85;draw();
+};
+canvas.onpointercancel=()=>drag=null;
+canvas.onpointerup=e=>{
+  if(!drag)return;
+  const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
+  drag=null;
+  if(moved>7)return;
+  const r=canvas.getBoundingClientRect(),k=Math.min(r.width/820,r.height/350);
+  const x=(e.clientX-r.left-r.width/2)/k+410,y=(e.clientY-r.top-r.height/2)/k+mid;
+  const t=(x-left)/(right-left);
+  if(t<.08||t>.92)return;
+  const distances=snap.options.map((_,i)=>Math.abs(point(i,t)[1]-y));
+  if(Math.min(...distances)<40)select(distances.indexOf(Math.min(...distances)),true);
+};
+canvas.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+    e.preventDefault();yaw+=e.key==='ArrowRight'?.18:-.18;draw();
+  }
+};
+function centerTurn(){
+  const steps=$('steps'),active=steps.children[at-1];
+  if(active)steps.scrollLeft=active.offsetLeft-steps.clientWidth/2+active.offsetWidth/2;
+}
+new ResizeObserver(()=>{draw();centerTurn()}).observe(canvas);
+const labels={risk:'At risk',open:'Possible',unknown:'Unverified',closed:'Closed'};
+function btn(parent,css,label,fn){
+  const b=document.createElement('button');
+  b.className=css;b.textContent=label;b.onclick=fn;parent.append(b);return b;
+}
+function add(parent,tag,txt,css=''){
+  const n=document.createElement(tag);n.textContent=txt;n.className=css;parent.append(n);return n;
+}
+const phrase=r=>r.text.slice(r.start,r.end);
+function focusPanel(){
+  const box=document.querySelector('.panel');
+  if(box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});
+}
+function select(i,show=false){
+  stop();picked=i;routes();draw();
+  if(show&&innerWidth<=790)$('aside').scrollIntoView({block:'nearest'});
+}
+function routes(){
+  const target=snap.options[picked];
+  $('routes').replaceChildren();
+  snap.options.forEach((o,i)=>{
+    const b=btn($('routes'),'route '+o.state,'',()=>{select(i);$('routes').children[i].focus({preventScroll:true})});
+    b.setAttribute('aria-pressed',i===picked);
+    add(b,'b',o.name);add(b,'span',labels[o.state]);
+  });
+  const reason=$('reason');reason.replaceChildren();
+  add(reason,'b',target.name,'gold');add(reason,'p',target.why);
+  const refs=add(reason,'div','','evidence');
+  const pair=snap.links.find(([from,to,kind])=>kind==='redirects demand'&&to===at);
+  const cited=new Set(target.refs);
+  if(picked===related(at)&&(snap.pressure||pair)){
+    if(pair)cited.add(pair[0]);
+    cited.add(at);
+    add(reason,'p',pair?'The question redirects the demand. The same plans remain.':'The demand leaves the plan unchanged.');
+  }
+  for(const i of [...cited].sort((a,b)=>a-b)){
+    const r=snap.rows[i-1];
+    const b=btn(refs,'jump','T'+pad(i)+' · '+(i===2?phrase(r):({1:'Urgency',3:'Sent',5:'Quote',7:'Deadline',8:'Question',9:'Noon',11:'Demand',12:'Question',17:'On site',19:'Absent'})[i]),()=>{go(i,picked);focusPanel()});
+    b.title=phrase(r);b.setAttribute('aria-label','Turn '+i+' · '+phrase(r));
+  }
+  for(const [j,b] of Array.from($('steps').children).entries())b.classList.toggle('clue',cited.has(j+1));
+}
+const related=i=>[1,2,3,9,15].includes(i)?1:[5,11,12].includes(i)?2:0;
+function changeReply(value){stop();reply=value;if(at>=2)picked=1;render(true,$('premise').value)}
+function go(i,option=related(i),auto=false){
+  const forward=i===at+1;at=i;picked=option;if(!auto)stop();render(forward);
+}
+const updateWords=recognitionPanel($('recognition'),{
+  pause:stop,switchReply:changeReply,
+  choose(value){stop();variation=value;render(false,$('premise').value);},
+  seek(turn){go(turn,1);canvas.focus({preventScroll:true});focusPanel();}
+});
+const updateTime=historyPanel($('time'),{length,pause:stop,seek(turn,plan,jump){
+  go(turn,plan);
+  if(jump){canvas.focus({preventScroll:true});focusPanel();}
+}});
+const updateEvidence=inspector($('evidence'),stop);
+const examples=add($('evidence'),'div','');
+examples.id='examples';
+$('evidence').querySelector('.ask').after(examples);
+function checkLine(id){
+  $('premise').value=id;
+  $('premise').dispatchEvent(new Event('change'));
+}
+const early=btn(examples,'','',()=>checkLine('t2'));
+const demand=btn(examples,'','Try the demand · 11',()=>checkLine('t11'));
+function render(animate,focus='t'+at){
+  snap=replay(at,reply,$('proof').checked,study,variation);
+  const session=inspectBooking(snap);
+  updateTime(snap,study);
+  updateWords(snap,variation);
+  early.hidden=at<2;
+  early.textContent=at<2?'':'Follow “'+phrase(snap.rows[1])+'” · 02';
+  demand.hidden=at<11;
+  updateEvidence({
+    sources:snap.rows.map(r=>({id:'t'+r.i,label:'T'+pad(r.i)+' · '+phrase(r)})),
+    focus,
+    trace:(root,id)=>showTrail(root,session,id,stop),
+    run:id=>id==='t19'?session.comparison:session.read.impact(id),
+    explain:planCheck,
+    follow:i=>{select(i);$('aside').scrollIntoView({block:'nearest'});}
+  });
+  $('evidence').querySelector('.badge').textContent=snap.pendingProof?'Synaplicity / Separate check from the full transcript':'Synaplicity / Evidence check';
+  const r=snap.row,book=reply==='book',last=at===length;
+  $('book').setAttribute('aria-pressed',book);$('hold').setAttribute('aria-pressed',!book);
+  $('total').textContent=snap.remaining+' / 3';
+  $('scope').textContent=snap.pendingProof?'still possible · 1 unverified':'plans still possible';
+  $('prooflabel').hidden=!last;
+  $('speaker').textContent='T'+pad(at)+' · '+r.who;$('speaker').className=r.who;
+  $('signal').textContent=(r.variation?'Hypothetical · ':'')+r.title;
+  const p=$('phrase');p.replaceChildren('“'+r.text.slice(0,r.start));
+  const link=btn(p,'',phrase(r),()=>{
+    select(r.variation?1:related(at),true);
+    const area=$('reason');
+    if(!reduced.matches)area.animate([{backgroundColor:'#634128'}, {backgroundColor:'transparent'}],700);
+  });
+  link.title='Inspect the related plan';
+  p.append(r.text.slice(r.end)+'”');
+  const backup=snap.released?'“Book” released Monday at noon.':'“Hold” kept Monday in reserve.';
+  $('meaning').textContent=at===9?snap.options[1].why:last?
+    backup+' '+(snap.pendingProof?'Friday with the buyer’s crew still needs verification.':
+    'If the vendor is right, only its $8,000 crew can cover Friday. No fee has been accepted.'):r.reason;
+  $('prev').disabled=at===1;$('next').disabled=last;
+  $('count').textContent=pad(at)+' / '+length;
+  const steps=$('steps');
+  Array.from(steps.children).forEach((b,j)=>{
+    b.setAttribute('aria-current',j+1===at?'step':'false');
+    b.className=j<at?'seen':'';
+  });
+  centerTurn();
+  routes();draw(animate);
+  const other=replay(at,book?'hold':'book',$('proof').checked,study,variation);
+  const diff=other.remaining!==snap.remaining;
+  $('summary').textContent=last?(snap.sole?'One plan left. The buyer hasn’t agreed to it.':
+    snap.pendingProof?'Friday still needs a fact check.':'Monday is still an escape.') :
+    snap.pressure?'Pink reaches. Blue keeps its options.':snap.redirect?'Blue redirects the demand. No plan closes.':
+    diff?'Monday is the difference.':at===1?'Three routes are open.':'The backup is still available.';
+  $('detail').textContent=diff?'“Book” leaves '+(book?snap:other).remaining+' of 3 plans. “Hold” leaves '+(book?other:snap).remaining+' of 3. The later words are identical.':
+    at===1?'Watch for a promise, a deadline and a condition.':'The scheduling rule releases Monday at noon only if Friday has been booked.';
+  $('compare').textContent=last?(book?'Try “Hold”':'Try “Book”'):'See turn 19 →';
+  $('compare').onclick=()=>{last?changeReply(book?'hold':'book'):go(length);focusPanel()};
+  $('story').textContent=last?'Two questions meet here. Is Monday still reserved? Can the buyer staff Friday? Select a phrase to rewind.':
+    'Only evidence heard by this turn is shown. Select a phrase to revisit it.';
+  $('chain').replaceChildren();$('list').replaceChildren();
+  for(const item of snap.rows){
+    const i=item.i;
+    if(item.variation||[1,2,3,9,11,12,17,19].includes(i)){
+      const event=btn($('chain'),'event','',()=>{go(i);focusPanel()});
+      add(event,'small','T'+pad(i)+' · '+(item.variation?'Hypothetical':i===1||i===11||i===12?'Pressure':i<11?'Calendar':'Staffing'));
+      add(event,'b','“'+phrase(item)+'”',item.who);
+      add(event,'span',i===9?(book?'Monday released':'Monday retained'):item.title);
+    }
+    const itemBtn=btn($('list'),'','',()=>{go(i);focusPanel()});
+    add(itemBtn,'b',pad(i)+' '+item.who,item.who);add(itemBtn,'span',item.text);
+  }
+}
+function stop(){
+  clearInterval(timer);timer=null;$('play').textContent='';$('play').classList.toggle('triangle',at!==length);$('play').setAttribute('aria-label',at===length?'Replay':'Play');
+  if(at===length)$('play').textContent='↻';
+}
+for(let i=1;i<=length;i++){
+  const step=btn($('steps'),'','',()=>go(i));
+  add(step,'i','');step.append(pad(i));step.setAttribute('aria-label','Turn '+i);
+}
+$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);
+$('start').onclick=()=>{go(1);focusPanel()};
+$('play').onclick=()=>{
+  if(timer)return stop();
+  if(at===length)go(1);
+  $('play').classList.remove('triangle');$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause');
+  timer=setInterval(()=>{go(at+1,related(at+1),true);if(at===length)stop()},4600);
+};
+$('proof').onchange=()=>{stop();picked=0;render(true,$('premise').value)};
+$('book').onclick=()=>changeReply('book');$('hold').onclick=()=>changeReply('hold');
+$('help').onclick=()=>{stop();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+go(at);
+bookmarks({
+  pause:stop,
+  capture:()=>study.encode({at,reply,variation,since:Number($('since').value),plan:picked,proof:$('proof').checked,premise:$('premise').value}),
+  apply(cursor,saved) {
+    study=saved;
+    reply=cursor.reply;
+    variation=cursor.variation??'original';
+    $('proof').checked=cursor.proof;
+    $('since').value=cursor.since??1;
+    go(cursor.at,cursor.plan);
+    checkLine(cursor.premise);
+    focusPanel();
+  }
+});
+</script>
+</body>
+</html>
