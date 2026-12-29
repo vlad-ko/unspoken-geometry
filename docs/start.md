@@ -18,6 +18,7 @@ If you’re reviewing a sales call, you might want to know where the seller star
 
 | Open a study | A question to try |
 | --- | --- |
+| [The second plate](https://unspoken-geometry.vercel.app/independent.html) | What did “take your time” mean? [Compare notes](independent.md) after you’ve both answered. |
 | [The missed joke](https://unspoken-geometry.vercel.app/) | Hide the words. Where would you stop to check whether the joke landed? |
 | [Visual dictionary](https://unspoken-geometry.vercel.app/dictionary.html) | The buyer says “Exactly” and still turns down the price. What did the two people actually agree on? |
 | [The porch light](https://unspoken-geometry.vercel.app/depth.html) | If the light was on a timer, would you still expect someone to be awake? |

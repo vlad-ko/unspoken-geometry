@@ -22,11 +22,15 @@ const accounts = new Map([
   [9,{id:'heard',refs:['t1','t4','t9'],text:'Dinner’s over. I can stay late.'}]
 ]);
 
-export function plate(at) {
+export function sources(at) {
   if (!Number.isInteger(at) || at<1 || at>length) throw new RangeError('Choose a turn in the scene');
-  const turns = script.slice(0,at).map(([by,text],i)=>({
+  return script.slice(0,at).map(([by,text],i)=>({
     id:'t'+(i+1), known:i+1, kind:'source', data:{by,text}
   }));
+}
+
+export function plate(at) {
+  const turns = sources(at);
   const records = [{id:'meaning',kind:'claim',known:1,
     data:{by:'Study author',text:'What did “take your time” mean?'}}];
   for (const turn of turns) {

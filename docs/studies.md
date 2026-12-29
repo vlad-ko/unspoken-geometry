@@ -4,6 +4,7 @@ Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app lo
 
 | Page | What to try |
 | --- | --- |
+| [Independent readings](https://unspoken-geometry.vercel.app/independent.html) at `/independent.html` | [Save an answer](independent.md) before reading on. Gold highlights the words each reader chose. A and B identify readers, regardless of which speaker they quote. |
 | [The second plate](https://unspoken-geometry.vercel.app/readings.html?turn=6) at `/readings.html` | [Follow one phrase](readings.md) to two explanations. Check the shared source and the different citations. |
 | [Visual dictionary](https://unspoken-geometry.vercel.app/dictionary.html) at `/dictionary.html` | Compare the sales call and negotiation. Which reply misses a concern? Which speaker says so? |
 | [Shared history](https://unspoken-geometry.vercel.app/dictionary.html#history) at `/dictionary.html#history` | Keep the pause fixed. Change what you know about the two people in the car. |

@@ -131,7 +131,8 @@ function App() {
         )}
         <div className="studies">
           <small>Explore with Synaplicity</small>
-          <a href="/readings.html">The second plate →</a>
+          <a href="/independent.html">Read independently →</a>
+          <a href="/readings.html">The second plate · annotated →</a>
           <a href="/position.html">Room to move →</a>
           <a href="/depth.html">The porch light →</a>
         </div>

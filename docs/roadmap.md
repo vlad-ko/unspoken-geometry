@@ -4,7 +4,7 @@ Start with [twelve lines](../scenes/session.txt). Two people quote “take your 
 
 ## 1. Keep both readings
 
-[Epic #18](https://github.com/vlad-ko/unspoken-geometry/issues/18) includes [a working comparison](readings.md) built to [show where the accounts diverge](https://github.com/vlad-ko/unspoken-geometry/issues/21). Then [save the first pass](https://github.com/vlad-ko/unspoken-geometry/issues/22) before later information arrives and [compare two independent readers](https://github.com/vlad-ko/unspoken-geometry/issues/23). Use the [study protocol](second-plate.md).
+[Epic #18](https://github.com/vlad-ko/unspoken-geometry/issues/18) includes [a working comparison](readings.md) built to [show where the accounts diverge](https://github.com/vlad-ko/unspoken-geometry/issues/21). The [independent study](independent.md) lets you [save the first pass](https://github.com/vlad-ko/unspoken-geometry/issues/22) before later information arrives and [compare two independent readers](https://github.com/vlad-ko/unspoken-geometry/issues/23). Use the [study protocol](second-plate.md).
 
 ## 2. Test the dictionary
 
