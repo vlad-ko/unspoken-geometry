@@ -1,28 +1,23 @@
-# Research branch record
+# Record a comparison
 
-Copy the prompts into a draft PR. A sentence or two per item is enough. Leave results open until the comparison has been run.
+Use this outline in a draft pull request. A reader should be able to repeat the comparison without guessing which version came first.
 
-## Chapter and variation
+## Question
 
-- **Question** · What would we like to notice?
-- **Parent** · Name the chapter, version, earlier PR or frozen scene we can return to.
-- **One change** · Give the exact changed words, audience, timing or model rule. What stays fixed?
-- **Comparison** · Who sees what, in what order? What would count as no change or a misleading result?
+Which [chapter](README.md) prompted the test? Link the starting revision. Quote the one line you changed, or give the precise timing, audience or rule that changed. State what stayed fixed.
 
-## Adjacent academic research
+## First view
 
-- **Source** · Link the original work. Identify the population or system, method and relevant finding.
-- **Limit** · Which part of our question falls outside that evidence? What observation would challenge our expectation?
+What could this reader see at this point? Name the source and disclosure. Which account must disappear on rewind? Record the comparison condition and the order of presentation. Keep participant responses private.
 
-## Synaplicity
+## Reason for the test
 
-- **Concept** · Link the [concept log](synaplicity.md). What would the simpler model lose? “Nothing new” is acceptable.
-- **Replay** · Name the source, the point at which it became available and whose reading it is. What must disappear on rewind? What should persist?
-- **Smallest test** · Can an ordinary note or explicit link handle it? What would make us keep or drop a new property?
+Cite the paper and the specific method or observation you borrowed. How does this scene differ? What result would make you abandon the proposed change?
 
-## Outcome and next branch
+## Record and display
 
-- **Evidence** · Separate program output, reader observations, alternative interpretations and unanswered questions. Include negative results. Keep identifiable material and private transcripts outside the repository.
-- **Decision** · Repeat, advance, split or stop. Link the draft PR in [issue #2](https://github.com/vlad-ko/unspoken-geometry/issues/2) and record any change in the concept log.
+Which [references](synaplicity.md) does the application need? Can an ordinary note preserve them? Name any proposed storage operation and give a second example outside dialogue. Describe the visual effect separately.
 
-Return to the [chapter guide](README.md).
+## Result
+
+Separate the program output from what a reader reported. Record a misleading result or no difference as readily as a useful finding. Leave this section open until the comparison runs. Link the draft in the [research log](https://github.com/vlad-ko/unspoken-geometry/issues/2) when reporting the decision.

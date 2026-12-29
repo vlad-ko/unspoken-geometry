@@ -1,59 +1,52 @@
 # Unspoken Geometry
 
-*Every conversation has a shape.*
+*Every conversation has a shape and a soul.*
 
-Can you spot the moment two people lose each other before you hear what they said? Unspoken Geometry is an open-source playground for exploring that question. It pairs a silent visual experiment with a transcript reader for examining the evidence behind a connection.
+A buyer asks, “Can we still make Friday?” The supplier holds the price through Monday. The buyer needs someone to answer the phone on Saturday.
 
-## Try it
+At what point could the supplier have picked up on that?
 
-Use Node.js 24 and npm. No cloud credentials, microphone or external AI service required.
+Unspoken Geometry lets you mark a moment in a conversation and follow a visual connection back to the words. Someone else may pick a different moment. The interesting part is often the line they noticed and you missed.
+
+## Run the first study
+
+Use Node.js 24 and npm. Run these commands at the repository root.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. For the production build, run `npm run check` and `npm run preview`. The output in `dist/` can be served at the root of a static site. The Vercel configuration uses Vite defaults. Connecting a hosting account is a separate step.
+Open the local address Vite prints. The first study is **The missed joke**. The [Friday negotiation](scenes/negotiation.txt) is in the Transcript lab. Both examples are fictional. The app needs no microphone or model account.
 
-### Experiment 01 · The missed joke
+1. Select **Hide words** and press **Play**. If something catches your attention, select **Mark this turn**.
+2. Reveal the words. Which line would you show another reader to explain your mark?
+3. Change endings. A, B and C share their first five turns. If you have gone further, the player returns to turn 5. Marks belong to the selected ending and clear on reload.
+4. Compare turn 6 in B and C. C repeats four words from turn 4 that the filter tracks. B repeats none. Which reply does more to address “You lost me”?
 
-1. Turn on **Hide words** and press **Play**. Mark a turn where you think something changed.
-2. Reveal the dialogue and revisit your mark. Which words support your reading? Can you think of another explanation?
-3. Switch from ending A to B. Both versions have the same first five turns. The selector returns you to the fork if you have passed it.
-4. Try C, the repetition control. Does seeing a stronger visual connection change how you read a repeated phrase?
+A light marks a turn. A line joins turns that repeat a selected word. The folds respond to the text and the preceding turns. Their movement leaves the interpretation to you. A brighter connection cannot tell you how well the speakers understood each other.
 
-The examples are fictional. A light represents a spoken turn. A line connects turns that repeat a selected word. The folds are generated from the text and turn history. The colors, distance and movement are artistic. They cannot establish emotion, understanding, honesty or intent. Marks live in the current tab until reload.
+## Read a transcript
 
-### Bring a transcript
-
-The **Transcript lab** lets you explore speaker-labeled text, link a later line to an earlier one, add competing interpretations and export a session. It accepts plain text and existing Resonance 0.1 JSON sessions. Both original prototypes in [public/prototypes](public/prototypes) also run as standalone HTML files.
-
-Try a [fictional negotiation](scenes/negotiation.txt), [mock testimony](scenes/testimony.txt), a [simulated counseling session](scenes/session.txt) or a [repetition control](scenes/echo.txt). To paste your own example, use one line per turn.
+Open **Transcript lab**. Select a built-in scene or choose **Open transcript** and paste one turn per line.
 
 ```text
 Lee: Can we still make Friday?
 Ari: I thought Friday was the deadline for the signature.
 ```
 
-Transcript processing stays in the browser. Exported JSON contains the text and notes. Keep personal material out of issues, screenshots and version control. Use fictional excerpts for public discussion.
+Add a note to a later turn and link it to an earlier one. Use **Save session** before reloading. Reopen the JSON file through **Open transcript**. The lab also reads Resonance 0.1 sessions.
 
-## Research and development
+Processing stays in the browser. The exported file includes the words and notes. Keep it out of issues and commits. Other examples include [mock testimony](scenes/testimony.txt), [a simulated session](scenes/session.txt) and [a repetition control](scenes/echo.txt). The [original standalone prototypes](public/prototypes) still open offline.
 
-- [Research chapters and controlled variations](docs/chapters/README.md)
-- [Synaplicity](https://github.com/vlad-ko/synaplicity) · [Companion data store research](docs/chapters/synaplicity.md)
-- [Project principles and architecture](docs/principles.md)
-- [Research notebook and annotated bibliography](docs/research.md)
-- [Roadmap and experiment design](docs/roadmap.md)
-- [Contribution guide](CONTRIBUTING.md)
+## How the projects fit together
 
-The React interface uses a deterministic TypeScript model and a Three.js renderer with a Canvas fallback. The renderer receives only the observed portion of the dialogue. The transcript lab can separately reveal later references.
+Unspoken Geometry owns the visual dictionary and the questions about dialogue. [Synaplicity](https://github.com/vlad-ko/synaplicity) is a separate project for storing evidence and the possibilities it supports. The browser app runs on its own. The later studies use local copies of example modules. A shared storage adapter remains proposed.
 
-```sh
-npm test
-npm run build
-python3 -B -m unittest discover -s tests
-```
+- [What the marks mean](docs/principles.md) explains the current screen and its limits.
+- [Study guide](docs/studies.md) locates the visual dictionary, 3D porch light and negotiation on their research branches.
+- [Research notebook](docs/research.md) connects the experiments to the literature.
+- [Next comparison](docs/roadmap.md) uses a twelve-turn exchange. [Research chapters](docs/chapters/README.md) collect the related questions.
+- [Contributing](CONTRIBUTING.md) covers builds, tests and writing. The [journal](docs/journal.md) keeps the history.
 
-The optional Python 3.9+ extractor converts one locally obtained AnnoMI CSV or ConvoKit JSONL conversation to speaker-labeled text. Run `python3 tools/extract.py --help`. Check the source data's terms, speaker labels and row order before using an excerpt. Replacing speaker labels alone cannot anonymize a conversation.
-
-[MIT license](LICENSE) for the project code. External research and datasets retain their own terms.
+The code uses the [MIT license](LICENSE). External datasets and publications retain their own terms.
