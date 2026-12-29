@@ -1,6 +1,6 @@
 # Finding the words behind a shape
 
-Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app locally](../README.md#run-it-locally) from `main`. Use the paths below at the address Vite prints.
+Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app locally](start.md#run-it-locally) from `main`. Use the paths below at the address Vite prints.
 
 | Page | What to try |
 | --- | --- |
