@@ -12,6 +12,8 @@ const object = (properties, required = Object.keys(properties)) =>
 
 export const requestSchema = {
   oneOf: [
+    object({...common, since:common.asOf}),
+    object({...common, firstSupport:id}),
     object({...common, claim:id}),
     object({...common, record:id}),
     ...[false,true].map(compare => {
@@ -52,7 +54,14 @@ export function normalize(input) {
   requireThat(Number.isSafeInteger(asOf) && asOf >= 0 && asOf <= common.asOf.maximum,
     'Expected an integer cutoff from 0 to 999999999');
   const q = {dataset,path,asOf};
-  for (const key of ['claim','record']) {
+  if (Object.hasOwn(input,'since')) {
+    exact(input,[...Object.keys(q),'since']);
+    const {since} = input;
+    requireThat(Number.isSafeInteger(since) && since >= 0 && since <= asOf,
+      'Expected an integer baseline from 0 through the final cutoff');
+    return {...q,since};
+  }
+  for (const key of ['claim','record','firstSupport']) {
     if (Object.hasOwn(input,key)) {
       exact(input,[...Object.keys(q),key]);
       requireThat(validId(input[key]), 'Invalid target');
@@ -96,7 +105,14 @@ export function parse(text) {
   const need = word => requireThat(accept(word), 'Expected ' + word + ' at token ' + (i+1));
   const take = () => tokens[i++];
   const q = {};
-  if (accept('SELECT')) {
+  function cutoff() {
+    const n = take();
+    requireThat(/^(0|[1-9][0-9]{0,8})$/.test(n), 'Invalid cutoff');
+    return Number(n);
+  }
+  const changes = accept('CHANGES');
+  if (changes) need('IN');
+  else if (accept('SELECT')) {
     q.select = [];
     if (!accept('*')) {
       do { q.select.push(take()?.toLowerCase()); } while (accept(','));
@@ -105,17 +121,25 @@ export function parse(text) {
   } else {
     if (accept('REVIEW')) q.claim = take();
     else if (accept('IMPACT')) q.record = take();
-    else throw new SyntaxError('Start with SELECT, REVIEW or IMPACT');
+    else if (accept('FIRST')) {
+      need('SUPPORT');
+      need('FOR');
+      q.firstSupport = take();
+    } else throw new SyntaxError('Start with SELECT, REVIEW, IMPACT, FIRST SUPPORT or CHANGES');
     need('IN');
   }
   q.dataset = take();
   need('ON');
   q.path = take();
-  need('AS');
-  need('OF');
-  const n = take();
-  requireThat(/^(0|[1-9][0-9]{0,8})$/.test(n), 'Invalid cutoff');
-  q.asOf = Number(n);
+  if (changes) {
+    need('BETWEEN');
+    q.since = cutoff();
+    need('AND');
+  } else {
+    need('AS');
+    need('OF');
+  }
+  q.asOf = cutoff();
   if (q.select && accept('WITHOUT')) q.without = take();
   if (q.select?.length === 0) q.select = columns(Boolean(q.without));
   if (q.select && accept('WHERE')) {
@@ -134,7 +158,11 @@ export function parse(text) {
 
 export function format(input) {
   const q = normalize(input);
+  if (q.since !== undefined) {
+    return 'CHANGES IN ' + q.dataset + ' ON ' + q.path + ' BETWEEN ' + q.since + ' AND ' + q.asOf;
+  }
   const start = q.select ? 'SELECT ' + q.select.join(', ') + ' FROM ' :
+    q.firstSupport ? 'FIRST SUPPORT FOR ' + q.firstSupport + ' IN ' :
     (q.record ? 'IMPACT ' + q.record : 'REVIEW ' + q.claim) + ' IN ';
   return start + q.dataset + ' ON ' + q.path + ' AS OF ' + q.asOf +
     (q.without ? ' WITHOUT ' + q.without : '') +

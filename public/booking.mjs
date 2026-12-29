@@ -32,11 +32,24 @@ export function bookingRecords(turns) {
 
 export function booking(turns, reply, acceptReport, saved) {
   const at = turns.length;
-  const path = at === 1 ? 'opening' : reply;
+  const edit = turns.find(row=>row.variation);
+  const variation = edit?.variation ?? 'original';
+  const path = at === 1 ? 'opening' : edit ? reply+'-'+variation : reply;
   const source = new Map(turns.map(row=>['t'+row.i,row]));
-  const records = saved?.records ?? bookingRecords(turns);
+  // Project the optional sentence onto a copy. The two archived scripts
+  // remain byte-for-byte compatible with earlier editions of the study.
+  const records = [];
+  for (const record of saved?.records ?? bookingRecords(turns)) {
+    if (record.id==='t9') records.push({id:'stated',kind:'claim',known:9,
+      data:{text:'The buyer explicitly said Monday was gone.',by:'Study author'}});
+    if (edit && record.id==='t'+edit.i) {
+      const link = variation==='question' ? {about:'stated'} : {supports:'stated'};
+      records.push({...record,data:{...record.data,text:edit.text,...link}});
+    } else records.push(record);
+  }
+  const revision = (saved?.revision ?? 'booking-v1') + (edit ? '-'+variation : '');
   const read = studyReader('booking',path,at,records,rules,
-    path === 'hold' ? 'hypothetical' : 'record',saved?.revision);
+    (reply==='hold' && at>1) || edit ? 'hypothetical' : 'record',revision);
   const result = read.select();
   const evidence = result.rows.filter(r => r.kind === 'source').map(r => source.get(r.id));
   const hasReport = source.has('t19');
@@ -47,7 +60,7 @@ export function booking(turns, reply, acceptReport, saved) {
   const scheduled = states.has('monday');
   const pendingProof = states.get('t19')?.status === 'withheld';
   return {
-    rows:evidence, read, comparison, scheduled, pendingProof,
+    rows:evidence, read, reply:at===1?'book':reply, variation, comparison, scheduled, pendingProof,
     pending:supported('booked') && !scheduled,
     released:supported('monday'), blocked:supported('friday'), sole:supported('sole'),
     sources(key) {

@@ -11,8 +11,8 @@ const digest = contents => createHash('sha256').update(contents).digest('hex');
 test('the browser modules match the pinned Synaplicity source files', () => {
   const files = {
     'history.mjs':'187e51a45c7f1c7cee1371c55372f836cbf4c01d558a92838e70e2bd55c0e061',
-    'language.mjs':'98c11beabaafd806c7b8d6a3e979d1ccb7db91d9bd9bfdeab14c0e6a735345ed',
-    'query.mjs':'e8303bf9d2d2e40890e3b2d25d1c8153516b34341c9074ffd3845f78f9c0c4ec'
+    'language.mjs':'8425d37a1481d1aa72e639361f3d36b5c7bf2693467f721184f881765d81be93',
+    'query.mjs':'d19b04273b96b87ec583c206d58f9d5edb8dc0f3f90246522a9f2aed1b1d2470'
   };
   for (const [file,hash] of Object.entries(files)) {
     const url = new URL('../public/vendor/synaplicity/'+file,import.meta.url);

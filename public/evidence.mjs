@@ -101,6 +101,9 @@ export function planCheck(rows) {
       descriptions.push(name + ' stays closed.');
     } else if (key === 'monday') descriptions.push('Nothing in this check rules out Monday.');
   }
+  if (rows.some(r => r.id === 'stated' && r.change === 'lost')) {
+    descriptions.push('The record loses the buyer’s explicit statement. The schedule stays the same.');
+  }
   if (rows.some(r => r.id === 'sole' && r.change === 'lost')) {
     descriptions.push('We can no longer say the vendor is the only choice.');
   }

@@ -4,8 +4,9 @@ export function bookmarks({capture,apply,pause}) {
   const key = 'ug.room-to-move.v1';
   const $ = id=>document.getElementById(id);
   const say = text=>{$('notice').textContent=text;};
-  function label({at,reply,proof}) {
-    return 'Turn '+at+' · '+(reply==='hold'?'Hold':'Book')+
+  function label({at,reply,proof,variation='original'}) {
+    const change={original:'',question:' · question at 16',early:' · statement at 10',late:' · statement at 16'};
+    return 'Turn '+at+' · '+(reply==='hold'?'Hold':'Book')+change[variation]+
       (at===19 ? (proof?' · report accepted':' · report disputed') : '');
   }
   function refresh() {

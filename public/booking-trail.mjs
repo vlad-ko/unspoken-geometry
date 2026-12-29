@@ -1,7 +1,7 @@
 // The scheduler's affected results form a chain for each single omission.
 // Separate rules can take effect at the same turn. Keep both steps visible.
 const headings = {
-  booked:'Booking requested', monday:'Monday released',
+  stated:'Buyer said Monday was gone', booked:'Booking requested', monday:'Monday released',
   friday:'Friday ruled out for the buyer’s crew', sole:'Only the vendor remains'
 };
 
