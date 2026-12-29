@@ -38,6 +38,14 @@ The [independent study](independent.md) saves each answer before revealing more 
 
 [First pass](https://github.com/vlad-ko/unspoken-geometry/issues/22) and [comparison](https://github.com/vlad-ko/unspoken-geometry/issues/23) cover the mechanics. We still need to find out whether the picture helps a reader locate better evidence than a plain list of citations. Keep that [comparison](https://github.com/vlad-ko/unspoken-geometry/issues/25) separate from the software checks.
 
+## 2026-12-29 · Two reasons for a missing arc
+
+At turn 03 neither ride has a gold arc. At 04 the right side still has none. What changed on the right? We now have a note saying Sam and Jo just met. The drawing alone cannot distinguish those two states.
+
+The [ride dictionary](../public/ride-channels.mjs) gives prior history three values. Unknown and a documented first meeting draw alike. The explanation and transcript retain the distinction. Both use the same disclosed note as the drawing. The blind view receives only the arc flag. The timing key has its own source. Neither change requires a new storage format.
+
+To check the example, serve the built site over HTTP and open `/dictionary.html#history`. Advance to 04, inspect both notes and toggle **Include notes at 04**. Switch the pause between one and four seconds. Only the timing display and its text should change. Rewind to 03 and check that neither transcript offers the later note. Use **Hide words** and step forward again. The drawings should remain available without the explanations. Whether a first-time reader understands this distinction remains an open question.
+
 ## Entry protocol
 
 Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which contains the public examples. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.
