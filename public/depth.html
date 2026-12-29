@@ -140,7 +140,7 @@ header .brand{font-size:15px}
 </style></head>
 <body>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 36" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#f6a2d9" transform="rotate(-40 20 18)"/><circle cx="20" cy="18" r="2.5" fill="#fff"/></svg>Unspoken Geometry</div>
-<nav><a href="dictionary.html">Visual dictionary</a><button id="help">How to read</button></nav></header>
+<nav><a href="position.html">Room to move</a><button id="help">How to read</button></nav></header>
 <main>
 <div class="row title"><div><h1>The porch light</h1><p>Can one small gesture carry both affection and uncertainty?</p></div>
 <div class="switch" role="group" aria-label="Depth of view">
@@ -164,9 +164,10 @@ header .brand{font-size:15px}
 <label>Pitch on “Okay”<select id="voice"><option value="none">Unknown</option><option value="rise">Simulated rise</option><option value="fall">Simulated fall</option></select></label>
 <label><input type="checkbox" id="show" checked> Show readings</label>
 </div>
+<section id="evidence"></section>
 <div id="data"><section><h2>What was said</h2><div class="quotes" id="quotes"></div></section>
 <section id="layers"><h2>What it might mean</h2><div id="notes"></div></section></div>
-<p class="foot">Study 03 · Fictional dialogue and reader annotations. No recording, emotion classifier or trained model. <a href="dictionary.html">Back to the visual dictionary ›</a></p>
+<p class="foot">Study 03 · Fictional dialogue and reader annotations. No recording, emotion classifier or trained model. <a href="dictionary.html">Back to the visual dictionary ›</a> · <a href="position.html">Study 04 · Room to move ›</a></p>
 </main>
 <dialog id="guide"><div class="row"><h2>Reading the field</h2><button id="close" aria-label="Close">✕</button></div>
 <p><strong>Start at 03.</strong> The words “Okay” are all you have from Mara after Kit’s reply. At 04 a month-old custom comes to light. The earlier words stay fixed. Switch off Show readings to see just the sources. At 05 switch the timer date. At 06 follow the mug back to the tea.</p>
@@ -174,9 +175,10 @@ header .brand{font-size:15px}
 <p><strong>Threads.</strong> Zoom or choose Threads. Each lavender point is one attributed reading. A reading can connect several phrases and earlier readings. Dashed routes indicate a challenged inference. Select a point or use the list to inspect it.</p>
 <p><strong>Phrases.</strong> Zoom further to inspect exact words. A simulated pitch contour adds a local ripple around “Okay.” The pitch starts unknown. No fictional pitch sample changes a reading.</p>
 <p><strong>Two clocks.</strong> The timeline follows discovery order. Letters A and B mark two fictional readers, followed by the reveal number. The tea conversation happened a month earlier but enters this view at step 04. Moving the camera never changes memory. A gold thread marks your selection, not an emotional score.</p>
-<p>Drag or use arrow keys to rotate. Pinch, scroll or use + and − to zoom. Select a label to focus. Press Home to reset.</p></dialog>
+<p>The evidence check lists readings that depend on a line. Select one to inspect its supporting phrases. Drag or use arrow keys to rotate. Pinch, scroll or use + and − to zoom. Select a label to focus. Press Home to reset.</p></dialog>
 <script type="module">
-import {snapshot,project,support,paths,alternatives} from './threads.mjs';
+import {inspector,readingCheck} from './evidence.mjs';
+import {inspectPorch,snapshot,project,support,paths,alternatives} from './threads.mjs';
 const $=id=>document.getElementById(id),c=$('sky').getContext('2d');
 const cfg={at:6,branch:'week',voice:'none',interpret:true};
 const T=['Question','Light','Okay','Memory','Timer','Mug'],short=['Ask','Light','Okay','Tea','Timer','Mug'];
@@ -489,8 +491,17 @@ document.addEventListener('click',e=>{
   select(b.dataset.id);
   if(b.closest('#data'))$('field').scrollIntoView({block:'start'});
 });
+const updateEvidence=inspector($('evidence'),pause);
 function refresh(preferred){
   view=snapshot(cfg);model=project(view);historyIds=[];resetGeometry();
+  const session=inspectPorch(view);
+  updateEvidence({
+    sources:view.turns.map(t=>({id:t.id,label:fmt(t.at)+' · '+t.speaker+' · '+T[t.at-1]})),
+    focus:view.turns.at(-1).id,
+    run:session.impact,
+    explain:rows=>readingCheck(rows,view.notes),
+    follow:id=>{select(id);$('field').scrollIntoView({block:'start'});}
+  });
   chosen=[preferred,initial[cfg.at-1],view.turns.at(-1).id].find(id=>id&&get(id));
   $('pick').innerHTML=[['Readings',view.notes],['Dialogue',view.turns],['Phrases',view.spans],['Simulation',view.pitch?[view.pitch]:[]]]
     .filter(([,items])=>items.length).map(([label,items])=>'<optgroup label="'+label+'">'+items.map(n=>'<option value="'+n.id+'">'+title(n)+'</option>').join('')+'</optgroup>').join('');

@@ -326,3 +326,20 @@ details p {
     font-size: 25px;
   }
 }
+
+.studies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.studies a {
+  color: #a1deff;
+}
+@media (max-width: 600px) {
+  .studies small {
+    width: 100%;
+  }
+}
