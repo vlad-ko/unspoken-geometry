@@ -93,7 +93,7 @@ The exported file contains the complete fictional script, even if saved at an ea
 
 ## Verify the dependency
 
-The query reader and grammar share one revision. The history module stays pinned to the SQLite draft. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
+The query reader and grammar share one revision. The history module has its own revision. Later additions to the store’s query language appear here only after a separate upgrade. To reproduce this snapshot from a sibling checkout, run these commands from the Unspoken Geometry root.
 
 ```sh
 rev=586978102c822d8d554fb44f7130966d0f84b29c

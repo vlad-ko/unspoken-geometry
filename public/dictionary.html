@@ -189,6 +189,20 @@ textarea{resize:vertical}
  .line{min-height:119px;padding:12px 20px}
  .transport{padding:9px 18px}
 }
+.contextBar{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;margin:0 0 16px;color:#c8cbe1;font-size:14px}
+.contextBar label{display:flex;align-items:center;gap:8px}
+.contextBar select{border:1px solid #534c6d;border-radius:7px;padding:6px;background:#19172a}
+.contextBar input{width:17px;height:17px;accent-color:var(--accent)}
+.contextBar small{color:var(--muted);margin-left:auto}
+.pauseTrack{display:inline-flex;gap:4px;margin:0 10px;vertical-align:middle}
+.pauseTrack i{display:inline-block;width:14px;height:6px;border-radius:3px;background:#35384e}
+.pauseTrack i.on{background:#c6baff}
+@media(max-width:710px){
+ .tabs button{font-size:12px;padding:7px 4px}
+ .contextBar{font-size:12px;gap:6px 10px;margin:8px 0}
+ .contextBar small{margin:0}
+ .head b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -199,7 +213,12 @@ textarea{resize:vertical}
 <main class="wrap">
 <div class="intro row">
 <div><h1>Where did it turn?</h1><p id="sub"></p></div>
-<div class="tabs" role="group" aria-label="Comparison"><button id="topics">Across topics</button><button id="fork">Two endings</button></div>
+<div class="tabs" role="group" aria-label="Comparison"><button id="topics">Across topics</button><button id="fork">Two endings</button><button id="past">Shared history</button></div>
+</div>
+<div class="contextBar" id="contextBar" hidden>
+  <label>Pause before 02 <select id="pause"><option value="1">1 second</option><option value="4" selected>4 seconds</option></select></label>
+  <label><input type="checkbox" id="include" checked>Include notes at 04</label>
+  <small>Scripted timing · Playback speed stays fixed</small>
 </div>
 <div class="pair" id="pair"></div>
 <section class="transport" aria-label="Synchronized playback">
@@ -284,6 +303,23 @@ function suggest(text,previous){
   else if (/^(i agree|we have a deal)\b/.test(s)) stance=1;
   return {link,stance};
 }
+// Hold the script constant. A note released at turn 4 describes an earlier event.
+// No unreleased note belongs in a scene, including its title or transcript.
+function ride(panel,i,include,seconds){
+  const disclosed=include && i>=3;
+  const context=!disclosed ? 'Unknown history' : panel===0 ? 'Old friends' : 'First meeting';
+  const history= disclosed && panel===0
+    ? 'Years ago on this road, Jo asked Sam, “Can we just sit here without the radio?” They’ve shared the drive home ever since.' : '';
+  const note=history || (disclosed ? 'Sam and Jo met for the first time when they got into the car today.' : '');
+  const lines=[
+    line('Want me to put the radio on?',0,0,'Sam offers to break the silence.'),
+    line('No, this is fine.',0,0,'Jo declines the offer.',0),
+    line('You’d rather sit in traffic in silence?',3,0,'Sam checks what “fine” meant.',1),
+    line('Yes. I’m enjoying the quiet.',4,0,'Jo confirms the preference.',2),
+    line('All right. I’ll leave it off.',4,1,'Sam agrees to leave the radio off.',3)
+  ].map((t,j)=>({...t,who:j%2}));
+  return {title:context,people:['Sam','Jo'],lines,history,note,pause:i>=1?seconds:null};
+}
 function readTurn(scene,i){
   let link=0,stance=0,source=null,positionAt=null;
   const emphasis=[false,false];
@@ -334,14 +370,16 @@ function field(canvas,state){
   const blue='#59caff',pink='#ff88cd',gold='#fbc379';
   c.globalCompositeOperation='lighter';
   if(state.history>0){
+    // Keep the history cue legible on a phone without changing its meaning.
+    const weight=Math.min(4,Math.max(1,490/(canvas.clientWidth||560)));
     for(let sign of [1,-1]){
       let h=sign*106;
       c.beginPath();c.moveTo(left,mid);c.bezierCurveTo(left,mid+h*1.32,right,mid+h*1.32,right,mid);
-      c.strokeStyle=gold;c.globalAlpha=.6*state.history;c.lineWidth=.88;c.stroke();
+      c.strokeStyle=gold;c.globalAlpha=.78*state.history;c.lineWidth=1.15*weight;c.stroke();
       c.globalAlpha=state.history;
       for(let t of [.32,.68]){
         const x=left+(right-left)*t*t*(3-2*t),y=mid+3*h*1.32*t*(1-t);
-        dot(x,y,1.6,gold);glow(x,y,7,gold,.44*state.history);
+        dot(x,y,1.8*weight,gold);glow(x,y,8*weight,gold,.48*state.history);
       }
     }
   }
@@ -444,7 +482,11 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const num=n=>String(n).padStart(2,'0');
 const opt=(names,idx)=>names.map((v,j)=>'<option value="'+j+'" '+(idx===j?'selected':'')+'>'+esc(v)+'</option>').join('');
 let picks=[0,1],mode=0,at=4,hidden=false,timer=0,custom=[null,null],marked=new Set();
-const getScene=k=>mode?example(picks[0],k===1):picks[k]===3?custom[k]:example(picks[k]);
+function getScene(k){
+  if(mode===2)return ride(k,at,$('include').checked,Number($('pause').value));
+  if(mode===1)return example(picks[0],k===1);
+  return picks[k]===3?custom[k]:example(picks[k]);
+}
 const max=()=>Math.max(...[0,1].map(k=>getScene(k).lines.length))-1;
 const clamp=(s,i)=>Math.min(i,s.lines.length-1);
 $('guide').innerHTML=book+'Visual dictionary';
@@ -476,6 +518,11 @@ function refreshMenus(){
   for(const k of [0,1]){
     const names=examples.map(e=>e.title);
     if(custom[k]&&!mode)names.push('My dialogue');
+    if(mode===2){
+      $('select'+k).innerHTML='<b></b>';
+      $('edit'+k).hidden=true;
+      continue;
+    }
     $('select'+k).innerHTML=mode&&k?'<b>'+esc(names[picks[0]])+' · B</b>':'<label><select aria-label="Topic '+ 'AB'[k] +'">'+opt(names,picks[k])+'</select>'+chevron+'</label>';
     const sel=$('select'+k).querySelector('select');
     if(sel)sel.onchange=()=>{picks[k]=Number(sel.value);marked.clear();refreshMenus();seek(hidden?0:at,false)};
@@ -483,19 +530,27 @@ function refreshMenus(){
   }
 }
 function render(animate=false){
+  document.querySelector('h1').textContent=mode===2?'A moment of quiet':'Where did it turn?';
+  $('past').setAttribute('aria-pressed',mode===2);
+  $('contextBar').hidden=mode!==2||hidden;
   $('topics').setAttribute('aria-pressed',mode===0);$('fork').setAttribute('aria-pressed',mode===1);
   $('hide').setAttribute('aria-pressed',hidden);$('hide').innerHTML=eye+(hidden?'Show words':'Hide words');
   $('guide').disabled=hidden;
-  $('sub').textContent=hidden?'Mark a change, then reveal the words to check your reading.':mode?'Three shared turns, then two replies. Does either one address the concern?':'Pick two conversations. Follow the question, the missed reply and the repair.';
+  $('sub').textContent=hidden?'Mark a change, then reveal the words to check your reading.':mode===2?'How do you read Jo’s pause? Revisit it after the notes arrive at turn 04.':mode?'Three shared turns, then two replies. Does either one address the concern?':'Pick two conversations. Follow the question, the missed reply and the repair.';
   const states=[];
   for(const k of [0,1]){
     const s=getScene(k),i=clamp(s,at),t=s.lines[i],state=readTurn(s,i);
     states.push(state);
+    if(mode===2){
+      const title=$('select'+k).firstChild;
+      title.textContent=hidden?'Ride '+ 'AB'[k]:s.title;
+      title.classList.toggle('gold',state.history&&!hidden);
+    }
     const canvas=$('canvas'+k);
     const activeHistory=$('names'+k);
     activeHistory.style.visibility=hidden?'hidden':'visible';
     draw(canvas,state,animate);
-    canvas.setAttribute('aria-label',hidden?'Silent field '+ 'AB'[k]:description(state));
+    canvas.setAttribute('aria-label',hidden?'Silent field '+ 'AB'[k]:description(state)+(mode===2?'. '+s.title:'' ));
     $('names'+k).innerHTML=s.people.map((v,j)=>'<span class="voice v'+j+'">'+(hidden?'Voice '+(j+1):esc(v))+'</span>').join('');
     $('badges'+k).hidden=hidden;
     $('inspect'+k).disabled=hidden;$('edit'+k).disabled=hidden;
@@ -521,8 +576,15 @@ function render(animate=false){
   const dif=['connection','position','shared history','first voice emphasis','second voice emphasis'].filter((x,j)=>a[j]!==b[j]);
   let equalWords=getScene(0).lines[clamp(getScene(0),at)].text===getScene(1).lines[clamp(getScene(1),at)].text;
   $('finding').innerHTML=hidden?'<button id="mark">'+(marked.has(at)?'Remove mark':'Mark this turn')+'</button>':'<span class="spark">✧</span><strong>'+(dif.length?'What differs':'Same visual traits')+'</strong><span>'+(dif.length?dif.join(' · '):equalWords?'The same cues are visible in both readings.':'Different words produce the same shape at this turn.')+'</span>';
+  if(mode===2&&!hidden){
+    const pause=getScene(0).pause;
+    const ticks=Array.from({length:4},(_,i)=>'<i class="'+(i<pause?'on':'')+'"></i>').join('');
+    const caption=at<3?'No background notes yet.':$('include').checked?
+      'The gold arcs in A mark an earlier drive.':'Neither history is available.';
+    $('finding').innerHTML=(pause?'<strong>Before 02</strong><span class="pauseTrack" aria-hidden="true">'+ticks+'</span><strong>'+pause+' s</strong>':'')+'<span>'+caption+'</span>';
+  }
   if(hidden)$('mark').onclick=()=>{stop();if(marked.has(at))marked.delete(at);else marked.add(at);render()};
-  $('review').innerHTML=hidden?'':'<div class="reviewtitle row"><h2>Trace the turn</h2><span>'+(mode?'Two possible outcomes':'One possible reading')+'</span></div><div class="pair">'+[0,1].map(k=>trace(k)).join('')+'</div><p class="fine">These readings describe the exchange. A single conversation cannot establish intent, lasting trust or the cause of a lost deal.</p>';
+  $('review').innerHTML=hidden?'':'<div class="reviewtitle row"><h2>Trace the turn</h2><span>'+(mode===2?'One script, two histories':mode?'Two possible outcomes':'One possible reading')+'</span></div><div class="pair">'+[0,1].map(k=>trace(k)).join('')+'</div><p class="fine">These readings describe the exchange. A single conversation cannot establish intent, lasting trust or the cause of a lost deal.</p>';
 }
 function description(s){
   return [links[s.link],positions[s.stance],s.history?'Shared history marked':'History unmarked',...s.emphasis.map((e,j)=>e?'Voice '+(j+1)+' emphasized':'')].filter(Boolean).join('. ');
@@ -530,6 +592,16 @@ function description(s){
 function trace(k){
   const s=getScene(k),i=clamp(s,at),t=s.lines[i],v=readTurn(s,i),r=review(s,i);
   const jump=(j,label)=>j<0||j==null||j>i?'':'<button class="jump" data-go="'+j+'">'+num(j+1)+' · '+label+'</button>';
+  if(mode===2){
+    const context=s.note?'<p><b class="'+(s.history?'gold':'')+'">Note received at 04</b> · '+esc(s.note)+'</p>':
+      '<p>We can’t tell how long these two have known each other.</p>';
+    const key=s.history?'The gold arcs refer to the earlier drive. They say nothing about how close Sam and Jo are today.':
+      s.note?'The note tells us this is their first meeting. The absence of an arc alone couldn’t tell us that.':'A missing arc leaves the question open.';
+    return `<section class="trace"><h3>${'AB'[k]} &nbsp; / &nbsp; ${s.title}</h3>
+      <div class="jumps">${jump(1,'Reply')}${jump(2,'Before the notes')}${s.note?jump(3,'With the notes'):''}</div>
+      ${context}${i>=1?'<blockquote>“'+esc(s.lines[1].text)+'” followed '+s.pause+(s.pause===1?' second':' seconds')+' of silence.</blockquote>':''}
+      <p>${key}</p><button class="text" data-transcript="${k}">Inspect the dialogue ${arrow}</button></section>`;
+  }
   const initial=r.named>r.first&&r.first>=0?'<p>Turn '+num(r.first+1)+' is worth revisiting. The speaker flags a mismatch at turn '+num(r.named+1)+'.</p><blockquote><button data-go="'+r.first+'">↖ '+num(r.first+1)+' · '+esc(s.people[s.lines[r.first].who])+'</button> “'+esc(s.lines[r.first].text)+'”</blockquote>':'';
   const evidence=t.back!=null?'<blockquote><button data-go="'+t.back+'">↖ '+num(t.back+1)+' · '+esc(s.people[s.lines[t.back].who])+'</button> “'+esc(s.lines[t.back].text)+'”</blockquote>':'';
   const details=[[r.first,'Possible miss'],[r.named,'Correction'],[r.check,'Check'],[r.confirmed,'Confirmed']];
@@ -555,7 +627,7 @@ function guide(){
     <h3>Independent signals</h3>
     <p>${agree} Inward arrows mean agreement. ${disagree} Outward arrows mean disagreement. A dash means no position was marked. The arrows describe the position on an offer or decision. Someone can understand a concern and still reject the offer.</p>
     <p><b>Gold timeline marker</b> · A possible missed concern in at least one reading. Revisit that reply and check the next line before drawing a conclusion.</p>
-    <p><b class="gold">Gold arcs</b> show shared history supplied as context. They survive disagreement. Missing arcs mean the history is unmarked.</p>
+    <p><b class="gold">Gold arcs</b> show shared history supplied as context. They survive disagreement. In Shared history, the heading distinguishes a documented first meeting from an unknown history. Rewind before 04 to hide the notes. Each filled segment below the timeline is one scripted second before the reply at 02. A longer pause leaves the bridge alone.</p>
     <p><b>Size</b> increases when a speaker’s latest line includes an exclamation mark. This marks punctuation only. Color identifies the speaker. The fine folds inside each field are decorative.</p>
     <p>Examples use hand-written readings. Try the pencil to annotate your own exchange. Equal signals always produce equal geometry. The words and topic never seed the drawing.</p>`);
   links.forEach((_,i)=>draw($('sample'+i),{link:i,stance:0,history:false,emphasis:[false,false]},false));
@@ -607,16 +679,19 @@ $('hide').onclick=()=>{stop();hidden=!hidden;if(hidden){at=0;marked.clear()}rend
 $('play').onclick=play;
 $('prev').onclick=()=>seek(at-1);
 $('next').onclick=()=>seek(at+1);
+for(const id of ['pause','include'])$(id).onchange=()=>{marked.clear();seek(at,false)};
 for(const k of [0,1]){
   $('inspect'+k).onclick=()=>transcript(k);
   $('edit'+k).onclick=()=>editor(k);
   $('badges'+k).onclick=guide;
-  $(['topics','fork'][k]).onclick=()=>{
+}
+for(const [k,id] of ['topics','fork','past'].entries()){
+  $(id).onclick=()=>{
     if(mode===k)return;
+    if(mode===1&&across){picks=across;across=null}
     mode=k;
-    if(mode){across=[...picks];if(picks[0]===3)picks[0]=0}
-    else if(across){picks=across;across=null}
-    marked.clear();refreshMenus();seek(hidden?0:mode?2:Math.min(at,max()),false);
+    if(mode===1){across=[...picks];if(picks[0]===3)picks[0]=0}
+    marked.clear();refreshMenus();seek(hidden?0:mode===2?1:mode===1?2:Math.min(at,max()),false);
   };
 }
 document.addEventListener('click',e=>{
@@ -630,6 +705,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
 });
 refreshMenus();render();
+if(location.hash==='#history')$('past').click();
 window.addEventListener('resize',()=>[0,1].forEach(k=>{const s=getScene(k);draw($('canvas'+k),readTurn(s,clamp(s,at)),false)}));
 
 </script></body></html>

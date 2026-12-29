@@ -2,13 +2,42 @@
 
 *Every conversation has a shape and a soul.*
 
-A buyer asks, “Can we still make Friday?” The supplier holds the price through Monday. The buyer needs someone to answer the phone on Saturday.
+“Want me to put the radio on?”
 
-At what point could the supplier have picked up on that?
+Four seconds go by.
 
-Unspoken Geometry lets you mark a moment in a conversation and follow a visual connection back to the words. Someone else may pick a different moment. The interesting part is often the line they noticed and you missed.
+“No, this is fine.”
 
-## Run the first study
+I’m curious how long those four seconds felt to you. Would it make a difference if the two people in the car had been driving home together for twenty years? What if they’d just met?
+
+[Try the ride in your browser](https://unspoken-geometry.vercel.app/dictionary.html#history). Read the reply at turn 02. Then go to 04 and read the two notes under **Trace the turn**. Stay at 04 and switch the notes off. Did you read “fine” any differently?
+
+## What you can do with it
+
+Unspoken Geometry is an interactive way to review a conversation. Follow a line between two speakers back to the words that prompted it. Try a different reply in a scripted exchange and see where the two versions part company.
+
+If you’re reviewing a sales call, you might want to know where the seller started answering a question the buyer never asked. If you’re teaching negotiation, ask the class when the buyer lost Monday as a backup. Have each person point to the sentence that cost them the option.
+
+| Open a study | A question to try |
+| --- | --- |
+| [The missed joke](https://unspoken-geometry.vercel.app/) | Hide the words. Where would you stop to check whether the joke landed? |
+| [Visual dictionary](https://unspoken-geometry.vercel.app/dictionary.html) | The buyer says “Exactly” and still turns down the price. What did the two people actually agree on? |
+| [The porch light](https://unspoken-geometry.vercel.app/depth.html) | If the light was on a timer, would you still expect someone to be awake? |
+| [Room to move](https://unspoken-geometry.vercel.app/position.html#recognition) | When did Monday disappear from the schedule? When did the buyer say it was gone? |
+
+The examples are fictional. Each study has its own [key to the drawing](docs/studies.md). Some connections come from repeated words. Others are a reader’s interpretation. The pictures can’t tell you what someone felt or predict how a person would have answered.
+
+## Why we built it
+
+It started with a joke. The first one landed. The follow-up didn’t. Explaining it took more words and somehow we were still looking for the moment we’d lost each other.
+
+A transcript gave us every word. What we wanted to keep was the difference between what made sense at the time and what seemed obvious a few sentences later. Two people can point to the very same line for entirely different reasons. We wanted room for both.
+
+[Dingemanse and colleagues](https://doi.org/10.1371/journal.pone.0136100) studied how people signal trouble in conversation and get one another to clarify it. That gave us a reason to mark “You lost me” separately from the reply that follows. [Templeton and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC9985966/) found that long pauses carried different social meanings for friends and strangers. That’s why our example lets you change the background while keeping the silence exactly as long.
+
+Does the drawing actually help you find the line you missed? The [next comparison](docs/roadmap.md) asks readers to show their evidence. If all we’ve done is make a guess look convincing, we’d be better off with the transcript.
+
+## Run it locally
 
 Use Node.js 24 and npm. Run these commands at the repository root.
 
@@ -28,7 +57,7 @@ A light marks a turn. A line joins turns that repeat a selected word. The folds 
 
 ## Read a transcript
 
-Open **Transcript lab**. Select a built-in scene or choose **Open transcript** and paste one turn per line.
+Open [Transcript lab](https://unspoken-geometry.vercel.app/prototypes/notebook.html). Select a built-in scene or choose **Open transcript** and paste one turn per line.
 
 ```text
 Lee: Can we still make Friday?
@@ -41,12 +70,10 @@ Processing stays in the browser. The exported file includes the words and notes.
 
 ## How the projects fit together
 
-Unspoken Geometry owns the visual dictionary and the questions about dialogue. [Synaplicity](https://github.com/vlad-ko/synaplicity) is a separate project for storing evidence and the possibilities it supports. The browser app runs on its own. The later studies use local copies of example modules. A shared storage adapter remains proposed.
+[Synaplicity](https://github.com/vlad-ko/synaplicity) is a separate project. It keeps track of which records support a claim and when they became available. The porch light and booking studies use [pinned copies of its reader](docs/synaplicity.md) in the browser. The dialogue and the drawing rules live here. You can run every study without a database server.
 
-- [What the marks mean](docs/principles.md) explains the current screen and its limits.
-- [Study guide](docs/studies.md) locates the visual dictionary, 3D porch light and negotiation on their research branches.
-- [Research notebook](docs/research.md) connects the experiments to the literature.
-- [Next comparison](docs/roadmap.md) uses a twelve-turn exchange. [Research chapters](docs/chapters/README.md) collect the related questions.
-- [Contributing](CONTRIBUTING.md) covers builds, tests and writing. The [journal](docs/journal.md) keeps the history.
+- [What the marks mean](docs/principles.md) explains how to check a connection.
+- The [research notebook](docs/research.md) and [chapters](docs/chapters/README.md) connect the examples to the papers that informed them.
+- [Contributing](CONTRIBUTING.md) covers builds and tests. The [journal](docs/journal.md) keeps the history.
 
 The code uses the [MIT license](LICENSE). External datasets and publications retain their own terms.

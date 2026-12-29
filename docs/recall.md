@@ -51,4 +51,4 @@ At T6 in B, “I skipped a step” could bring “You lost me” back to mind wi
 
 Compare an explicit link supplied by a reader with the word filter. Keep a missed connection the reader can explain and a match the reader found unhelpful. Test any proposed improvement on a fresh exchange.
 
-The [earlier prompt tool](https://github.com/vlad-ko/unspoken-geometry/pull/4) prints a question and can reveal matches for one turn. On that draft checkout, run `node tools/recall.mjs A 5`, then `node tools/recall.mjs A 6 --reveal` after the first pass. The latter reports no match. The commands above work without that tool.
+The [prompt tool](recall-baseline.md) prints a question and can reveal matches for one turn. From the project root, run `node tools/recall.mjs A 5`, then `node tools/recall.mjs A 6 --reveal` after the first pass. The latter reports no match. The commands above work without that tool.
