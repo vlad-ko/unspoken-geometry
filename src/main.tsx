@@ -48,8 +48,6 @@ function App() {
           Unspoken Geometry
         </strong>
         <nav>
-          <a href="/dictionary.html">Visual dictionary</a>
-          <a href="/prototypes/notebook.html">Transcript lab</a>
           <a href="https://github.com/vlad-ko/unspoken-geometry">GitHub</a>
         </nav>
       </header>

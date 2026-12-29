@@ -48,6 +48,12 @@ The first mobile review raised a question. Why show two identical rides and two 
 
 Serve the built site over HTTP and open `/dictionary.html#history`. Inspect both notes, toggle **Show history**, then rewind to 03. Check that the notes disappear. Select **Compare at 04** and switch between one and four seconds. Only the timing key and duration should change. For an unprompted first pass, open `/dictionary.html#blind-ride` directly. Whether the revised comparison helps readers remains an open question.
 
+## 2026-12-29 · Moving between experiments
+
+The footer links assumed readers would finish a study before choosing another. The upper-left menu now follows readers across the player, dictionary, reading studies and prototypes. [One directory](../public/experiments.mjs) supplies the links. Each page mounts [the same navigation](../public/experiment-nav.mjs) outside its study controls. Selecting the current study preserves the current turn. Switching pages can still discard unsaved edits.
+
+To check a new entry, open it on a narrow screen, select another study and use Back. Check the current marker. In the dictionary, switch tabs and check the marker again. Use Tab and Enter to open the list and Escape to close it. Start a blind replay directly with `/dictionary.html#blind-ride` to check that no explanation appears in the bar.
+
 ## Entry protocol
 
 Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which contains the public examples. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.

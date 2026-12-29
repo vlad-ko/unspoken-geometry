@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0c15">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Where did it turn? · Unspoken Geometry</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a0b13;--text:#f4f3fc;--muted:#a3a6bf;--border:#2b2d40;--accent:#c6baff;--blue:#70d3ff;--pink:#ffa3d9}
@@ -234,6 +234,8 @@ textarea{resize:vertical}
 </style>
 </head>
 <body>
+<experiment-nav></experiment-nav>
+<script type="module" src="/experiment-nav.mjs"></script>
 <header><div class="wrap row">
 <div class="brand"><svg width="38" height="34" viewBox="0 0 40 36" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#f6a2d9" transform="rotate(-40 20 18)"/><circle cx="20" cy="18" r="2.5" fill="#fff"/></svg>Unspoken Geometry</div>
 <nav><button id="hide" aria-pressed="false"></button><button id="guide">Visual dictionary</button></nav>
@@ -715,7 +717,7 @@ function editor(k){
 }
 $('close').onclick=()=>$('dialog').close();
 $('guide').onclick=guide;
-$('hide').onclick=()=>{stop();$('body').replaceChildren();$('mt').textContent='';hidden=!hidden;if(hidden){at=0;marked.clear();if(mode===2)$('include').checked=true}render()};
+$('hide').onclick=()=>{stop();$('body').replaceChildren();$('mt').textContent='';hidden=!hidden;if(hidden){at=0;marked.clear();if(mode===2)$('include').checked=true}syncRoute();render()};
 $('play').onclick=play;
 $('prev').onclick=()=>seek(at-1);
 $('next').onclick=()=>seek(at+1);
@@ -726,11 +728,18 @@ for(const k of [0,1]){
   $('edit'+k).onclick=()=>editor(k);
   $('badges'+k).onclick=guide;
 }
+function syncRoute(){
+  const hash=mode===2&&hidden?'#blind-ride':['','#endings','#history'][mode];
+  if(location.protocol!=='file:' && location.hash!==hash)
+    history.replaceState(history.state,'',location.pathname+location.search+hash);
+  document.querySelector('experiment-nav').dispatchEvent(new Event('routechange'));
+}
 for(const [k,id] of ['topics','fork','past'].entries()){
   $(id).onclick=()=>{
     if(mode===k)return;
     if(mode===1&&across){picks=across;across=null}
     mode=k;
+    syncRoute();
     if(mode===1){across=[...picks];if(picks[0]===3)picks[0]=0}
     marked.clear();refreshMenus();seek(hidden?0:mode===2?3:mode===1?2:Math.min(at,max()),false);
   };
@@ -745,9 +754,15 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(at+(e.key==='ArrowRight'?1:-1))}
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
 });
-refreshMenus();render();
-if(location.hash==='#blind-ride')hidden=true;
-if(hidden||location.hash==='#history')$('past').click();
+function openRoute(){
+  hidden=location.hash==='#blind-ride';
+  const target=hidden||location.hash==='#history'?2:location.hash==='#endings'?1:0;
+  if(target===2)$('include').checked=true;
+  if(mode!==target)$(['topics','fork','past'][target]).click();
+  else {marked.clear();refreshMenus();seek(hidden?0:mode===2?3:at,false)}
+}
+window.addEventListener('hashchange',()=>{openRoute();window.scrollTo(0,0)});
+openRoute();
 window.addEventListener('resize',()=>render(false));
 
 </script></body></html>
