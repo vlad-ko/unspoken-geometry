@@ -1,6 +1,6 @@
 # Intellectual journal
 
-The dated entries preserve earlier decisions. The early entries are edited summaries. Use the [roadmap](roadmap.md) for current work and the [research notebook](research.md) for sources.
+The dated entries preserve earlier decisions. The early entries are edited summaries. See the [principles](principles.md) for what the marks mean. Use the [roadmap](roadmap.md) for current work and the [research notebook](research.md) for sources.
 
 ## 2026-12-25–26 · Origins (reconstructed)
 
