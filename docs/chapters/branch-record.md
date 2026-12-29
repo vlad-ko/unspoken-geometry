@@ -14,9 +14,9 @@ Copy the prompts into a draft PR. A sentence or two per item is enough. Leave re
 - **Source** · Link the original work. Identify the population or system, method and relevant finding.
 - **Limit** · Which part of our question falls outside that evidence? What observation would challenge our expectation?
 
-## Nebula Store
+## Synaplicity
 
-- **Concept** · Link the [concept log](nebula-store.md). What would the simpler model lose? “Nothing new” is acceptable.
+- **Concept** · Link the [concept log](synaplicity.md). What would the simpler model lose? “Nothing new” is acceptable.
 - **Replay** · Name the source, the point at which it became available and whose reading it is. What must disappear on rewind? What should persist?
 - **Smallest test** · Can an ordinary note or explicit link handle it? What would make us keep or drop a new property?
 
