@@ -28,6 +28,6 @@ Two readers can disagree about a single exchange without anybody saying anything
 
 ## What runs today
 
-The porch and booking studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
+The porch, booking and [second plate](readings.md) studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
 
 The useful boundary is easy to test. A store upgrade should preserve the source ranges and the reasons behind each plan. A new renderer should be able to show the same answer as a list.

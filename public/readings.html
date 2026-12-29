@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0b16">
+<title>The second plate · Unspoken Geometry</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#7adbfc;--pink:#ffaada;--ink:#f3f1fa;--muted:#b5b5cf;--border:#31324a;--gold:#f7c888}
+body{margin:0;background:radial-gradient(ellipse at 50% 16%,#211e39,transparent 54%),#090a14;color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main,header{width:min(1030px,92%);margin:auto}
+header,nav,.steps,.links,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.top{justify-content:space-between}
+header{min-height:66px;border-bottom:1px solid var(--border);font-size:14px}
+header>a{font-weight:650;color:var(--ink)}
+a,summary{color:#cfc1ff;text-decoration:none}
+summary,button{cursor:pointer}
+a:hover,summary:hover{text-decoration:underline}
+button{font:inherit;font-size:14px;color:inherit;border:1px solid var(--border);padding:9px 14px;border-radius:9px;background:#161727}
+button:hover:enabled{border-color:currentColor}
+button:disabled{opacity:.42;cursor:default}
+button[aria-current=step]{background:#d0c5ff;color:#151326;border-color:#d0c5ff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,p,blockquote{margin:0}
+h1,h2,blockquote,.quote{font-family:Georgia,serif;font-weight:400;line-height:1.18}
+h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.04em}
+h2{font-size:30px}
+p{color:var(--muted)}
+.top{margin:26px 0 18px}
+.top p{margin-top:6px}
+.tiny,.tag{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.tag{color:var(--gold)}
+.stage{background:linear-gradient(118deg,#101826aa,#111120cc 48%,#211425aa);border:1px solid var(--border);border-radius:20px;padding:22px}
+.anchor{text-align:center}
+.anchor button{background:transparent;color:var(--gold);border:0;padding:2px 7px 6px}
+.quote{font-size:clamp(26px,3vw,36px)}
+#fork{display:block;width:100%;height:65px;overflow:visible}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{padding:17px 20px;border-radius:14px;background:#10121ff0;border:1px solid var(--border);border-top:2px solid var(--tone);min-width:0}
+article:only-child{grid-column:1/-1;width:min(100%,510px);justify-self:center}
+article button,article .tiny{color:var(--tone)}
+article button{border-color:color-mix(in srgb,var(--tone) 32%,transparent);padding:6px 10px}
+blockquote{font-size:clamp(20px,2vw,25px);margin:8px 0}
+article p{font-size:14px;margin:12px 0}
+.links{gap:6px}
+#insight{margin:17px auto 0;max-width:740px;text-align:center;font-size:15px;color:#dfdcf0}
+#insight strong{color:var(--gold)}
+#now{padding:15px 0;display:flex;gap:14px;align-items:baseline}
+#now b{color:var(--muted);white-space:nowrap}
+#now span{font:20px/1.35 Georgia,serif}
+nav{display:grid;grid-template-columns:auto 1fr auto;gap:12px}
+.steps{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.steps button{padding:10px 0}
+details{border-top:1px solid var(--border);padding:14px 0}
+details:first-of-type{margin-top:24px}
+details p,footer{color:var(--muted);font-size:14px;margin:12px 0}
+footer{margin-bottom:40px}
+pre{max-height:300px;overflow:auto;background:#10111f;padding:14px;font-size:13px}
+#lines button{display:block;text-align:left;margin:7px 0;width:100%}
+dialog{width:min(92%,480px);padding:24px;background:#151627;color:var(--ink);border:1px solid #4b4967;border-radius:15px}
+dialog::backdrop{background:#060713cf}
+dialog blockquote{margin:20px 0}
+dialog form{display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:760px){
+ header{font-size:13px;padding:10px 0}
+ .top{margin:16px 0}.top p{font-size:14px}
+ .stage{padding:14px 10px}
+ .cards{gap:8px}
+ article{padding:12px}
+ .steps{grid-template-columns:repeat(6,1fr)}
+ nav{gap:5px}
+ nav>button{padding:10px 8px}
+ #now{flex-wrap:wrap;gap:4px}
+ #now span{font-size:17px}
+ #fork{height:38px}
+}
+@media(max-width:540px){
+ .cards{grid-template-columns:1fr}
+ #fork{display:none!important}
+ .anchor{margin-bottom:16px}
+ .tiny,.tag{font-size:11px}
+ article{border-top:1px solid var(--border);border-left:3px solid var(--tone)}
+ article p{font-size:13px;margin:6px 0}
+ blockquote{font-size:18px;margin:5px 0}
+ #insight{font-size:14px;margin-top:12px}
+ .links button{font-size:12px;padding:8px}
+ .steps button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><a href="/">← Unspoken Geometry</a><a href="/dictionary.html">Visual dictionary</a></header>
+<main>
+<div class="top"><div><h1>The second plate</h1><p>One phrase. Were they still having dinner together?</p></div><span class="tag" id="count"></span></div>
+<nav aria-label="Choose a turn"><button id="prev" aria-label="Previous turn">←</button><div class="steps" id="steps"></div><button id="next" aria-label="Next turn">→</button></nav>
+<div id="now" aria-live="polite"></div>
+<section class="stage" aria-label="Readings of the same phrase">
+<div class="anchor"><button class="tiny" id="original">01 · Original line ↗</button><div class="quote">“take your time”</div></div>
+<svg id="fork" viewBox="0 0 960 65" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="cards" class="cards"></div>
+<p id="insight" aria-live="polite"></p>
+</section>
+<details><summary>Read the conversation so far</summary><div id="lines"></div></details>
+<details><summary>How to read the lines</summary>
+<p>The gold phrase comes from turn 01. Blue marks Robin’s account. Pink marks Max’s. On a small screen, look for the colored edge beside each account. Follow the numbered citations to see what led to that reading. The size and position of a thread carry no score.</p>
+<p>The quotations come from a fictional script. The study author chose the citations and wrote the short interpretations. Step back with the arrows to see which evidence had arrived. A person may have understood something long before they said it.</p></details>
+<details><summary>Inspect the Synaplicity query</summary><pre id="query"></pre></details>
+<footer>Fictional dialogue · <a href="https://github.com/vlad-ko/unspoken-geometry/blob/main/docs/readings.md">Study notes</a></footer>
+</main>
+<dialog id="source" aria-labelledby="who"><div class="tiny" id="who"></div><blockquote id="words"></blockquote><form method="dialog"><button value="seek" id="jump"></button><button value="return" autofocus>Back to comparison</button></form></dialog>
+<script type="module" src="./readings.mjs"></script>
+</body>
+</html>

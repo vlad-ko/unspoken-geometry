@@ -10,7 +10,7 @@ Reveal turns 7 through 9. At turn 8 Robin explains what the phrase meant to Robi
 
 ## Two different changes
 
-**Revisit the words.** Keep both accounts attached to turn 1. Rewind to turn 6. The later explanations must disappear from the initial view, including search suggestions, summaries and layout. Bring them back in the retrospective view. This is a proposed replay check. The current lab leaves the full text accessible.
+**Revisit the words.** Keep both accounts attached to turn 1. Rewind to turn 6. The later explanations must disappear from the initial view, including search suggestions, summaries and layout. Bring them back in the retrospective view. The [authored comparison](readings.md) now replays the two explanations at their disclosure turns. The Transcript lab still leaves the full text accessible. Capturing a reader’s private first pass is a separate experiment.
 
 **Try another reply.** Replace turn 6 with “Did you mean I should eat at work?” Stop before turn 7. Ask another reader to supply the next reply. In a separate pass keep turns 7–12 fixed and mark them as reused. A mismatch in the fixed version is useful. It shows where the old continuation stopped fitting. Neither pass predicts what Max or Robin would have done.
 

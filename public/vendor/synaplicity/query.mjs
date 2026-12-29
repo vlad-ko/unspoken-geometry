@@ -171,6 +171,25 @@ function firstProof(target, rows, states, start) {
   return {firstAt,rows:proof};
 }
 
+// List direct interpretations in disclosure order. Evidence can itself
+// include a reading, so distinguish the direct accounts from their citations.
+function readingsFor(target,rows) {
+  const claim = rows.get(target);
+  if (claim?.kind !== 'claim') unavailable();
+  const supports = new Set(claim.refs), about = new Set(claim.context);
+  const accounts = [];
+  for (const {id,kind} of rows.values()) {
+    if (kind !== 'reading') continue;
+    if (supports.has(id)) accounts.push({id,relation:'supports'});
+    else if (about.has(id)) accounts.push({id,relation:'about'});
+  }
+  const keep = reach(target,id => id === target
+    ? accounts.map(account=>account.id) : rows.get(id).refs);
+  // The claim itself may name other routes which are outside this projection.
+  keep.delete(target);
+  return {accounts,keep};
+}
+
 // The host binds the dataset version, scope and rule registry. Query text
 // cannot supply callbacks, adjust the grant, or access a live store directly.
 export function reader(resolve, {fullScan = false} = {}) {
@@ -186,7 +205,7 @@ export function reader(resolve, {fullScan = false} = {}) {
     const omit = q.record ?? q.without;
     const trace = q.claim ?? q.firstSupport;
     const target = trace ?? omit;
-    if (target && !rows.has(target)) unavailable();
+    if ((trace && !rows.has(trace)) || (omit && !rows.has(omit))) unavailable();
     if (q.firstSupport) {
       let previous = -Infinity;
       for (const row of rows.values()) {
@@ -194,14 +213,21 @@ export function reader(resolve, {fullScan = false} = {}) {
         previous = row.known;
       }
     }
-    const review = trace && reach(trace, id => {
+    const group = q.readings && readingsFor(q.readings,rows);
+    const review = group ? group.keep : trace && reach(trace, id => {
       const row = rows.get(id);
       return q.firstSupport ? row.refs : [...row.refs,...row.context];
     });
-    const affected = omit && reach(omit, id => next.get(id) || []);
+    const affected = !q.firstSupport && omit && reach(omit, id => next.get(id) || []);
     const before = new Map(), after = new Map();
     for (const row of ordered) {
       if (review && !review.has(row.id)) continue;
+      // FIRST SUPPORT needs only the surviving proof. Never run a rule
+      // on a premise the caller has set aside.
+      if (q.firstSupport) {
+        before.set(row.id,row.id === omit ? state('withheld') : evaluate(row,before,rules));
+        continue;
+      }
       const initial = evaluate(row,before,rules);
       before.set(row.id,initial);
       if (!omit) continue;
@@ -238,6 +264,8 @@ export function reader(resolve, {fullScan = false} = {}) {
         results.push(result);
       }
     }
-    return {version:1,request:q,revision,unit,mode,rows:results};
+    const response = {version:1,request:q,revision,unit,mode,rows:results};
+    if (group) response.accounts = group.accounts;
+    return response;
   };
 }
