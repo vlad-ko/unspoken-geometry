@@ -1,88 +1,42 @@
-# Unspoken Geometry
-*Every conversation has a shape.*
+# Can a reader find the turn?
 
-Open-source project backlog · 26 December 2026 · Draft 01
+The next comparison uses [The second plate](../scenes/session.txt). It has twelve turns and already runs in the Transcript lab. Start with the file as written. A new rendering can wait until we know which connection a reader needs help finding.
 
-## First milestone · Find the turn
+## First pass
 
-Can a viewer watching a silent, evolving shape notice a moment worth revisiting and then use the original conversation to explain what changed? Can they recognize when there is too little evidence to tell?
+Give each reader turns 1 through 6 only. Ask what “take your time” meant to each person. Save the answer, including “unclear.” A full transcript with a hidden overlay will spoil the exercise.
 
-**Demo target.** Play the same short exchange twice. Only the ending changes. Until that point, both visualizations must match. Afterward, the viewer can follow a reactivated thread back to an earlier line, save a reading and compare it with somebody else’s.
+Reveal turns 7 through 9. At turn 8 Robin explains what the phrase meant to Robin. At turn 9 Max reports hearing something different. Ask the reader to point to the first line they would now read differently. Then show the last three turns. Does agreeing to a phone call settle the earlier disagreement?
 
-### Starting point
+## Two different changes
 
-- [x] Build the offline Resonance prototype with transcript import, playback, word recurrence, reader notes, retrospective links and JSON export.
-- [x] Write four fictional examples covering negotiation, testimony, a simulated session and a control.
-- [x] Collect academic references, candidate datasets and unresolved design questions in the research notebook.
-- [x] Run seven model tests and two adapter tests against synthetic fixtures. Real-corpus testing remains open.
+**Revisit the words.** Keep both accounts attached to turn 1. Rewind to turn 6. The later explanations must disappear from the initial view, including search suggestions, summaries and layout. Bring them back in the retrospective view. This is a proposed replay check. The current lab leaves the full text accessible.
 
-## Next work session
+**Try another reply.** Replace turn 6 with “Did you mean I should eat at work?” Stop before turn 7. Ask another reader to supply the next reply. In a separate pass keep turns 7–12 fixed and mark them as reused. A mismatch in the fixed version is useful. It shows where the old continuation stopped fitting. Neither pass predicts what Max or Robin would have done.
 
-- [x] **UG-01 · Preserve the baseline.** Put the current source under version control locally. Keep the original demo runnable. Use Unspoken Geometry in the new README and interface, and keep opening old `resonance-0.1` sessions. Decide public hosting separately.
-- [ ] **UG-02 · Check the existing demo.** Test on a desktop browser and an Android phone. Paste text, play, scrub, pick a point, add a note, save, reopen and test reduced motion. Log failures with the shortest reproducing example.
-- [x] **UG-03 · Create the first paired test.** Make the two endings below selectable using a shared opening. Start with blank annotations. Assert the shared opening in tests. Add a third version with literal repetition as a control.
+## Compare the views
 
-### Experiment 001 · The missed joke
+Use fresh fictional scenes of comparable length. Rotate which scene appears as plain text, text with references or the field. Collect the first mark before showing suggestions. Include a scene with no intended turning point. Explain that a control may use shuffled connections.
 
-Use this fictionalized exchange to test the impulse behind the project without publishing a private chat.
+Measure time to locate a cited passage and check that the quotation is present. Have a second reader flag explanations that overreach the words. Record confidence before and after the reveal. Preserve disputed judgments. If the field raises confidence without improving the citations, simplify it. If a list works as well, keep the list available.
 
-| Turn | Speaker | Shared opening |
+## Engineering work
+
+| Earlier item | Current position | Next check |
 | --- | --- | --- |
-| 1 | Lee | I like a little pushback. You can tease me. |
-| 2 | Ari | Fine. Your casting budget would bankrupt a small country. |
-| 3 | Lee | That one landed. |
-| 4 | Ari | And the customs officer gets a producer credit. |
-| 5 | Lee | You lost me. |
+| UG-01, UG-03 | Standalone prototypes and three missed-joke endings are in the app. | Reopen an old session and check the five shared turns. |
+| UG-02 | Device checks remain open. | On desktop and an Android phone, paste text, play, seek, annotate, save and reopen with reduced motion. |
+| UG-04, UG-05 | The player filters future turns. Links in the lab can include later evidence. | Carry a source range, author and disclosure with each reading. Compare the whole initial view with a fresh load after rewind. |
+| UG-06, UG-07 | Word matches and silent viewing exist. | Compare [unaided recall](recall.md) with suggested links. Record “no clear change” and a later revision separately. |
+| UG-08 | Independent comparison is proposed. | Verify both files refer to the same transcript revision. Align by turn. Keep both accounts. |
+| UG-09 | Reader pilot remains open. | Run the comparison above. Publish aggregate findings only with permission. |
 
-| Turn | A · The assumption gets explained | B · The assumption gets questioned |
-| --- | --- | --- |
-| 6 · Ari | The joke is that you hired so many movie stars. | I skipped a step. I had a different scene in my head. |
-| 7 · Lee | I understood the budget part. Where did customs come from? | Ah, I thought we were still talking about the budget. |
-| 8 · Ari | Well, the movie stars would have to fly in. | We were. The customs officer wandered in from another movie. |
+## After the short exchange
 
-Ask readers when the mismatch first became possible, when it became explicit, and whether either ending resolved it. These can be three different moments. “Unclear” is a valid answer.
+Run the [porch-light and booking studies](studies.md) through a versioned Synaplicity adapter. Compare every original source range and replay state before removing a copy. Test a gesture against a spoken line with an explicit clock offset. A recorded pause, a staged edit and an imagined tone need distinct labels.
 
-## Build the smallest useful experiment
+Then link three fictional sessions. Ask which previous exchange a speaker returned to and what the reviewer knew in each session. Check summaries against the original passages. Move to longer, multi-hour sessions only after the small replay survives corrections and restricted audiences.
 
-| Order | Issue | Completion check |
-| --- | --- | --- |
-| 4 | **UG-04 · Separate observation from interpretation** | Every proposed connection carries source turns, origin and the point at which it became available. Users can hide suggestions without hiding the words. |
-| 5 | **UG-05 · Reproducible playback** | A fixed layout seed and the same prefix produce the same logical state at turns 1–5 in both stories. Scrubbing back restores it. No future words, notes or layout effects leak into the initial viewing. |
-| 6 | **UG-06 · Give the field memory** | A later reference can wake an older thread. Put a hand-linked reference next to automatic word matching. Changing the seed moves the art while preserving the evidence. |
-| 7 | **UG-07 · Silent viewing** | Hide transcript, hints and later context. A viewer can mark a moment or select “No clear change,” then reveal the words and revise their account without erasing the original. |
-| 8 | **UG-08 · Two independent readings** | Load two exports of the same transcript, align by turn and compare linked passages. Warn if the transcripts differ. Preserve both accounts. |
-| 9 | **UG-09 · Run a small pilot** | Compare text alone, text with a list of links and the interactive field. Use comparable excerpts in different orders so no one has to rediscover a twist they already know. Record which view helped and where it misled. |
+The [notebook](research.md) covers negotiation, testimony and counseling examples. Keep sound optional and separate from a recording. A pair of rhythms drifting apart is a possible listening experiment. Test whether it biases a reader toward hearing disagreement.
 
-**Development order.** UG-01, UG-02 and UG-03 can proceed independently. Build UG-04 and UG-05 before adding new visual effects. UG-07 can use the current renderer. A pilot can begin with two separately saved files while UG-08 is in progress.
-
-### Decide what deserves another iteration
-
-For each viewing record the scene, viewing condition, first marked turn, source words cited, alternative explanation, time to locate the evidence and confidence before and after the reveal. Ask what the viewer thought the colors meant.
-
-- If the field helps people find defensible connections they missed in text, investigate which visual behavior helped.
-- If a plain list works as well, keep the list as a baseline. Test whether the field helps with longer conversations.
-- If a shuffled-link control generates equally confident stories, reduce the visual suggestion of meaning. Tell pilot participants that some links may be experimental controls.
-- If two readers disagree, preserve the disagreement. Do not average it into an emotion score.
-
-## Next research tracks
-
-- [ ] **Negotiations.** Try one permitted CaSiNo conversation using the local extractor. Check turn order against the original. Hide outcome labels until readers finish. Compare satisfaction with the deal and perception of the other person separately.
-- [ ] **Courtroom dialogue.** Follow one disputed term through a Supreme Court oral argument. Keep roles visible. Distinguish procedural interruptions from inferred disagreement. Use a separate fictional witness examination to test evidentiary distinctions.
-- [ ] **Simulated counseling.** Try one AnnoMI demonstration and compare proposed reflection links with the available expert annotations. Record misses and ambiguity. Keep clinical claims out of the interface.
-- [ ] **Voice.** Record two consented readings of identical lines, varying one feature at a time. Measure pause duration, pitch or level. Let the listener supply context. Never invent audio cues from a text file.
-- [ ] **History.** Repeat the same exchange with and without prior context. Keep the transcript constant. Let a later disclosure add a dated interpretation to an earlier turn.
-- [ ] **Open-source release.** Check name, domain and package availability, document dataset conditions, review the MIT license, add contribution notes and a reproducible build, and publish only after a release decision.
-
-## Architecture for now
-
-Keep the browser as the playground. Keep transcript parsing, observations, reader interpretations, evolving graph state and rendering separable. Use local files and a deterministic in-memory model. Preserve the current Canvas version as a reference when experimenting with Three.js or shaders.
-
-Postpone a hosted backend, accounts, a graph database, live recording and automated emotion classification until a specific experiment gives them a job. Keep private transcripts and exported readings outside the public source tree.
-
-## Decision log
-
-| Date | Question | Working decision | Revisit when |
-| --- | --- | --- | --- |
-| 26 Dec 2026 | What are we calling it? | Unspoken Geometry, working title | Before public release |
-| 26 Dec 2026 | What should the prototype demonstrate? | Revisiting a specific exchange with evidence | After the first pilot |
-| 26 Dec 2026 | What should remain open? | Visual language, emotional dimensions and long-term memory model | When a controlled comparison gives a reason to choose |
+The [journal](journal.md) preserves the original decisions. The next storage question is whether a selective revision leaves unrelated connections intact. The next visual question is whether a reader can see which connection changed.

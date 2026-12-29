@@ -1,22 +1,30 @@
 # Intellectual journal
 
-This journal preserves the order in which questions and ideas emerged. It complements [principles](principles.md), [research](research.md), and [roadmap](roadmap.md); those documents remain canonical for their respective topics.
+The dated entries preserve earlier decisions. The early entries are edited summaries. See the [principles](principles.md) for what the marks mean. Use the [roadmap](roadmap.md) for current work and the [research notebook](research.md) for sources.
 
-## 2026-12-25–26 — Origins (reconstructed)
+## 2026-12-25–26 · Origins (reconstructed)
 
-Source: existing research notebook and recovered conversation summary, not a verbatim transcript.
+This reconstruction draws on the original research notebook and a recovered conversation summary.
 
-A casting joke landed, a follow-up failed, and explaining the joke did not immediately repair the missing connection. This prompted a shift from evaluating individual AI responses to exploring the evolving relationship between participants. The central question became: **What should remain visible when the words have passed?**
+A casting joke landed, a follow-up failed, and explaining the joke did not immediately repair the missing connection. This prompted a shift from evaluating individual AI responses to exploring the evolving relationship between participants. One question stayed with us. **What should remain visible when the words have passed?**
 
-Four distinctions emerged: intensity is not closeness; agreement is not understanding; familiarity is not trust; confidence is not evidence. Preserve competing interpretations and distinguish the time an event occurred from the time a reading became possible.
+We began keeping intensity separate from closeness, agreement from understanding, familiarity from trust and confidence from evidence. Preserve competing interpretations and distinguish the time an event occurred from the time a reading became possible.
 
-## 2026-12-26 — Continuity
+## 2026-12-26 · Continuity
 
-An interrupted conversation exposed the need to preserve intellectual history independently of any chat session. The user agreed to establish a version-controlled journal. A ChatGPT Project, original transcript export, custom GPT and possible integration were discussed; the latter two are exploratory distribution options, not implementation commitments.
+An interrupted conversation prompted the decision to keep a journal under version control. We discussed a ChatGPT Project and an export of the original conversation. A custom GPT and an integration remain possibilities.
+
+## 2026-12-27 · Two projects
+
+Design decision, summarized. Synaplicity stands on its own. Unspoken Geometry is one application. The question that made the boundary clear was whether a claim about a timestamp could survive the loss of a witness. A storage system can answer that question without knowing what a speaker is.
+
+The immediate experiment here is [a twelve-turn exchange](roadmap.md). An earlier phrase acquires a second meaning. Preserve the first reading. A separate trial changes a reply and follows a possible continuation. Keep the two exercises distinct.
+
+Open question for the adapter proposal. Can we recover the [same sources](chapters/synaplicity.md) while letting either project change its implementation independently?
 
 ## Entry protocol
 
-Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which is intended for eventual open-source release. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.
+Record date, source and provenance (verbatim, reconstructed, or new proposal), initiating question, competing interpretations, decisions and rationale, unresolved questions, and links to relevant experiments. Append corrections rather than silently rewriting history. Distinguish user-approved decisions from assistant proposals. Keep original private conversations outside the source repository, which contains the public examples. Do not commit credentials, personal material or raw transcripts. Use redacted excerpts only with explicit approval.
 
 ## Open questions
 
