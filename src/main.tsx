@@ -48,6 +48,7 @@ function App() {
           Unspoken Geometry
         </strong>
         <nav>
+          <a href="/dictionary.html">Visual dictionary</a>
           <a href="/prototypes/notebook.html">Transcript lab</a>
           <a href="https://github.com/vlad-ko/unspoken-geometry">GitHub</a>
         </nav>
@@ -128,6 +129,11 @@ function App() {
             ))}
           </div>
         )}
+        <div className="studies">
+          <small>Explore with Synaplicity</small>
+          <a href="/position.html">Room to move →</a>
+          <a href="/depth.html">The porch light →</a>
+        </div>
         <details>
           <summary>How to read the field</summary>
           <p>
