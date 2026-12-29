@@ -1,7 +1,7 @@
 // Only this adapter knows the file format and the two paths of the study.
 import {history,restore} from './vendor/synaplicity/history.mjs';
 import {bookingRecords} from './booking.mjs';
-import {statement,length} from './position.mjs';
+import {statement,length,variations} from './position.mjs';
 
 const format = 'room-to-move/v1';
 const replies = ['book','hold'];
@@ -17,12 +17,15 @@ function build() {
   return log;
 }
 
-function position({at,reply,proof,premise,plan}) {
+function position({at,reply,proof,premise,plan,since,variation}) {
   if (!Number.isInteger(at) || at < 1 || at > length || !replies.includes(reply) ||
+      (variation!==undefined && (typeof variation!=='string' || !Object.hasOwn(variations,variation))) ||
+      (since!==undefined && (!Number.isInteger(since) || since<1 || since>at)) ||
       typeof proof !== 'boolean' || ![0,1,2].includes(plan) ||
       !Array.from({length:at},(_,i)=>'t'+(i+1)).includes(premise))
     throw Error('Unknown study position');
-  return {at,reply,proof,premise,plan};
+  return {at,reply,proof,premise,plan,...(since===undefined?{}:{since}),
+    ...(variation===undefined?{}:{variation})};
 }
 
 function comparison(log) {

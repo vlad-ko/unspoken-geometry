@@ -49,9 +49,12 @@ export function inspector(root, pause) {
   json.tabIndex = 0;
   details.append(make('summary','Inspect the query and JSON'), command, json);
   details.ontoggle = () => {if (details.open) pause();};
-  root.append(make('div','Synaplicity  /  Evidence check','badge'),ask,source,answer,chips,details);
+  const trail = make('div');
+  const switchView = make('button');
+  let full = false;
+  root.append(make('div','Synaplicity  /  Evidence check','badge'),ask,source,trail,answer,chips,details);
 
-  return ({sources, focus, run, explain, follow}) => {
+  return ({sources, focus, run, explain, follow, trace}) => {
     menu.replaceChildren();
     for (const {id,label} of sources) menu.add(new Option(label,id));
     menu.value = focus;
@@ -68,9 +71,17 @@ export function inspector(root, pause) {
         button.onclick = () => follow(id);
         chips.append(button);
       }
-      command.textContent = format(report.request);
-      json.textContent = JSON.stringify(report,null,2);
-      json.scrollTop = 0;
+      const compact = trace?.(trail, menu.value);
+      if (compact) details.insertBefore(switchView,command);
+      function showQuery() {
+        const visible = full || !compact ? report : compact;
+        switchView.textContent = full ? 'Show affected rows only' : 'Show full impact';
+        command.textContent = format(visible.request);
+        json.textContent = JSON.stringify(visible,null,2);
+        json.scrollTop = 0;
+      }
+      switchView.onclick = () => { full = !full; showQuery(); };
+      showQuery();
     }
     menu.onchange = () => { pause(); display(); };
     display();
@@ -89,6 +100,9 @@ export function planCheck(rows) {
     } else if (line.after.status === 'supported') {
       descriptions.push(name + ' stays closed.');
     } else if (key === 'monday') descriptions.push('Nothing in this check rules out Monday.');
+  }
+  if (rows.some(r => r.id === 'stated' && r.change === 'lost')) {
+    descriptions.push('The record loses the buyer’s explicit statement. The schedule stays the same.');
   }
   if (rows.some(r => r.id === 'sole' && r.change === 'lost')) {
     descriptions.push('We can no longer say the vendor is the only choice.');
