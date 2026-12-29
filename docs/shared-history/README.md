@@ -25,4 +25,6 @@ Two readers may differ for reasons unrelated to the card. Use the pair to check 
 
 [Metzing and Brennan](https://www.psychology.sunysb.edu/sbrennan-/papers/metzbren.pdf) changed who described an object. Here we change who listened and ask an outsider to make sense of it. That extension remains a hypothesis.
 
+When you replay the opening, hide the card and any links the reader added after seeing it. Check that the original answer is still there, word for word.
+
 Return to the [chapter guide](../chapters/README.md). Keep the timer exercise separate until both card responses have been saved.
