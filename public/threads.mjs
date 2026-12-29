@@ -1,3 +1,6 @@
+import { porch } from './porch.mjs';
+const queries = new WeakMap();
+export function inspectPorch(view) { return queries.get(view); }
 // Synaplicity · a small, reproducible experiment in multiscale memory.
 // Rows are immutable. Record order is discovery order, independent of event time.
 function freeze(value) {
@@ -58,30 +61,19 @@ export const ledger=freeze([
 export function snapshot({at=6,branch='week',voice='none',interpret=true}={},rows=ledger){
   if(!Number.isInteger(at)||at<1||at>6||!['week','morning'].includes(branch)
       ||!['none','rise','fall'].includes(voice))throw RangeError('Invalid replay');
-  const visible=rows.filter(r=>r.at<=at&&(!r.branch||r.branch===branch)&&
-    (!r.profile||r.profile===voice)&&(interpret||!['reading','update'].includes(r.kind)));
+  if(rows!==ledger)validateLedger(rows,at,branch,voice,interpret);
+  const session=porch(rows,{at,branch,voice,interpret});
+  const visible=session.visible;
   const byId=Object.fromEntries(visible.map(r=>[r.id,r]));
-  if(Object.keys(byId).length!==visible.length)throw Error('Duplicate id');
-  const checked=new Set();
-  function check(id,path){
-    if(path.includes(id))throw Error('Cycle '+id);
-    if(checked.has(id))return;
-    const r=byId[id];
-    if(!r)throw Error('Missing reference '+id);
-    for(const ref of r.refs){
-      check(ref,[...path,id]);
-      if(byId[ref].at>r.at)throw Error('Future reference '+ref);
-    }
-    checked.add(id);
-  }
-  for(const r of visible)check(r.id,[]);
   const turns=visible.filter(r=>r.kind==='turn');
   const spans=visible.filter(r=>r.kind==='span').map(r=>({...r,text:byId[r.refs[0]].text.slice(r.start,r.end)}));
   const notes=visible.filter(r=>r.kind==='reading').map(r=>{
     const update=visible.filter(u=>u.kind==='update'&&u.refs[0]===r.id).at(-1);
     return {...r,state:update?.state||'proposed',via:update?.refs[1]||null};
   });
-  return freeze({at,turns,spans,notes,byId,pitch:byId.pitch||null});
+  const view=freeze({at,turns,spans,notes,byId,pitch:byId.pitch||null});
+  queries.set(view,session);
+  return view;
 }
 // Keep each supporting route. Deduplicate only when counting actual source spans.
 export function paths(view,id){
@@ -90,7 +82,7 @@ export function paths(view,id){
   return node.refs.length?node.refs.flatMap(k=>paths(view,k).map(p=>[id,...p])):[[id]];
 }
 export function support(view,id){
-  const ids=new Set(paths(view,id).flat());
+  const ids=new Set(inspectPorch(view).phrases(id));
   return view.spans.filter(s=>ids.has(s.id));
 }
 // Count distinct known records, never paths, clicks, arclength or rendering particles.
@@ -115,4 +107,24 @@ export function alternatives(view,id){
     id:r.id,overlap:support(view,r.id).filter(s=>phrases.has(s.id)).map(s=>s.id)
   })).filter(r=>r.overlap.length).sort((a,b)=>b.overlap.length-a.overlap.length ||
     Math.abs(view.byId[a.id].at-n.at)-Math.abs(view.byId[b.id].at-n.at));
+}
+
+function validateLedger(rows,at,branch,voice,interpret){
+  const candidates=rows.filter(r=>r.at<=at&&(!r.branch||r.branch===branch)&&
+    (!r.profile||r.profile===voice)&&(interpret||!['reading','update'].includes(r.kind)));
+  const byId=Object.fromEntries(candidates.map(r=>[r.id,r]));
+  if(Object.keys(byId).length!==candidates.length)throw Error('Duplicate id');
+  const checked=new Set();
+  function check(id,path){
+    if(path.includes(id))throw Error('Cycle '+id);
+    if(checked.has(id))return;
+    const r=byId[id];
+    if(!r)throw Error('Missing reference '+id);
+    for(const ref of r.refs){
+      check(ref,[...path,id]);
+      if(byId[ref].at>r.at)throw Error('Future reference '+ref);
+    }
+    checked.add(id);
+  }
+  for(const r of candidates)check(r.id,[]);
 }
