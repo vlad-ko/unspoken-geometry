@@ -1,5 +1,9 @@
 # Contributing to Unspoken Geometry
 
+Start with the interaction a reader can explore. For each new visual mark, name its source, when it becomes available, what it encodes and one inference it cannot justify. Provide a text equivalent. Check unknown history, explicit first meeting and hidden context separately.
+
+Keep scene interpretation and rendering separate. For a reader upgrade, compare source IDs and answers before comparing pixels. Leave general engine behavior and the investigation showcase in [Synaplicity](https://github.com/vlad-ko/synaplicity).
+
 A useful first contribution is a short fictional exchange. Change one reply. Point to a line that could lead a second reader to disagree with you. If both explanations fit, keep them both.
 
 ## Check a change

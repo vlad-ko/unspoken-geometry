@@ -1,5 +1,15 @@
 # Unspoken Geometry roadmap
 
+## Next study · Same words, different history
+
+Keep one dialogue and one timeline. At turn 03 neither history is known. At 04 the earlier drive and the first meeting each have a source. Can a reader distinguish them, find the evidence and say what remains unknown? A missing arc alone cannot answer that question.
+
+1. Finish the [first-visit work](https://github.com/vlad-ko/unspoken-geometry/issues/33) and check navigation, rewind and the text equivalent on a phone.
+2. Give fresh readers a transcript, a citation list or the picture with the same sources. Compare the moments they find, the words they cite and unsupported conclusions. Preserve disagreement about what the silence meant.
+3. Change one reply. Keep the shared prefix stable and mark where authored dialogue resumes. A different script is one possibility, never a forecast of a person’s response.
+
+The investigation demo belongs in Synaplicity. This project stays focused on human interaction. The following research tracks support that goal.
+
 Start with [twelve lines](../scenes/session.txt). Two people quote “take your time” and mean different things by it. At what point can a reader show both accounts?
 
 ## 1. Keep both readings

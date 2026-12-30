@@ -2,13 +2,17 @@
 
 *Every conversation has a shape and a soul.*
 
-“Book Friday” costs the buyer Monday. “Hold Friday” keeps Monday open. The difference shows up seven turns later.
+“Want me to put the radio on?”
 
-[Try the negotiation](https://unspoken-geometry.vercel.app/position.html). Change one word and follow the lost option back to the rule that closed it.
+Four seconds pass. “No, this is fine.”
 
-Unspoken Geometry is a browser experiment in reading conversations. Its visual dictionary gives a pause and a change of position different marks. You can trace each reading back to the words and compare possible outcomes in a scripted exchange.
+[Try the ride](https://unspoken-geometry.vercel.app/dictionary.html#history). Keep the words and the pause fixed. Read the two histories. Which detail changed the way you heard Jo?
 
-It’s one application of [Synaplicity](https://github.com/vlad-ko/synaplicity), the what-if store we started so that trying another explanation wouldn’t erase the first.
+Unspoken Geometry is a visual interface for exploring human interactions. Follow a mark back to the words, compare two readings or change one reply and watch the consequences unfold under the rules of a fictional scene.
+
+This is the first visual application of [Synaplicity](https://github.com/vlad-ko/synaplicity). Several studies use its local evidence reader. The ride is a standalone visual experiment. The [architecture guide](docs/architecture.md) traces that boundary.
+
+[Try the negotiation](https://unspoken-geometry.vercel.app/position.html). “Book Friday” costs the buyer Monday. “Hold Friday” keeps Monday open. The difference shows up seven turns later.
 
 ## Start here
 

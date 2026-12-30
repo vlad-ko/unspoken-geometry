@@ -1,5 +1,9 @@
 # Why a conversation needed a what-if store
 
+Unspoken Geometry explores human interactions. Synaplicity supplies reusable storage and query operations. Between them, a person, model or application rule can choose what to ask and what a result means. In the current studies the scene author supplies much of that interpretation. No separate intelligence service is required.
+
+Replace the picture with a list and check that the same source references survive. Remove the entire UI and Synaplicity can still replay its own investigation. The visual study succeeds when a reader finds something worth revisiting and can check it against the original exchange.
+
 In the [booking study](https://unspoken-geometry.vercel.app/position.html), the buyer says “Book Friday” at turn 2. The request goes to scheduling at 3. At noon, turn 9, a rule releases the Monday backup.
 
 It would take very little code to make a blue shape shrink at turn 9. Now ask the buyer to say “Hold Friday” instead. Then dispute the vendor’s staffing report. Which part of the picture should grow back?
@@ -28,6 +32,6 @@ Two readers can disagree about a single exchange without anybody saying anything
 
 ## What runs today
 
-The porch, booking and [second plate](readings.md) studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
+The porch, booking, [second plate](readings.md) and [independent reading](independent.md) studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
 
 The useful boundary is easy to test. A store upgrade should preserve the source ranges and the reasons behind each plan. A new renderer should be able to show the same answer as a list.
