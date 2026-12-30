@@ -106,3 +106,26 @@ test('the same inspector can use a pinned batch reader without repeating shared 
       assert.deepEqual(inspect(req,branch),evidence(req,branch));
     }
 });
+
+import {createRouteInspector} from '../public/platform/case.mjs';
+test('one expansion per nonempty proof preserves order, omissions and editions',()=>{
+  let calls=0;
+  const inspect=createRouteInspector(packet=>{
+    const read=restore(packet).prepareGet();
+    return (pin,ids)=>{
+      calls++;
+      const routes=ids.map(id=>read(pin,id));
+      const keys=new Set(routes.flatMap(route=>route.refs));
+      return [...routes,...Array.from(keys,id=>read(pin,id))];
+    };
+  });
+  for(const branch of ['main','backup','main-late','backup-late'])
+    for(const claim of ['ada','ben','cy','dee','eli']){
+      const req={claim,without:['clock']};
+      const before=calls;
+      assert.deepEqual(inspect(req,branch),evidence(req,branch));
+      assert.equal(calls-before,claim==='eli'?0:1);
+    }
+  const malformed=createRouteInspector(()=>()=>[]);
+  assert.throws(()=>malformed({claim:'ada'}),/order/);
+});
