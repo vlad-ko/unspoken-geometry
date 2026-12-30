@@ -1,0 +1,73 @@
+.platform,.platform *{box-sizing:border-box}
+.platform{
+  margin:auto;width:min(1180px,94%);min-height:calc(100svh - 50px);
+  color:#f2f3ff;font:16px/1.45 system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 38%,#14162f99,transparent 66%);
+  --muted:#b6b9d0;--gold:#ffd18f;--edge:#32354e
+}
+.platform button,.platform a,.platform summary{cursor:pointer;color:inherit;font:inherit}
+.platform button{border:1px solid transparent;border-radius:10px;background:transparent;padding:9px 13px}
+.platform button:hover:not(:disabled){background:#1c2037}
+.platform button:disabled{opacity:.44;cursor:default}
+.platform :focus-visible{outline:2px solid #9deaff;outline-offset:3px}
+.platform header,.platform .tools,.platform footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.platform header{justify-content:space-between;padding-top:18px}
+.platform header span,.platform h2{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.platform header b,.platform em,.platform #count{color:var(--gold);font-style:normal}
+.platform header b{padding:0 8px}
+.platform header button,.platform #close,.platform .tools button{font-size:14px;border-color:var(--edge)}
+.platform h1{text-align:center;font:normal clamp(38px,5.6vw,76px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:25px auto 16px}
+.platform .lead,.platform #detail{text-align:center;color:var(--muted);margin:0 auto}
+.platform .lead{font-size:clamp(15px,1.55vw,19px)}
+.platform #people{display:flex;justify-content:center;flex-wrap:wrap;margin:16px 0 10px}
+.platform #people button{width:20%;padding:0 0 7px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;color:#90dfff}
+.platform #people button.open{color:#ff9ed2}
+.platform #people button[aria-pressed=true]{border-color:currentColor;background:#181b303d}
+.platform canvas{display:block;width:100%;max-width:232px;aspect-ratio:1;height:auto;min-width:0}
+.platform #people strong{color:#f1f1ff;font-size:19px}
+.platform #people span,.platform #detail{font-size:14px}
+.platform #detail{min-height:24px}
+.platform .desk{border-block:1px solid var(--edge);padding:17px 0;margin:21px 0 10px}
+.platform .tools h2{margin:0 auto 0 0;color:#cccfe7}
+.platform #sources{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.platform #sources button{flex:1 1 auto;min-height:46px;border-color:#3a405e;background:#14172b;font-size:15px}
+.platform #sources button:before{content:'−';color:#9da5d0;margin-right:7px}
+.platform #sources button[aria-pressed=true]{border-color:#efae69;background:#352836;color:var(--gold);text-decoration:line-through}
+.platform #sources button[aria-pressed=true]:before{content:'+'}
+.platform #sources button:hover{border-color:#b2bfff}
+.platform #outcome{display:flex;gap:20px;align-items:baseline;min-height:46px}
+.platform #count{white-space:nowrap;font-size:18px}
+.platform #answer{color:#d9dbed}
+.platform footer{color:var(--muted);font-size:14px;padding-bottom:20px}
+.platform footer span{margin-right:auto}
+.platform a,.platform summary{color:#b9b3ff;text-underline-offset:4px}
+.platform #copy{width:100%}
+.platform dialog{width:min(640px,94vw);max-height:85svh;background:#101224;color:inherit;border:1px solid #454666;border-radius:17px;padding:24px;overflow:auto}
+.platform dialog::backdrop{background:#04040edb}
+.platform #close{float:right}
+.platform dialog h2{font:26px Georgia,serif;letter-spacing:0;text-transform:none;margin:6px 0 26px}
+.platform pre{background:#080913;overflow-wrap:anywhere;white-space:pre-wrap;padding:14px;color:#a8e7ff;font:14px/1.5 monospace}
+@media(max-width:720px){
+  .platform{width:92%}
+  .platform header{padding-top:9px;gap:4px}
+  .platform header span,.platform h2{font-size:11px;letter-spacing:.04em}
+  .platform header b{padding:0 2px}
+  .platform header button{font-size:12px;padding:10px 6px}
+  .platform h1{margin:15px 0 10px;font-size:clamp(32px,8.9vw,48px)}
+  .platform .lead br{display:none}
+  .platform #people{margin:10px 0 4px}
+  .platform #people button{width:33.33%;padding:0 0 4px;line-height:1.25}
+  .platform canvas{max-width:126px}
+  .platform #people strong{font-size:16px}
+  .platform #detail,.platform #people span{font-size:13px}
+  .platform #detail{min-height:38px}
+  .platform .desk{margin:10px 0;padding:10px 0}
+  .platform .tools{gap:6px}
+  .platform .tools button{padding:9px 10px}
+  .platform #sources{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  .platform #sources button{min-height:44px;padding:6px;font-size:14px}
+  .platform #sources button:last-child{grid-column:span 2}
+  .platform #outcome{display:grid;gap:4px;font-size:14px}
+  .platform footer{gap:3px}
+  .platform footer span{width:100%;margin:6px 0}
+}

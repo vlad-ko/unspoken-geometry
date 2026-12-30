@@ -1,7 +1,8 @@
 // One directory for the player, the static studies and the original prototypes.
 export const groups = [
+  ['Investigation', [['What if one of them lied?', '/']]],
   ['Conversations', [
-    ['The missed joke', '/'],
+    ['The missed joke', '/?study=joke'],
     ['Room to move', '/position.html'],
     ['The porch light', '/depth.html']
   ]],
@@ -20,8 +21,9 @@ export const groups = [
   ]]
 ];
 
-export function currentExperiment({pathname, hash}) {
-  if (pathname === '/index.html') return '/';
+export function currentExperiment({pathname, hash, search}) {
+  if (pathname === '/index.html' || pathname === '/')
+    return new URLSearchParams(search).get('study') === 'joke' ? '/?study=joke' : '/';
   if (pathname === '/dictionary.html') {
     if (hash === '#blind-ride') return pathname+'#history';
     if (['#history','#endings'].includes(hash)) return pathname+hash;

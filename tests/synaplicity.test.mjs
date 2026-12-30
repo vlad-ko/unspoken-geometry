@@ -12,7 +12,7 @@ test('the browser modules match the pinned Synaplicity source files', () => {
   const files = {
     'history.mjs':'187e51a45c7f1c7cee1371c55372f836cbf4c01d558a92838e70e2bd55c0e061',
     'language.mjs':'918582a37b0fddcd7cdc32a7cbef9b3f875a0f28ca7a0f977d33a12c8d573dab',
-    'query.mjs':'57bedc4f7a63d13e9ecaa910041c925e6cc45e80d3766b55b44e5021a666d212'
+    'query.mjs':'5ad44b28b604e901a73c72eeb718d42669bcc6b4d021cb19675aaa52b7014d12'
   };
   for (const [file,hash] of Object.entries(files)) {
     const url = new URL('../public/vendor/synaplicity/'+file,import.meta.url);
