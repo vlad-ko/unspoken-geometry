@@ -4,7 +4,7 @@
 <title>Resonance · Dialogue notebook</title>
 <style>
 :root{color-scheme:dark;--muted:#a6adca;--edge:#2d3040;--lilac:#cbb7ff;--gold:#f5c181;--sea:#73ded7;font:15px/1.5 system-ui,sans-serif;color:#f6f5ff;background:#0e0f18}
-*{box-sizing:border-box}body{margin:auto;max-width:1300px;padding:18px 4vw 32px}h1,h2,p{margin:0}
+*{box-sizing:border-box}body{margin:0}.notebook{margin:auto;max-width:1300px;padding:18px 4vw 32px}h1,h2,p{margin:0}
 header,.row,nav,.bar,.controls,.key{display:flex;gap:10px;align-items:center;justify-content:space-between}
 header,.bar,.key,nav{flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:17px}
 h1{font-size:28px;font-weight:550;letter-spacing:-1px}small,#context,footer,.key,#signals,details p,dialog p{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0}
@@ -37,12 +37,14 @@ dialog{width:min(510px,94vw);padding:22px;border:1px solid var(--edge);backgroun
 dialog::backdrop{background:#03040ccc}dialog label,dialog p,[role=alert]{display:block;margin:14px 0;overflow-wrap:anywhere}
 dialog textarea,dialog select,dialog input:not([hidden]){width:100%;display:block;margin-top:5px}
 [role=alert]{color:#ffbc98}
-@media(max-width:820px){.grid{grid-template-columns:1fr}canvas{height:clamp(260px,66vw,450px)}button,select{min-height:44px}header{padding-bottom:12px}.bar{margin:12px 0}body{padding:12px 14px 24px}#context{margin-bottom:6px}.key{gap:5px 13px}#transcript:not([open]){margin-top:10px;padding-top:10px}}
+@media(max-width:820px){.grid{grid-template-columns:1fr}canvas{height:clamp(260px,66vw,450px)}button,select{min-height:44px}header{padding-bottom:12px}.bar{margin:12px 0}.notebook{padding:12px 14px 24px}#context{margin-bottom:6px}.key{gap:5px 13px}#transcript:not([open]){margin-top:10px;padding-top:10px}}
 @media(max-width:420px){h1{font-size:24px}.controls{gap:5px}.key{font-size:12px}#play{min-width:69px}}
 
 </style>
 </head><body>
-<header><h1>Resonance <small>Dialogue notebook</small></h1><nav><button id="import">Open transcript</button><button id="save">Save session</button></nav></header>
+<experiment-nav></experiment-nav>
+<script type="module" src="/experiment-nav.mjs"></script>
+<div class="notebook"><header><h1>Resonance <small>Dialogue notebook</small></h1><nav><button id="import">Open transcript</button><button id="save">Save session</button></nav></header>
 <main>
 <div class="bar"><label>Conversation <select id="pick" aria-label="Conversation"></select></label><label class="switch"><input type="checkbox" id="later" checked> Include later turns</label></div>
 <div class="grid">
@@ -67,7 +69,7 @@ dialog textarea,dialog select,dialog input:not([hidden]){width:100%;display:bloc
 <p>Examples are invented. Detection uses English text rules. Silence, pitch and intent are unknown. This experiment does not assess credibility or diagnose anyone.</p>
 </details>
 <footer>Local only · Save before closing or reloading. Session files contain plain text and notes.</footer>
-</main>
+</main></div>
 <dialog id="openBox"><form id="inputForm">
 <div class="row"><h2>Open transcript</h2><button type="button" data-close="openBox">Close</button></div>
 <p>One line per turn. Use fictional or de-identified text you have permission to use.</p>

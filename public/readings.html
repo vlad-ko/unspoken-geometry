@@ -90,7 +90,9 @@ dialog form{display:flex;justify-content:flex-end;gap:10px}
 </style>
 </head>
 <body>
-<header><a href="/">← Unspoken Geometry</a><a href="/dictionary.html">Visual dictionary</a></header>
+<experiment-nav></experiment-nav>
+<script type="module" src="/experiment-nav.mjs"></script>
+<header><a href="/">← Unspoken Geometry</a></header>
 <main>
 <div class="top"><div><h1>The second plate</h1><p>One phrase. Were they still having dinner together?</p></div><span class="tag" id="count"></span></div>
 <nav aria-label="Choose a turn"><button id="prev" aria-label="Previous turn">←</button><div class="steps" id="steps"></div><button id="next" aria-label="Next turn">→</button></nav>

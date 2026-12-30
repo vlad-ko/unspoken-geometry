@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b13">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Room to move · Unspoken Geometry</title>
 <style>
 :root{color-scheme:dark;--edge:#2c3042;--dim:#acb1c7;--blue:#77d9ff;--pink:#ff9cd8;--amber:#ffcf86;--ink:#f5f5ff;--lilac:#c3b7ff}
@@ -270,8 +270,10 @@ h2{font-size:26px}
 </style>
 </head>
 <body>
+<experiment-nav></experiment-nav>
+<script type="module" src="/experiment-nav.mjs"></script>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 36" fill="none" stroke-width="1.5" aria-hidden="true"><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#8adcff" transform="rotate(40 20 18)"/><ellipse cx="20" cy="18" rx="18" ry="8" stroke="#ff9cd8" transform="rotate(-40 20 18)"/><circle cx="20" cy="18" r="2.5" fill="white"/></svg>Unspoken Geometry</div>
-<nav><a href="depth.html">The porch light</a><button id="help" class="outline">How to read</button></nav></header>
+<nav><button id="help" class="outline">How to read</button></nav></header>
 <main>
 <section class="row intro"><div><div class="kicker">Study 04 &nbsp; / &nbsp; Negotiation &nbsp; · &nbsp; Synaplicity</div><h1>Room to move</h1><p>Change one word on turn 2. See what it costs 17 turns later.</p></div>
 <div class="switch" role="group" aria-label="Change the buyer’s reply on turn 2"><button id="book">Book Friday.</button><button id="hold">Hold Friday.</button></div></section>

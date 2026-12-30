@@ -1,4 +1,16 @@
-# Why a conversation needed a what-if store
+# How an experiment reaches the screen
+
+Unspoken Geometry turns a query result into an interactive picture. In [the investigation](../public/platform/play.mjs), a person selects evidence, the [case](../public/platform/case.mjs) sends the omitted IDs to a prepared view and the [renderer](../public/platform/field.mjs) draws one orbit per surviving route. The source dependencies are authored. The folds are decorative.
+
+## Where persistence begins
+
+The [Synaplicity storage charter](https://github.com/vlad-ko/synaplicity/blob/a8fb6c31adea4a681b6d3c1bfee8b6f9b0eec7b4/docs/charter.md) defines the engine contract. Case 01 computes temporary comparisons over one fixed snapshot. Its share URL stores a selection of IDs. It does not create a durable engine revision. The booking study demonstrates saved history. Measure saving and reopening independently of inference, animation and network time.
+
+## Conversation studies
+
+A person, model or application rule can choose what to ask and what a result means. In the current studies the scene author supplies much of that interpretation. No separate intelligence service is required.
+
+Replace the picture with a list and check that the same source references survive. Remove the entire UI and Synaplicity can still replay its own investigation. The visual study succeeds when a reader finds something worth revisiting and can check it against the original exchange.
 
 In the [booking study](https://unspoken-geometry.vercel.app/position.html), the buyer says “Book Friday” at turn 2. The request goes to scheduling at 3. At noon, turn 9, a rule releases the Monday backup.
 
@@ -28,6 +40,6 @@ Two readers can disagree about a single exchange without anybody saying anything
 
 ## What runs today
 
-The porch, booking and [second plate](readings.md) studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
+The porch, booking, [second plate](readings.md) and [independent reading](independent.md) studies use pinned browser copies of the reader. The booking study also saves both paths with the portable history module. The dictionary’s ride and the initial word matcher work independently. No study requires a database server. [Inspect the queries and versions](synaplicity.md) before changing the interface.
 
 The useful boundary is easy to test. A store upgrade should preserve the source ranges and the reasons behind each plan. A new renderer should be able to show the same answer as a list.

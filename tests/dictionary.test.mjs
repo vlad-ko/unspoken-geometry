@@ -82,3 +82,38 @@ test('a longer silence changes no reading or speaker geometry',()=>{
     assert.deepEqual(readTurn(short,i),readTurn(long,i));
   }
 });
+
+import {rideChannels, rideView} from '../public/ride-channels.mjs';
+import {compareChannels} from '../public/visual-channels.mjs';
+
+test('only the disclosed note distinguishes a first meeting from missing history',()=>{
+  for(const panel of [0,1]){
+    const shown=ride(panel,3,true,4);
+    const absent=ride(panel,3,false,4);
+    const [history,pause]=compareChannels(rideChannels(absent),rideChannels(shown));
+    assert.equal(history.before,null);
+    assert.equal(history.after,panel===0);
+    assert.ok(history.evidenceChanged);
+    assert.equal(pause.changed,false);
+    const view=rideView(shown);
+    assert.equal(view.arcs,readTurn(shown,3).history);
+    assert.equal(view.evidence.text,shown.note);
+    assert.equal(view.evidence.id,history.sources[0]);
+    assert.equal(view.evidence.turn,4);
+    assert.equal(rideView(absent).evidence,null);
+    assert.deepEqual(rideView(ride(panel,2,true,4)),rideView(absent));
+    assert.deepEqual(rideView(shown,true),{arcs:panel===0});
+  }
+});
+
+test('the timing key changes independently and has no source before the reply',()=>{
+  const opening=rideView(ride(0,0,true,4));
+  assert.equal(opening.pause.value,null);
+  assert.deepEqual(opening.pause.sources,[]);
+  const [history,pause]=compareChannels(...[1,4].map(s=>rideChannels(ride(0,3,true,s))));
+  assert.equal(history.changed,false);
+  assert.equal(history.evidenceChanged,false);
+  assert.equal(pause.changed,true);
+  assert.deepEqual([pause.before,pause.after],[1,4]);
+  assert.deepEqual(pause.sources,['script@02']);
+});

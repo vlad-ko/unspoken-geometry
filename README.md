@@ -1,16 +1,29 @@
 # Unspoken Geometry
 
-*Every conversation has a shape and a soul.*
+*What if one of them lied?*
 
-“Book Friday” costs the buyer Monday. “Hold Friday” keeps Monday open. The difference shows up seven turns later.
+A courier is dead. Five people had keys. Four have alibis. Can you reopen three by questioning a single source?
 
-[Try the negotiation](https://unspoken-geometry.vercel.app/position.html). Change one word and follow the lost option back to the rule that closed it.
+Unspoken Geometry is an interactive playground for [Synaplicity](https://github.com/vlad-ko/synaplicity). Change an assumption, watch the geometry respond and inspect the exact calculation behind the picture.
 
-Unspoken Geometry is a browser experiment in reading conversations. Its visual dictionary gives a pause and a change of position different marks. You can trace each reading back to the words and compare possible outcomes in a scripted exchange.
+## Play Case 01
 
-It’s one application of [Synaplicity](https://github.com/vlad-ko/synaplicity), the what-if store we started so that trying another explanation wouldn’t erase the first.
+Run with Node.js 24 and npm.
 
-## Start here
+```sh
+npm ci
+npm run dev
+```
+
+Open the address Vite prints. Select a person to inspect an alibi. Set evidence aside, undo a change or copy a link to the comparison. Gold orbits show surviving routes of support. The case is fictional. An open alibi carries no judgment about guilt.
+
+**How was this built?** opens a runnable query and its response. Change a dependency in [the case](public/platform/case.mjs) and see how the [field](public/platform/field.mjs) responds. The [engine guide](docs/synaplicity.md) explains the pinned reader.
+
+## Every conversation has a shape and a soul
+
+The Experiments menu keeps the conversation studies together. Start with [Shared history](https://unspoken-geometry.vercel.app/dictionary.html#history) or open `/?study=joke` for the original player. The ride runs independently. The negotiation and reading studies use the local engine.
+
+## Guides
 
 - [Try a study or bring a transcript](docs/start.md) · [Run locally](docs/start.md#run-it-locally)
 - [Read independently](https://unspoken-geometry.vercel.app/independent.html) · [Compare notes with another reader](docs/independent.md)

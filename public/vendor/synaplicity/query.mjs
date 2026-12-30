@@ -269,3 +269,47 @@ export function reader(resolve, {fullScan = false} = {}) {
     return response;
   };
 }
+
+// Prepare one already-authorized view. Capture the dependency graph and
+// evaluate the unmodified state once. Callers replace this handle on any
+// change to the revision, permissions, rules or disclosure boundary.
+export function prepareClaims(view, asOf) {
+  check(Number.isSafeInteger(asOf) && asOf >= view.start);
+  const {rows, ordered, next} = graph(view.records, asOf, view.allow);
+  const rules = new Map(view.rules);
+  const revision = view.revision;
+  const base = new Map();
+  const claims = [];
+  for (const row of ordered) {
+    const result = evaluate(row, base, rules);
+    Object.freeze(result.via);
+    base.set(row.id, Object.freeze(result));
+    if (row.kind === 'claim') claims.push(row);
+  }
+  return function compare({without = []} = {}) {
+    if (!Array.isArray(without)) throw new TypeError('Expected an array of source IDs');
+    const changed = new Set();
+    const after = new Map();
+    for (const id of without) {
+      if (rows.get(id)?.kind !== 'source') unavailable();
+      changed.add(id);
+      after.set(id, state('withheld'));
+    }
+    // Set iteration also visits newly added entries. A diamond reaches
+    // its join only once. Evaluate the union in dependency order.
+    for (const id of changed) {
+      for (const dependent of next.get(id) ?? []) changed.add(dependent);
+    }
+    const current = {get: id => after.get(id) ?? base.get(id)};
+    if (changed.size) {
+      for (const row of ordered) {
+        if (changed.has(row.id) && !after.has(row.id))
+          after.set(row.id, evaluate(row, current, rules));
+      }
+    }
+    return {revision, asOf, without:[...new Set(without)], rows:claims.map(({id}) => {
+      const before = base.get(id), result = current.get(id);
+      return {id,before,after:result,change:difference(before,result,changed.has(id))};
+    })};
+  };
+}

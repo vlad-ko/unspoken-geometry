@@ -1,6 +1,6 @@
 # Finding the words behind a shape
 
-Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app locally](start.md#run-it-locally) from `main`. Use the paths below at the address Vite prints.
+Open the [conversation player](https://unspoken-geometry.vercel.app/?study=joke) or [run the app locally](start.md#run-it-locally) from `main`. Use the paths below at the address Vite prints.
 
 | Page | What to try |
 | --- | --- |
@@ -13,16 +13,16 @@ Open the [live player](https://unspoken-geometry.vercel.app/) or [run the app lo
 
 ## Shared history
 
-At turn 02, Sam has offered to put the radio on. Jo has waited four seconds and replied, “No, this is fine.” Write down what you think Jo meant. Go to 04. Jo gives an answer and two background notes arrive. To isolate the effect of the notes, stay at 04 and clear **Include notes at 04**. Jo’s answer remains on screen in both panels.
+At turn 02, Sam has offered to put the radio on. Jo has waited four seconds and replied, “No, this is fine.” Write down what you think Jo meant. Go to 04. Jo gives an answer and two background notes arrive. To isolate the effect of the notes, stay at 04 and clear **Show history**. Jo’s answer stays in the shared dialogue.
 
 | Mark | What you can check |
 | --- | --- |
 | Gold arcs in A | The note quotes Jo on an earlier drive. The arcs mark that reference. Their size says nothing about the strength of the friendship. |
-| First meeting in B | A separate note explicitly says they just met. Without the notes, both headings read **Unknown history**. |
-| Segments below the timeline | Each filled segment represents one scripted second before Jo’s reply. Change **Pause before 02**. The bridge and playback speed stay the same. |
+| First meeting in B | A separate note explicitly says they just met. Without the notes, the two fields collapse into one with unknown history. |
+| Ticks beside the pause duration | Each filled segment represents one scripted second before Jo’s reply. Change **Pause before 02**. The bridge and playback speed stay the same. |
 | Diamond between the speakers | Jo confirms the preference for quiet. Only at turn 05 does Sam agree to leave the radio off. |
 
-Rewind to 03. Both notes disappear, along with the gold arcs. The left and right arrow keys step through turns when focus is on a playback button. **Hide words** lets you mark a visual change before reading the exchange.
+Rewind to 03. Both notes disappear, along with the gold arcs. The left and right arrow keys step through turns when focus is on a playback button. **Blind replay** lets you mark a visual change before reading the exchange.
 
 [Templeton and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC9985966/) compared pauses among friends and strangers. This fictional ride lets you vary one detail at a time. The one- and four-second settings are examples. They carry no automatic judgment about comfort.
 

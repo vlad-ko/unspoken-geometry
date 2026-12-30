@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {investigate, sources} from '../public/platform/case.mjs';
+import {currentExperiment} from '../public/experiments.mjs';
+
+test('shared links and the original conversation player have distinct routes',()=>{
+  const route=path=>currentExperiment(new URL(path,'https://example.test'));
+  assert.equal(route('/?without=clock'),'/');
+  assert.equal(route('/?study=joke'),'/?study=joke');
+  assert.equal(route('/index.html?study=joke'),'/?study=joke');
+});
+
+test('all source combinations preserve route identities and the original snapshot',()=>{
+  const initial=investigate();
+  for(let mask=0;mask<128;mask++){
+    const without=sources.filter((_,i)=>mask & (1<<i)).map(([id])=>id);
+    const actual=investigate(without);
+    const stays=id=>!without.includes(id) && (id==='call'||!without.includes('clock'));
+    const expected=[['gate','lift'],['ticket'],['locker'],['cafe','call'],[]].map(arr=>arr.filter(stays));
+    assert.deepEqual(actual.alibis.map(a=>a.routes),expected);
+    assert.deepEqual(actual.alibis.map(a=>a.supported),expected.map(r=>!!r.length));
+    assert.deepEqual(actual.result.without,without);
+  }
+  assert.deepEqual(investigate(),initial);
+});
+
+import {minimum} from '../public/platform/case.mjs';
+test('Dee has two equal minimum challenges and one after losing the clock',()=>{
+  const answer=minimum({claim:'dee'});
+  assert.deepEqual(answer.sets,[['cafe','call'],['call','clock']]);
+  for(const set of answer.sets)
+    assert.equal(investigate(set).alibis.find(a=>a.name==='Dee').supported,false);
+  assert.deepEqual(minimum({claim:'dee',without:['clock']}).sets,[['call']]);
+});

@@ -8,7 +8,9 @@ Four seconds go by.
 
 I’m curious how long those four seconds felt to you. Would it make a difference if the two people in the car had been driving home together for twenty years? What if they’d just met?
 
-[Try the ride in your browser](https://unspoken-geometry.vercel.app/dictionary.html#history). Read the reply at turn 02. Then go to 04 and read the two notes under **Trace the turn**. Stay at 04 and switch the notes off. Did you read “fine” any differently?
+[Try the ride in your browser](https://unspoken-geometry.vercel.app/dictionary.html#history). Read the reply at turn 02. Then go to 04 and inspect the two background notes. Stay at 04 and switch the notes off. Did you read “fine” any differently?
+
+The ride runs independently in the browser. In the [independent reading study](independent.md), two readers can cite the same words and disagree. The local engine preserves their accounts. Only the readers can judge what the words meant.
 
 ## What you can do with it
 
@@ -19,7 +21,7 @@ If you’re reviewing a sales call, you might want to know where the seller star
 | Open a study | A question to try |
 | --- | --- |
 | [The second plate](https://unspoken-geometry.vercel.app/independent.html) | What did “take your time” mean? [Compare notes](independent.md) after you’ve both answered. |
-| [The missed joke](https://unspoken-geometry.vercel.app/) | Hide the words. Where would you stop to check whether the joke landed? |
+| [The missed joke](https://unspoken-geometry.vercel.app/?study=joke) | Hide the words. Where would you stop to check whether the joke landed? |
 | [Visual dictionary](https://unspoken-geometry.vercel.app/dictionary.html) | The buyer says “Exactly” and still turns down the price. What did the two people actually agree on? |
 | [The porch light](https://unspoken-geometry.vercel.app/depth.html) | If the light was on a timer, would you still expect someone to be awake? |
 | [Room to move](https://unspoken-geometry.vercel.app/position.html#recognition) | When did Monday disappear from the schedule? When did the buyer say it was gone? |
@@ -45,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. The first study is **The missed joke**. The [Friday negotiation](../scenes/negotiation.txt) is in the Transcript lab. Both examples are fictional. The app needs no microphone or model account.
+Open the local address Vite prints. The investigation opens first. Choose **Experiments** and then **The missed joke** for the player below. The [Friday negotiation](../scenes/negotiation.txt) is in the Transcript lab. Both examples are fictional. The app needs no microphone or model account.
 
 1. Select **Hide words** and press **Play**. If something catches your attention, select **Mark this turn**.
 2. Reveal the words. Which line would you show another reader to explain your mark?
