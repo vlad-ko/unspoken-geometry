@@ -65,3 +65,22 @@ test('the file distinguishes an omitted source from an assumption on the selecte
   assert.deepEqual(evidence(request),original);
   assert.deepEqual(evidence({claim:'eli'}).routes,[]);
 });
+
+test('studio correction changes only the broadcast route and keeps earlier answers',()=>{
+  for(const branch of ['main','backup']) for(let mask=0;mask<128;mask++){
+    const without=sources.filter((_,i)=>mask & (1<<i)).map(([id])=>id);
+    const before=investigate(without,branch);
+    const late=branch+'-late';
+    const after=investigate(without,late);
+    assert.deepEqual(after.alibis.map(a=>a.routes),before.alibis.map(a=>a.routes.filter(r=>r!=='call')));
+    assert.deepEqual(after.update.changes.map(c=>c.id),without.includes('call')?[]:['dee']);
+    assert.equal(after.update.delta.right[0].records[0].data.retracts,'call');
+    const {proof,routes}=evidence({claim:'dee',without},late);
+    assert.equal(proof.revision,after.result.revision);
+    assert.deepEqual(proof.sets,without.includes('clock')||without.includes('cafe')?[]:[['cafe'],['clock']]);
+    assert.equal(routes.find(r=>r.id==='via-call').inputs[0].withdrawn,true);
+    after.withdrawn.length=0;
+    assert.deepEqual(investigate([],late).withdrawn,['call']);
+    assert.deepEqual(investigate(without,branch),before);
+  }
+});

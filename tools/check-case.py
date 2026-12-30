@@ -43,6 +43,13 @@ frame.onload = () => {
       get('undo').click();
       get('people').children[3].click();
       check(get('detail').textContent.includes('Live broadcast'), 'independent route');
+      get('edition').click();
+      check(get('count').textContent.startsWith('0 /') && get('notice').textContent.includes('Dee'),'studio update');
+      check(get('reports').textContent.includes('Withdrawn by studio') && get('sources').children[5].disabled,'withdrawal');
+      check(frame.contentWindow.location.search.includes('edition=late'),'share update');
+      check(d.documentElement.scrollWidth <= frame.clientWidth,'correction overflow');
+      get('undo').click();
+      check(get('count').textContent.startsWith('1 /') && !get('sources').children[5].disabled,'undo update');
       get('build').click();
       check(get('inspect').open && JSON.parse(get('result').textContent).without[0]==='clock','inspect');
       get('close').click();

@@ -22,7 +22,7 @@ function validateRows(records, earliest, existing) {
       'Disclosures must be in order');
     earliest = known;
     check(occurred == null || Number.isSafeInteger(occurred));
-    fields(data,['by','text','rule','value','requires','supports','about']);
+    fields(data,['by','text','rule','value','requires','supports','about','retracts']);
     check(typeof id === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(id) && !kindOf(id),
       'Invalid or duplicate record ID');
     check(['source','assumption','derived','reading','claim'].includes(kind));
@@ -39,6 +39,8 @@ function validateRows(records, earliest, existing) {
     for (const k of ['supports','about']) {
       if (k in data) check(kind !== 'claim' && kindOf(data[k]) === 'claim', 'Unknown claim');
     }
+    if ('retracts' in data)
+      check(kind==='source' && kindOf(data.retracts)==='source', 'Expected earlier source');
     pending.set(id,kind);
   }
 }
@@ -104,6 +106,77 @@ export function history(dataset, unit) {
     const row = lookup(indexes.get(path), id, revision);
     return row ? structuredClone(row) : null;
   }
+  // Commit numbers strictly decrease on both walks. Stop before copying
+  // anything in the common prefix. Preserve both sides of sibling ID reuse.
+  function diff(left,right) {
+    at(left);
+    at(right);
+    const a=[], b=[];
+    while (left!==right) {
+      if (left>right) { a.push(left); left=at(left).parent; }
+      else { b.push(right); right=at(right).parent; }
+    }
+    const changes=ids=>ids.reverse().map(revision=>({revision,...commit(revision)}));
+    return {common:left,left:changes(a),right:changes(b)};
+  }
+
+  // Trusted host only. A later notice can itself be retracted. Resolve
+  // backwards so only still-active notices suppress earlier sources.
+  function withdrawals(revision, asOf) {
+    at(revision);
+    check(Number.isSafeInteger(asOf) && asOf>=0,'Expected disclosure time');
+    const excluded=new Set();
+    for (let pin=revision;pin!==null;) {
+      const batch=at(pin);
+      for (let i=batch.records.length-1;i>=0;i--) {
+        const row=batch.records[i];
+        if (row.known<=asOf && row.data.retracts && !excluded.has(row.id))
+          excluded.add(row.data.retracts);
+      }
+      pin=batch.parent;
+    }
+    return [...excluded];
+  }
+
+  // Optional index for repeated reads across a fixed set of revisions.
+  // Each record belongs to a subtree. Intervals for one ID cannot overlap
+  // because append rejects duplicate IDs along a path.
+  function prepareGet() {
+    const size=commits.length;
+    const children=Array.from({length:size+1},()=>[]);
+    for (let i=1;i<=size;i++) children[at(i).parent??0].push(i);
+    const start=new Array(size+1), end=new Array(size+1), entries=new Map();
+    const stack=[0];
+    let clock=0;
+    while (stack.length) {
+      const pin=stack.pop();
+      if (pin<0) { end[-pin]=clock; continue; }
+      if (pin) {
+        start[pin]=++clock;
+        stack.push(-pin);
+        for (const row of at(pin).records) {
+          if (!entries.has(row.id)) entries.set(row.id,[]);
+          entries.get(row.id).push({pin,row});
+        }
+      }
+      for (const child of children[pin]) stack.push(child);
+    }
+    return function read(pin,id) {
+      check(Number.isSafeInteger(pin)&&pin>0&&pin<=size,'Unknown prepared revision');
+      check(typeof id==='string','Expected a record ID');
+      const list=entries.get(id);
+      if (!list) return null;
+      const key=start[pin];
+      let lo=0, hi=list.length;
+      while (lo<hi) {
+        const mid=Math.floor((lo+hi)/2);
+        if (start[list[mid].pin]<=key) lo=mid+1;
+        else hi=mid;
+      }
+      const hit=list[lo-1];
+      return hit && key<=end[hit.pin] ? structuredClone(hit.row) : null;
+    };
+  }
   function view(revision, {rules = new Map(), allow = () => true} = {}) {
     const {path,mode,start} = at(revision);
     return {dataset,path,unit,mode,start,revision:dataset+'@'+revision,
@@ -121,7 +194,7 @@ export function history(dataset, unit) {
   function toJSON() {
     return {format,dataset,unit,commits:commits.map((_,i)=>commit(i+1))};
   }
-  return Object.freeze({append,commit,get,view,query,toJSON,head:path=>heads.get(path) ?? null,
+  return Object.freeze({append,commit,get,prepareGet,diff,withdrawals,view,query,toJSON,head:path=>heads.get(path) ?? null,
     get size(){return commits.length;}});
 }
 
