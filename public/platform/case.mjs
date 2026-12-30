@@ -92,16 +92,22 @@ export function investigate(without = [], branch='main') {
 
 // All records in this authored case are public. Keep omissions in the
 // comparison so a reader can still inspect the document they set aside.
-function inspector(readMany) {
+function inspector(readMany,expand) {
   return function evidence(request, branch='main') {
     const {pin,withdrawn}=scenario(branch);
     const proof=minimum(request,branch);
     const omitted=new Set(proof.without);
     const ids=proof.routes.map(route=>route.id);
     if (!ids.length) return {proof,routes:[]};
-    const routes=readMany(pin,ids);
+    // A backend can return the ordered routes and their distinct direct
+    // premises in one operation, without taking over support evaluation.
+    const bundle=expand?.(pin,ids);
+    const routes=bundle?bundle.slice(0,ids.length):readMany(pin,ids);
     const keys=[...new Set(routes.flatMap(route=>route.refs))];
-    const records=readMany(pin,keys);
+    const records=bundle?bundle.slice(ids.length):readMany(pin,keys);
+    if(bundle && (routes.length!==ids.length || records.length!==keys.length ||
+        routes.some((row,i)=>row.id!==ids[i]) || records.some((row,i)=>row.id!==keys[i])))
+      throw new Error('Unexpected evidence order');
     const inputs=new Map(keys.map((key,i)=>[key,records[i]]));
     return {proof,routes:routes.map(({id,refs})=>({
       id,active:proof.active.includes(id),
@@ -117,4 +123,8 @@ export const evidence=inspector((pin,ids)=>ids.map(id=>store.get(pin,id)));
 // The engine still computes the proof and resolves withdrawals on the same pin.
 export function createEvidenceReader(build) {
   return inspector(build(store.toJSON()));
+}
+
+export function createRouteInspector(build) {
+  return inspector(null,build(store.toJSON()));
 }
