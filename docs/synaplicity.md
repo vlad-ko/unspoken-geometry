@@ -88,7 +88,7 @@ The browser keeps one local save per site. **Replace local save** overwrites tha
 
 [comparison.mjs](../public/comparison.mjs) writes the first turn once. Book and Hold each supply the rest of the script, with the opening revision as their parent. Both replays hold later words fixed. The report checkbox controls which evidence to use when reading the paths. It never removes the source.
 
-The exported file contains the complete fictional script, even if saved at an earlier turn. Its `history` field is a [Synaplicity history](https://github.com/vlad-ko/synaplicity/blob/1d34b3e8bff4d74345a0a7e8bfa525c54dff1d42/docs/history.md). The surrounding file carries this study’s edition and cursor, including the selected plan and evidence line. On import the study checks that the sources and rules match this edition before restoring the history. It cannot load arbitrary dialogues or edited records.
+The exported file contains the complete fictional script, even if saved at an earlier turn. Its `history` field is a [Synaplicity history](https://github.com/vlad-ko/synaplicity/blob/c9abdc1fc1c9df49c93bd3ff1f4a77d9f2122be0/docs/history.md). The surrounding file carries this study’s edition and cursor, including the selected plan and evidence line. On import the study checks that the sources and rules match this edition before restoring the history. It cannot load arbitrary dialogues or edited records.
 
 [bookmarks.mjs](../public/bookmarks.mjs) handles browser storage and file controls. The browser uses the portable history module and has no SQLite dependency. The porch light still resets on reload. This study has no server, private transcript storage or outcome prediction.
 
@@ -106,6 +106,12 @@ Case 01 appends the original file to an in-memory Synaplicity history. A fork ad
 
 A small script could hard-code this outcome. The reusable capability here is comparing the same withdrawals and finding every smallest additional challenge on either revision without coding answers per person. This example demonstrates semantics. Speed comparisons belong in the engine benchmarks.
 
+### Read the evidence
+
+Select Ben, open **Read the evidence**, then toggle the independent timestamp with the station clock set aside. The first route still shows the disputed clock. Only the second includes an assumption. Restoring the original removes that route.
+
+The engine supplies the active route IDs and minimum withdrawals. The client retrieves each route and its premises with `store.get(pin,id)` on that same history. Only the selected person's records are retrieved for display. Preparing both comparisons still uses full views. These fictional records are public. Raw point reads bypass disclosure and policy filtering and must stay behind a trusted boundary in applications with restricted data.
+
 ## What would reopen this alibi?
 
 Select Dee, then choose **What would reopen this alibi?** There are two equally small sets. Apply one, then undo. Both sources return together. Try the same question with the clock already set aside. The engine now finds only the broadcast.
@@ -118,7 +124,7 @@ The query reader and grammar share one revision. The history module has its own 
 
 ```sh
 rev=66498c75ff6bcbfa564613007817b830d243a672
-history_rev=1d34b3e8bff4d74345a0a7e8bfa525c54dff1d42
+history_rev=c9abdc1fc1c9df49c93bd3ff1f4a77d9f2122be0
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
 git -C ../synaplicity show "1f95e790450349c52eeafd07e2bc6404d6e808ef:src/minimum.mjs" | cmp - public/vendor/synaplicity/minimum.mjs || exit 1
 for file in language.mjs query.mjs; do

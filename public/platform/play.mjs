@@ -1,4 +1,4 @@
-import {people,sources,minimum,investigate} from './case.mjs';
+import {people,sources,evidence,investigate} from './case.mjs';
 import {field} from './field.mjs';
 
 const $ = id => document.getElementById(id);
@@ -14,6 +14,7 @@ root.innerHTML = `
   <section aria-label="Alibis">
     <div id="people"></div>
     <p id="detail"></p>
+    <details id="file" hidden><summary>Read the evidence</summary><div id="reports"></div></details>
     <div id="challenge" hidden>
       <button id="reveal" aria-expanded="false" aria-controls="options">What would reopen this alibi?</button>
       <div id="options" hidden></div>
@@ -105,6 +106,26 @@ function offer(answer) {
   }
 }
 
+function reports(routes) {
+  $('file').hidden=!routes.length;
+  $('reports').replaceChildren();
+  for (const [i,route] of routes.entries()) {
+    const group=document.createElement('section');
+    const heading=document.createElement('strong');
+    heading.textContent='Route '+(i+1)+(route.active?' · Supported':' · Interrupted');
+    group.append(heading);
+    for (const {record,omitted} of route.inputs) {
+      const line=document.createElement('p');
+      const label=document.createElement('b');
+      label.textContent=record.kind==='assumption'?'Assumption':record.data.by;
+      if (omitted) label.textContent+=' · Set aside';
+      line.append(label,document.createTextNode(record.data.text));
+      group.append(line);
+    }
+    $('reports').append(group);
+  }
+}
+
 function render() {
   const {alibis,result} = investigate([...removed],branch);
   scene.update(alibis);
@@ -119,12 +140,12 @@ function render() {
   }
   const current = alibis.find(a=>a.name===selected);
   const request=current?{claim:current.name.toLowerCase(),without:result.without}:null;
-  const proof=request?minimum(request,branch):null;
+  const {proof,routes}=request?evidence(request,branch):{proof:null,routes:[]};
+  reports(routes);
   offer(proof);
-  const facts=proof?.routes.map(route=>
-    route.sources.map(id=>id==='call'?'Live broadcast (independent time)':sourceName(id)).join(' + ') +
-    (route.id==='via-backup'?' + separate clock (assumed)':'') +
-    (proof.active.includes(route.id)?' ✓':' ×'));
+  const facts=routes.map(route=>
+    route.inputs.map(({record})=>record.kind==='assumption'?'separate clock (assumed)':record.data.by).join(' + ') +
+    (route.active?' ✓':' ×'));
   $('detail').textContent = current ? current.name+' · '+(facts.join('   /   ')||'No alibi on file.')
     : 'Select a person to inspect their alibi. Each gold orbit is one way to support it.';
   const lost = alibis.filter(a=>a.change==='lost').length;
@@ -143,9 +164,9 @@ function render() {
   $('reset').disabled=!removed.size && branch==='main';
   const suffix=', '+JSON.stringify(branch)+')';
   $('undo').disabled=!undo.length;
-  $('query').textContent = "const { investigate, minimum } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+suffix+".result" +
-    (request?"\nminimum("+JSON.stringify(request)+suffix:"");
-  $('result').textContent = JSON.stringify(proof?{...result,minimum:proof}:result,null,2);
+  $('query').textContent = "const { investigate, evidence } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+suffix+".result" +
+    (request?"\nevidence("+JSON.stringify(request)+suffix:"");
+  $('result').textContent = JSON.stringify(proof?{...result,minimum:proof,routes}:result,null,2);
   const url=new URL(location.href);
   if (branch==='backup') url.searchParams.set('branch',branch);
   else url.searchParams.delete('branch');

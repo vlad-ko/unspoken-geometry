@@ -27,12 +27,17 @@ frame.onload = () => {
       get('backup').click();
       check(get('count').textContent.startsWith('2 /') && get('answer').textContent.includes('Ben'),'alternate timing');
       check(frame.contentWindow.location.search.includes('branch=backup'),'link to fork');
+      get('people').children[1].click();
+      get('file').querySelector('summary').click();
+      check(get('file').open && get('reports').textContent.includes('Assumption') && get('reports').textContent.includes('Set aside'),'inspect evidence');
+      check(d.documentElement.scrollWidth <= frame.clientWidth,'file overflow');
       get('sources').children[2].click();
       check(!get('answer').textContent.includes('Ben'),'ticket still required');
       get('undo').click();
       check(get('backup').checked && get('count').textContent.startsWith('2 /'),'restore fork');
       get('undo').click();
       check(!get('backup').checked && get('count').textContent.startsWith('1 /') && !frame.contentWindow.location.search.includes('branch='),'restore original');
+      check(!get('reports').textContent.includes('Assumption'),'remove alternate evidence');
       get('sources').children[5].click();
       check(get('count').textContent.startsWith('0 /'), 'second withdrawal');
       get('undo').click();
