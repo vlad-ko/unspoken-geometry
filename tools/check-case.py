@@ -23,6 +23,16 @@ frame.onload = () => {
       check(get('motion').textContent === 'Play motion', 'reduced motion');
       check(d.documentElement.scrollWidth <= frame.clientWidth,'overflow');
       check(d.querySelectorAll('canvas').length === 5, 'fields');
+      check(!get('alternative').hidden,'offer a fork');
+      get('backup').click();
+      check(get('count').textContent.startsWith('2 /') && get('answer').textContent.includes('Ben'),'alternate timing');
+      check(frame.contentWindow.location.search.includes('branch=backup'),'link to fork');
+      get('sources').children[2].click();
+      check(!get('answer').textContent.includes('Ben'),'ticket still required');
+      get('undo').click();
+      check(get('backup').checked && get('count').textContent.startsWith('2 /'),'restore fork');
+      get('undo').click();
+      check(!get('backup').checked && get('count').textContent.startsWith('1 /') && !frame.contentWindow.location.search.includes('branch='),'restore original');
       get('sources').children[5].click();
       check(get('count').textContent.startsWith('0 /'), 'second withdrawal');
       get('undo').click();

@@ -88,15 +88,23 @@ The browser keeps one local save per site. **Replace local save** overwrites tha
 
 [comparison.mjs](../public/comparison.mjs) writes the first turn once. Book and Hold each supply the rest of the script, with the opening revision as their parent. Both replays hold later words fixed. The report checkbox controls which evidence to use when reading the paths. It never removes the source.
 
-The exported file contains the complete fictional script, even if saved at an earlier turn. Its `history` field is a [Synaplicity history](https://github.com/vlad-ko/synaplicity/blob/4cf094c910e95df3f627237751a660b12b8bdfd7/docs/history.md). The surrounding file carries this study’s edition and cursor, including the selected plan and evidence line. On import the study checks that the sources and rules match this edition before restoring the history. It cannot load arbitrary dialogues or edited records.
+The exported file contains the complete fictional script, even if saved at an earlier turn. Its `history` field is a [Synaplicity history](https://github.com/vlad-ko/synaplicity/blob/1d34b3e8bff4d74345a0a7e8bfa525c54dff1d42/docs/history.md). The surrounding file carries this study’s edition and cursor, including the selected plan and evidence line. On import the study checks that the sources and rules match this edition before restoring the history. It cannot load arbitrary dialogues or edited records.
 
 [bookmarks.mjs](../public/bookmarks.mjs) handles browser storage and file controls. The browser uses the portable history module and has no SQLite dependency. The porch light still resets on reload. This study has no server, private transcript storage or outcome prediction.
 
 ## The station clock
 
-[Case 01](../public/platform/case.mjs) imports prepareClaims from the pinned reader. The case contains public fictional records. The inspector shows a runnable call and the resulting claim states. Withdrawing a source affects only this comparison. Clear the selection to get back to the original. The URL holds source IDs and an optional person. Never put private evidence in these links.
+[Case 01](../public/platform/case.mjs) imports prepareClaims from the pinned reader. The case contains public fictional records. The inspector shows a runnable call and the resulting claim states. Withdrawing a source affects only this comparison. Clear the selection to get back to the original. The URL holds source IDs, an optional person and an optional branch. Never put private evidence in these links.
 
-The [upstream example](https://github.com/vlad-ko/synaplicity/blob/66498c75ff6bcbfa564613007817b830d243a672/examples/platform/case.mjs) supplies the same records and comparison logic. Recheck both files when upgrading. The [case tests](../tests/platform.test.mjs) enumerate every subset of the seven sources.
+The [upstream example](https://github.com/vlad-ko/synaplicity/blob/66498c75ff6bcbfa564613007817b830d243a672/examples/platform/case.mjs) supplies the original records. Recheck both files when upgrading. The [case tests](../tests/platform.test.mjs) enumerate every subset of the seven sources in both histories.
+
+### A separate clock
+
+Set the station clock aside. Select Ben and try the separate timestamp. The ticket now has a second route. Withdraw the ticket and both routes fail. Undo twice to return to the original comparison.
+
+Case 01 appends the original file to an in-memory Synaplicity history. A fork adds one assumed timestamp and a route that needs both the ticket and that timestamp. The assumption stays fixed within that fork. Each revision supplies both the comparison and minimum search. The interface selects a revision and displays surviving routes. Reloading reconstructs the two authored histories from the module and restores the selection from the link. Undo is local to the page.
+
+A small script could hard-code this outcome. The reusable capability here is comparing the same withdrawals and finding every smallest additional challenge on either revision without coding answers per person. This example demonstrates semantics. Speed comparisons belong in the engine benchmarks.
 
 ## What would reopen this alibi?
 
@@ -110,7 +118,7 @@ The query reader and grammar share one revision. The history module has its own 
 
 ```sh
 rev=66498c75ff6bcbfa564613007817b830d243a672
-history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
+history_rev=1d34b3e8bff4d74345a0a7e8bfa525c54dff1d42
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
 git -C ../synaplicity show "1f95e790450349c52eeafd07e2bc6404d6e808ef:src/minimum.mjs" | cmp - public/vendor/synaplicity/minimum.mjs || exit 1
 for file in language.mjs query.mjs; do

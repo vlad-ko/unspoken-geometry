@@ -75,3 +75,6 @@
 .platform #challenge button{border:1px solid #696184;color:#e0d6ff;font-size:15px;margin:4px;min-height:44px}
 .platform #options p{margin:6px 0;color:var(--muted);font-size:14px}
 .platform #options button{color:var(--gold);border-color:#856545}
+
+.platform #alternative:not([hidden]){display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #696184;border-radius:10px;color:#e0d6ff;cursor:pointer;margin:10px 0}
+.platform #backup{width:18px;height:18px;flex:none;accent-color:#d1bcff}

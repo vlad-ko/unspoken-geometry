@@ -10,7 +10,7 @@ root.innerHTML = `
   </header>
   <h1>What if one of them lied?</h1>
   <p class="lead">At 21:10 a courier was killed in the south vault. Five people had keys. <br>
-  Four have alibis. Can you reopen three by questioning <em>one source?</em></p>
+  Four have alibis. <span id="puzzle">Can you reopen three by questioning <em>one source?</em></span><span id="variant" hidden>What changes if Ben’s ticket has independent timing?</span></p>
   <section aria-label="Alibis">
     <div id="people"></div>
     <p id="detail"></p>
@@ -26,6 +26,7 @@ root.innerHTML = `
     <div id="outcome" aria-live="polite" aria-atomic="true">
       <strong id="count"></strong><span id="answer"></span>
     </div>
+    <label id="alternative" hidden><input type="checkbox" id="backup"> What if a separate clock confirmed the time on Ben’s ticket?</label>
   </section>
   <footer><span>Fictional case · An open alibi says nothing about guilt.</span>
     <button id="motion"></button><button id="share">Copy link</button>
@@ -34,7 +35,7 @@ root.innerHTML = `
   <dialog id="inspect" aria-labelledby="heading">
     <button id="close">Close ×</button><h2 id="heading">How was this built?</h2>
     <p>Each gold orbit is one surviving route to an alibi. Blue means at least one route survives. Pink means none does. The folds are decorative.</p>
-    <p>The author supplied the dependencies. Synaplicity evaluates them. The field redraws from the returned claims.</p>
+    <p>A separate timestamp is a hypothetical branch of the original file. It still needs the ticket. The author supplied the dependencies. Synaplicity evaluates them. The field redraws from the returned claims.</p>
     <h3>Run this comparison</h3><pre id="query"></pre>
     <p>Try the snippet in the browser console on this page. Edit the source IDs to run a new comparison.</p>
     <details><summary>See the exact response</summary><pre id="result"></pre></details>
@@ -45,6 +46,7 @@ root.innerHTML = `
 const sourceMap = new Map(sources.map(([id,name,text])=>[id,{name,text}]));
 const params = new URLSearchParams(location.search);
 const removed = new Set(params.getAll('without').filter(id=>sourceMap.has(id)));
+let branch = params.get('branch')==='backup'?'backup':'main';
 const undo = [];
 let selected = people.includes(params.get('person')) ? params.get('person') : null;
 const cards = people.map(name => {
@@ -57,7 +59,7 @@ const cards = people.map(name => {
 });
 const scene = field(cards.map(card=>card.querySelector('canvas')));
 function change(fn) {
-  undo.push([...removed]);
+  undo.push({branch,ids:[...removed]});
   fn();
   render();
 }
@@ -104,7 +106,7 @@ function offer(answer) {
 }
 
 function render() {
-  const {alibis,result} = investigate([...removed]);
+  const {alibis,result} = investigate([...removed],branch);
   scene.update(alibis);
   for (const [i,a] of alibis.entries()) {
     cards[i].classList.toggle('open',!a.supported);
@@ -117,27 +119,36 @@ function render() {
   }
   const current = alibis.find(a=>a.name===selected);
   const request=current?{claim:current.name.toLowerCase(),without:result.without}:null;
-  const proof=request?minimum(request):null;
+  const proof=request?minimum(request,branch):null;
   offer(proof);
   const facts=proof?.routes.map(route=>
     route.sources.map(id=>id==='call'?'Live broadcast (independent time)':sourceName(id)).join(' + ') +
+    (route.id==='via-backup'?' + separate clock (assumed)':'') +
     (proof.active.includes(route.id)?' ✓':' ×'));
   $('detail').textContent = current ? current.name+' · '+(facts.join('   /   ')||'No alibi on file.')
     : 'Select a person to inspect their alibi. Each gold orbit is one way to support it.';
   const lost = alibis.filter(a=>a.change==='lost').length;
   $('count').textContent = alibis.filter(a=>a.supported).length+' / '+alibis.length+' supported';
   const clock = removed.has('clock');
+  const survivors = alibis.filter(a=>a.supported).map(a=>
+    a.name+' ('+a.routes.map(id=>id==='backup'?'ticket + separate clock':sourceName(id)).join(', ')+')');
   $('answer').textContent = !removed.size ? 'Select any source to question it. Select it again to restore it.'
-    : clock && removed.size===1 ? 'Nobody had to lie. Five reports used one clock. Only Dee has independent timing from a live broadcast.'
-    : clock ? 'The station reports lost their timing. '+(removed.has('call')?'Dee’s broadcast is also set aside.':'Dee still has the broadcast.')
+    : clock ? 'Station timing is unavailable. '+(survivors.length?'Still supported by independent timing — '+survivors.join(' and ')+'.':'No timed alibi remains.')
     : (removed.size===1 ? sourceMap.get([...removed][0]).text+' ' : '') +
-      (lost ? lost+' of the original four alibis reopened.' : 'All four original alibis still have support.');
-  $('reset').disabled=!removed.size;
+      (lost ? lost+' '+(lost===1?'alibi reopened.':'alibis reopened.') : 'No alibis reopened.');
+  $('alternative').hidden=!clock && branch==='main';
+  $('backup').checked=branch==='backup';
+  $('puzzle').hidden=branch==='backup';
+  $('variant').hidden=branch==='main';
+  $('reset').disabled=!removed.size && branch==='main';
+  const suffix=', '+JSON.stringify(branch)+')';
   $('undo').disabled=!undo.length;
-  $('query').textContent = "const { investigate, minimum } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+").result" +
-    (request?"\nminimum("+JSON.stringify(request)+")":"");
+  $('query').textContent = "const { investigate, minimum } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+suffix+".result" +
+    (request?"\nminimum("+JSON.stringify(request)+suffix:"");
   $('result').textContent = JSON.stringify(proof?{...result,minimum:proof}:result,null,2);
   const url=new URL(location.href);
+  if (branch==='backup') url.searchParams.set('branch',branch);
+  else url.searchParams.delete('branch');
   url.searchParams.delete('without');
   url.searchParams.delete('person');
   for (const id of removed) url.searchParams.append('without',id);
@@ -149,10 +160,12 @@ function render() {
 $('undo').onclick=()=>{
   const previous=undo.pop();
   removed.clear();
-  previous.forEach(id=>removed.add(id));
+  branch=previous.branch;
+  previous.ids.forEach(id=>removed.add(id));
   render();
 };
-$('reset').onclick=()=>change(()=>removed.clear());
+$('backup').onchange=()=>change(()=>{branch=$('backup').checked?'backup':'main';});
+$('reset').onclick=()=>change(()=>{removed.clear();branch='main';});
 $('build').onclick=()=>$('inspect').showModal();
 $('close').onclick=()=>$('inspect').close();
 $('share').onclick=async()=>{

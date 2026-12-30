@@ -32,3 +32,20 @@ test('Dee has two equal minimum challenges and one after losing the clock',()=>{
     assert.equal(investigate(set).alibis.find(a=>a.name==='Dee').supported,false);
   assert.deepEqual(minimum({claim:'dee',without:['clock']}).sets,[['call']]);
 });
+
+test('a separate timestamp helps only when the ticket survives, across both histories',()=>{
+  for(let mask=0;mask<128;mask++){
+    const without=sources.filter((_,i)=>mask & (1<<i)).map(([id])=>id);
+    const main=investigate(without);
+    const branch=investigate(without,'backup');
+    const expected=main.alibis.map(a=>[...a.routes]);
+    if(!without.includes('ticket')) expected[1].push('backup');
+    assert.deepEqual(branch.alibis.map(a=>a.routes),expected);
+    assert.deepEqual(investigate(without),main);
+    assert.notEqual(branch.result.revision,main.result.revision);
+    assert.equal(minimum({claim:'ben',without},'backup').revision,branch.result.revision);
+  }
+  assert.deepEqual(minimum({claim:'ben'},'backup').sets,[['ticket']]);
+  assert.deepEqual(minimum({claim:'ben'}).sets,[['clock'],['ticket']]);
+  assert.throws(()=>investigate([],'unknown'),RangeError);
+});
