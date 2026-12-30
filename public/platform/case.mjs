@@ -92,16 +92,29 @@ export function investigate(without = [], branch='main') {
 
 // All records in this authored case are public. Keep omissions in the
 // comparison so a reader can still inspect the document they set aside.
-export function evidence(request, branch='main') {
-  const {pin,withdrawn}=scenario(branch);
-  const proof=minimum(request,branch);
-  const omitted=new Set(proof.without);
-  const routes=proof.routes.map(({id})=>{
-    const route=store.get(pin,id);
-    const inputs=route.refs.map(key=>({
-      record:store.get(pin,key), omitted:omitted.has(key), withdrawn:withdrawn.includes(key)
-    }));
-    return {id,active:proof.active.includes(id),inputs};
-  });
-  return {proof,routes};
+function inspector(readMany) {
+  return function evidence(request, branch='main') {
+    const {pin,withdrawn}=scenario(branch);
+    const proof=minimum(request,branch);
+    const omitted=new Set(proof.without);
+    const ids=proof.routes.map(route=>route.id);
+    if (!ids.length) return {proof,routes:[]};
+    const routes=readMany(pin,ids);
+    const keys=[...new Set(routes.flatMap(route=>route.refs))];
+    const records=readMany(pin,keys);
+    const inputs=new Map(keys.map((key,i)=>[key,records[i]]));
+    return {proof,routes:routes.map(({id,refs})=>({
+      id,active:proof.active.includes(id),
+      inputs:refs.map(key=>({
+        record:inputs.get(key), omitted:omitted.has(key), withdrawn:withdrawn.includes(key)
+      }))
+    }))};
+  };
+}
+export const evidence=inspector((pin,ids)=>ids.map(id=>store.get(pin,id)));
+
+// Test an alternative record reader on a detached copy of this public case.
+// The engine still computes the proof and resolves withdrawals on the same pin.
+export function createEvidenceReader(build) {
+  return inspector(build(store.toJSON()));
 }
