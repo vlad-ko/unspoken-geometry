@@ -10,7 +10,7 @@ root.innerHTML = `
   </header>
   <h1>What if one of them lied?</h1>
   <p class="lead">At 21:10 a courier was killed in the south vault. Five people had keys. <br>
-  Four have alibis. <span id="puzzle">Can you reopen three by questioning <em>one source?</em></span><span id="variant" hidden>What changes if Ben’s ticket has independent timing?</span></p>
+  Four initially have alibis. <span id="puzzle">Can you reopen three by questioning <em>one source?</em></span><span id="variant" hidden>What changes if Ben’s ticket has independent timing?</span></p>
   <section aria-label="Alibis">
     <div id="people"></div>
     <p id="detail"></p>
@@ -28,6 +28,10 @@ root.innerHTML = `
       <strong id="count"></strong><span id="answer"></span>
     </div>
     <label id="alternative" hidden><input type="checkbox" id="backup"> What if a separate clock confirmed the time on Ben’s ticket?</label>
+    <div id="bulletin">
+      <button id="edition" aria-pressed="false"></button>
+      <div id="notice" aria-live="polite"></div>
+    </div>
   </section>
   <footer><span>Fictional case · An open alibi says nothing about guilt.</span>
     <button id="motion"></button><button id="share">Copy link</button>
@@ -48,6 +52,7 @@ const sourceMap = new Map(sources.map(([id,name,text])=>[id,{name,text}]));
 const params = new URLSearchParams(location.search);
 const removed = new Set(params.getAll('without').filter(id=>sourceMap.has(id)));
 let branch = params.get('branch')==='backup'?'backup':'main';
+let late=params.get('edition')==='late';
 const undo = [];
 let selected = people.includes(params.get('person')) ? params.get('person') : null;
 const cards = people.map(name => {
@@ -60,7 +65,7 @@ const cards = people.map(name => {
 });
 const scene = field(cards.map(card=>card.querySelector('canvas')));
 function change(fn) {
-  undo.push({branch,ids:[...removed]});
+  undo.push({branch,late,ids:[...removed]});
   fn();
   render();
 }
@@ -114,11 +119,12 @@ function reports(routes) {
     const heading=document.createElement('strong');
     heading.textContent='Route '+(i+1)+(route.active?' · Supported':' · Interrupted');
     group.append(heading);
-    for (const {record,omitted} of route.inputs) {
+    for (const {record,omitted,withdrawn} of route.inputs) {
       const line=document.createElement('p');
       const label=document.createElement('b');
       label.textContent=record.kind==='assumption'?'Assumption':record.data.by;
-      if (omitted) label.textContent+=' · Set aside';
+      if (withdrawn) label.textContent+=' · Withdrawn by studio';
+      else if (omitted) label.textContent+=' · Set aside';
       line.append(label,document.createTextNode(record.data.text));
       group.append(line);
     }
@@ -127,7 +133,20 @@ function reports(routes) {
 }
 
 function render() {
-  const {alibis,result} = investigate([...removed],branch);
+  const version=late?branch+'-late':branch;
+  const comparison=investigate([...removed],version);
+  const {alibis,result,withdrawn,update}=comparison;
+  $('edition').textContent=late?'Return to the original report':'Read the studio update';
+  $('edition').setAttribute('aria-pressed',String(late));
+  $('notice').textContent='';
+  if (update) {
+    const notice=update.delta.right[0].records[0];
+    const effects=update.changes.map(({id,from,to})=>{
+      const name=people.find(person=>person.toLowerCase()===id);
+      return name+' went from '+from+(from===1?' route':' routes')+' to '+to+'.';
+    });
+    $('notice').textContent=notice.data.text+' '+(effects.join(' ')||'You had already set this report aside. No routes changed.');
+  }
   scene.update(alibis);
   for (const [i,a] of alibis.entries()) {
     cards[i].classList.toggle('open',!a.supported);
@@ -136,11 +155,13 @@ function render() {
       (a.routes.length===1?'1 route':a.routes.length+' routes'):(a.change==='lost'?'Reopened':'Open');
   }
   for (const [id,button] of choices) {
-    button.setAttribute('aria-pressed',String(removed.has(id)));
+    button.disabled=withdrawn.includes(id);
+    button.setAttribute('aria-pressed',String(button.disabled||removed.has(id)));
+    button.textContent=sourceName(id)+(button.disabled?' (withdrawn)':'');
   }
   const current = alibis.find(a=>a.name===selected);
-  const request=current?{claim:current.name.toLowerCase(),without:result.without}:null;
-  const {proof,routes}=request?evidence(request,branch):{proof:null,routes:[]};
+  const request=current?{claim:current.name.toLowerCase(),without:[...removed]}:null;
+  const {proof,routes}=request?evidence(request,version):{proof:null,routes:[]};
   reports(routes);
   offer(proof);
   const facts=routes.map(route=>
@@ -153,23 +174,25 @@ function render() {
   const clock = removed.has('clock');
   const survivors = alibis.filter(a=>a.supported).map(a=>
     a.name+' ('+a.routes.map(id=>id==='backup'?'ticket + separate clock':sourceName(id)).join(', ')+')');
-  $('answer').textContent = !removed.size ? 'Select any source to question it. Select it again to restore it.'
+  $('answer').textContent = !removed.size && !late ? 'Select any source to question it. Select it again to restore it.'
     : clock ? 'Station timing is unavailable. '+(survivors.length?'Still supported by independent timing — '+survivors.join(' and ')+'.':'No timed alibi remains.')
-    : (removed.size===1 ? sourceMap.get([...removed][0]).text+' ' : '') +
+    : (removed.size===1 && !late ? sourceMap.get([...removed][0]).text+' ' : '') +
       (lost ? lost+' '+(lost===1?'alibi reopened.':'alibis reopened.') : 'No alibis reopened.');
   $('alternative').hidden=!clock && branch==='main';
   $('backup').checked=branch==='backup';
   $('puzzle').hidden=branch==='backup';
   $('variant').hidden=branch==='main';
-  $('reset').disabled=!removed.size && branch==='main';
-  const suffix=', '+JSON.stringify(branch)+')';
+  $('reset').disabled=!late && !removed.size && branch==='main';
+  const suffix=', '+JSON.stringify(version)+')';
   $('undo').disabled=!undo.length;
-  $('query').textContent = "const { investigate, evidence } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+suffix+".result" +
+  $('query').textContent = "const { investigate, evidence } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify([...removed])+suffix +
     (request?"\nevidence("+JSON.stringify(request)+suffix:"");
-  $('result').textContent = JSON.stringify(proof?{...result,minimum:proof,routes}:result,null,2);
+  $('result').textContent = JSON.stringify({...result,withdrawn,update,...(proof?{minimum:proof,routes}:{})},null,2);
   const url=new URL(location.href);
   if (branch==='backup') url.searchParams.set('branch',branch);
   else url.searchParams.delete('branch');
+  if(late) url.searchParams.set('edition','late');
+  else url.searchParams.delete('edition');
   url.searchParams.delete('without');
   url.searchParams.delete('person');
   for (const id of removed) url.searchParams.append('without',id);
@@ -182,11 +205,13 @@ $('undo').onclick=()=>{
   const previous=undo.pop();
   removed.clear();
   branch=previous.branch;
+  late=previous.late;
   previous.ids.forEach(id=>removed.add(id));
   render();
 };
 $('backup').onchange=()=>change(()=>{branch=$('backup').checked?'backup':'main';});
-$('reset').onclick=()=>change(()=>{removed.clear();branch='main';});
+$('edition').onclick=()=>change(()=>{late=!late;});
+$('reset').onclick=()=>change(()=>{removed.clear();branch='main';late=false;});
 $('build').onclick=()=>$('inspect').showModal();
 $('close').onclick=()=>$('inspect').close();
 $('share').onclick=async()=>{

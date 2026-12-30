@@ -85,3 +85,8 @@
 .platform #reports section{background:#14172b;border:1px solid #3a405e;border-radius:12px;padding:16px}
 .platform #reports p{margin:12px 0 0;color:#d9dbed;font-size:15px}
 .platform #reports b{display:block;color:var(--gold);font-size:14px}
+
+.platform #bulletin{margin:12px auto;text-align:center}
+.platform #edition{border:1px solid #696184;color:#e0d6ff;min-height:44px}
+.platform #edition[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.platform #notice:not(:empty){max-width:600px;margin:12px auto;line-height:1.5;color:#d9dbed}

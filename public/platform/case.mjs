@@ -39,42 +39,67 @@ const alternate = store.append({path:'backup', parent:original, records:[
     data:{by,text:'Ben has independent timing for the ticket',supports:'ben'}}
 ]});
 export const view = store.view(original);
+function update(path,parent) {
+  return store.append({path,parent,records:[{
+    id:'correction',known:3,kind:'source',
+    data:{by:'Studio correction',retracts:'call',
+      text:'The interview aired at 21:10, but it was recorded that afternoon. The studio has withdrawn its live confirmation.'}
+  }]});
+}
 function prepare(pin, at) {
   const snapshot=store.view(pin);
-  return {pin,compare:prepareClaims(snapshot,at), minimum:prepareMinimum(snapshot,at)};
+  const withdrawn=store.withdrawals(pin,at);
+  return {pin,withdrawn,compare:prepareClaims(snapshot,at), minimum:prepareMinimum(snapshot,at)};
 }
 const cases = new Map([['main',prepare(original,1)],['backup',prepare(alternate,2)]]);
+for (const [name,pin] of [['main',original],['backup',alternate]]) {
+  cases.set(name+'-late',{...prepare(update(name,pin),3),earlier:cases.get(name)});
+}
 function scenario(branch) {
   if (!cases.has(branch)) throw new RangeError('Unknown case history');
   return cases.get(branch);
 }
 export function minimum(request, branch='main') {
-  return scenario(branch).minimum(request);
+  const state=scenario(branch);
+  return state.minimum({...request,without:combine(request.without,state.withdrawn)});
+}
+function combine(ids=[],withdrawn) {
+  if (!Array.isArray(ids)) throw new TypeError('Expected source list');
+  return [...new Set([...ids,...withdrawn])];
 }
 export function investigate(without = [], branch='main') {
-  const {compare} = scenario(branch);
+  const {compare,withdrawn,pin,earlier} = scenario(branch);
   if (typeof without === "string" && !sources.some(([id]) => id === without))
     throw new RangeError("Choose one of the listed sources");
-  const result = compare({without:Array.isArray(without) ? without : [without]});
+  const temporary=typeof without==='string'?[without]:without;
+  const result=compare({without:combine(temporary,withdrawn)});
   const alibis = result.rows.map(row => ({
     name:people.find(name => name.toLowerCase() === row.id),
     supported:row.after.status === 'supported',
     routes:row.after.via.map(id => id.slice(4)),
     change:row.change
   }));
-  return {alibis, result};
+  if (!withdrawn.length) return {alibis,result,withdrawn:[...withdrawn]};
+  const delta=store.diff(earlier.pin,pin);
+  const before=earlier.compare({without:temporary});
+  const changes=result.rows.flatMap(row=>{
+    const previous=before.rows.find(old=>old.id===row.id).after;
+    if (previous.via.length===row.after.via.length) return [];
+    return [{id:row.id,from:previous.via.length,to:row.after.via.length}];
+  });
+  return {alibis,result,withdrawn:[...withdrawn],update:{delta,changes}};
 }
 
 // All records in this authored case are public. Keep omissions in the
 // comparison so a reader can still inspect the document they set aside.
 export function evidence(request, branch='main') {
-  const {pin,minimum}=scenario(branch);
-  const proof=minimum(request);
-  const omitted=new Set(request.without);
+  const {pin,withdrawn}=scenario(branch);
+  const proof=minimum(request,branch);
+  const omitted=new Set(proof.without);
   const routes=proof.routes.map(({id})=>{
     const route=store.get(pin,id);
     const inputs=route.refs.map(key=>({
-      record:store.get(pin,key), omitted:omitted.has(key)
+      record:store.get(pin,key), omitted:omitted.has(key), withdrawn:withdrawn.includes(key)
     }));
     return {id,active:proof.active.includes(id),inputs};
   });
