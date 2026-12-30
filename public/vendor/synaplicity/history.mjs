@@ -41,7 +41,6 @@ function validateRows(records, earliest, existing) {
     }
     pending.set(id,kind);
   }
-  return pending;
 }
 
 // Revisions start at one within each history. A fork shares a prefix by ID.
@@ -71,11 +70,10 @@ export function history(dataset, unit) {
   function pathIndex(previous, parent) {
     return {local:new Map(), inherited:previous ? indexes.get(previous.path) : null, parent};
   }
-  function lookup(index, id) {
-    let limit = Infinity;
+  function lookup(index, id, limit = Infinity) {
     for (let part=index; part; part=part.inherited) {
       const entry = part.local.get(id);
-      if (entry && entry.revision <= limit) return entry.kind;
+      if (entry && entry.revision <= limit) return entry.row;
       limit = part.parent;
     }
   }
@@ -90,14 +88,21 @@ export function history(dataset, unit) {
     const previous = first ? null : at(parent);
     const batch = structuredClone(records);
     const index = indexes.get(path) ?? pathIndex(previous,parent);
-    const added = validateRows(batch, previous?.records.at(-1).known ?? 0, {get:id=>lookup(index,id)});
+    validateRows(batch, previous?.records.at(-1).known ?? 0, {get:id=>lookup(index,id)?.kind});
     const start = fork ? batch[0].known : previous?.start ?? 0;
     const mode = fork ? 'hypothetical' : previous?.mode ?? 'record';
-    for (const [id,kind] of added) index.local.set(id,{kind,revision:commits.length+1});
+    for (const row of batch) index.local.set(row.id,{row,revision:commits.length+1});
     indexes.set(path,index);
     const revision = commits.push({path,parent,records:batch,start,mode});
     heads.set(path,revision);
     return revision;
+  }
+  // Trusted raw access, just like commit() and view(). No disclosure filtering.
+  function get(revision, id) {
+    const {path} = at(revision);
+    check(typeof id === 'string', 'Expected a record ID');
+    const row = lookup(indexes.get(path), id, revision);
+    return row ? structuredClone(row) : null;
   }
   function view(revision, {rules = new Map(), allow = () => true} = {}) {
     const {path,mode,start} = at(revision);
@@ -116,7 +121,7 @@ export function history(dataset, unit) {
   function toJSON() {
     return {format,dataset,unit,commits:commits.map((_,i)=>commit(i+1))};
   }
-  return Object.freeze({append,commit,view,query,toJSON,head:path=>heads.get(path) ?? null,
+  return Object.freeze({append,commit,get,view,query,toJSON,head:path=>heads.get(path) ?? null,
     get size(){return commits.length;}});
 }
 

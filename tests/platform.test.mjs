@@ -49,3 +49,19 @@ test('a separate timestamp helps only when the ticket survives, across both hist
   assert.deepEqual(minimum({claim:'ben'}).sets,[['clock'],['ticket']]);
   assert.throws(()=>investigate([],'unknown'),RangeError);
 });
+
+import {evidence} from '../public/platform/case.mjs';
+test('the file distinguishes an omitted source from an assumption on the selected pin',()=>{
+  const request={claim:'ben',without:['clock']};
+  const original=evidence(request);
+  const fork=evidence(request,'backup');
+  assert.equal(original.routes.length,1);
+  assert.deepEqual(fork.routes.map(r=>r.active),[false,true]);
+  assert.deepEqual(fork.routes[0].inputs.map(i=>i.omitted),[false,true]);
+  const assumption=fork.routes[1].inputs[1].record;
+  assert.equal(assumption.kind,'assumption');
+  assumption.data.text='edited';
+  assert.notEqual(evidence(request,'backup').routes[1].inputs[1].record.data.text,'edited');
+  assert.deepEqual(evidence(request),original);
+  assert.deepEqual(evidence({claim:'eli'}).routes,[]);
+});

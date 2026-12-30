@@ -39,10 +39,11 @@ const alternate = store.append({path:'backup', parent:original, records:[
     data:{by,text:'Ben has independent timing for the ticket',supports:'ben'}}
 ]});
 export const view = store.view(original);
-function prepare(snapshot, at) {
-  return {compare:prepareClaims(snapshot,at), minimum:prepareMinimum(snapshot,at)};
+function prepare(pin, at) {
+  const snapshot=store.view(pin);
+  return {pin,compare:prepareClaims(snapshot,at), minimum:prepareMinimum(snapshot,at)};
 }
-const cases = new Map([['main',prepare(view,1)],['backup',prepare(store.view(alternate),2)]]);
+const cases = new Map([['main',prepare(original,1)],['backup',prepare(alternate,2)]]);
 function scenario(branch) {
   if (!cases.has(branch)) throw new RangeError('Unknown case history');
   return cases.get(branch);
@@ -62,4 +63,20 @@ export function investigate(without = [], branch='main') {
     change:row.change
   }));
   return {alibis, result};
+}
+
+// All records in this authored case are public. Keep omissions in the
+// comparison so a reader can still inspect the document they set aside.
+export function evidence(request, branch='main') {
+  const {pin,minimum}=scenario(branch);
+  const proof=minimum(request);
+  const omitted=new Set(request.without);
+  const routes=proof.routes.map(({id})=>{
+    const route=store.get(pin,id);
+    const inputs=route.refs.map(key=>({
+      record:store.get(pin,key), omitted:omitted.has(key)
+    }));
+    return {id,active:proof.active.includes(id),inputs};
+  });
+  return {proof,routes};
 }
