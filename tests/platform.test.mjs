@@ -84,3 +84,25 @@ test('studio correction changes only the broadcast route and keeps earlier answe
     assert.deepEqual(investigate(without,branch),before);
   }
 });
+
+import {createEvidenceReader} from '../public/platform/case.mjs';
+import {restore} from '../public/vendor/synaplicity/history.mjs';
+
+test('the same inspector can use a pinned batch reader without repeating shared sources',()=>{
+  const batches=[];
+  const inspect=createEvidenceReader(packet=>{
+    const read=restore(packet).prepareGet();
+    return (pin,ids)=>{
+      batches.push([pin,ids]);
+      return ids.map(id=>read(pin,id));
+    };
+  });
+  const request={claim:'ada',without:['clock']};
+  assert.deepEqual(inspect(request),evidence(request));
+  assert.deepEqual(batches,[[1,['via-gate','via-lift']],[1,['gate','clock','lift']]]);
+  for(const branch of ['main','backup','main-late','backup-late'])
+    for(const claim of ['ada','ben','cy','dee','eli']){
+      const req={claim,without:['clock']};
+      assert.deepEqual(inspect(req,branch),evidence(req,branch));
+    }
+});
