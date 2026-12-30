@@ -66,6 +66,19 @@ export function history(dataset, unit) {
     }
     return batches.reverse().flat();
   }
+  // One append-only index per path. Each link captures the precise
+  // revision inherited from its parent, even if that parent grows later.
+  function pathIndex(previous, parent) {
+    return {local:new Map(), inherited:previous ? indexes.get(previous.path) : null, parent};
+  }
+  function lookup(index, id) {
+    let limit = Infinity;
+    for (let part=index; part; part=part.inherited) {
+      const entry = part.local.get(id);
+      if (entry && entry.revision <= limit) return entry.kind;
+      limit = part.parent;
+    }
+  }
   function append(input) {
     fields(input,['path','parent','records']);
     const {path,parent,records} = input;
@@ -76,11 +89,11 @@ export function history(dataset, unit) {
     else if (!fork) check(heads.get(path) === parent, 'Stale path revision');
     const previous = first ? null : at(parent);
     const batch = structuredClone(records);
-    const index = indexes.get(path) ?? new Map(chain(parent).map(r => [r.id,r.kind]));
-    const added = validateRows(batch, previous?.records.at(-1).known ?? 0, index);
+    const index = indexes.get(path) ?? pathIndex(previous,parent);
+    const added = validateRows(batch, previous?.records.at(-1).known ?? 0, {get:id=>lookup(index,id)});
     const start = fork ? batch[0].known : previous?.start ?? 0;
     const mode = fork ? 'hypothetical' : previous?.mode ?? 'record';
-    for (const [id,kind] of added) index.set(id,kind);
+    for (const [id,kind] of added) index.local.set(id,{kind,revision:commits.length+1});
     indexes.set(path,index);
     const revision = commits.push({path,parent,records:batch,start,mode});
     heads.set(path,revision);

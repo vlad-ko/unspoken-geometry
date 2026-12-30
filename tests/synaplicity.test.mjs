@@ -11,7 +11,7 @@ const digest = contents => createHash('sha256').update(contents).digest('hex');
 test('the browser modules match the pinned Synaplicity source files', () => {
   const files = {
     'minimum.mjs':'685e37b403e2e05e60552adf675afed3c93485b522d7a23ec651083c77bfd5ee',
-    'history.mjs':'187e51a45c7f1c7cee1371c55372f836cbf4c01d558a92838e70e2bd55c0e061',
+    'history.mjs':'a46943240e4d75b3e25931248a0fc2458fb7cb70ae88478761fc134da4560071',
     'language.mjs':'918582a37b0fddcd7cdc32a7cbef9b3f875a0f28ca7a0f977d33a12c8d573dab',
     'query.mjs':'5ad44b28b604e901a73c72eeb718d42669bcc6b4d021cb19675aaa52b7014d12'
   };

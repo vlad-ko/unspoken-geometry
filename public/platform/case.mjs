@@ -27,11 +27,31 @@ const records = [
     data:{by, text:name + ' has a timed alibi via ' + id, supports:name.toLowerCase()}
   }))
 ];
-export const view = {revision:'platform-v1', unit:'disclosure', start:1, mode:'record',
-  records, rules:new Map(), allow:() => true};
-const compare = prepareClaims(view, 1);
+import {history} from '../vendor/synaplicity/history.mjs';
+import {prepareMinimum} from '../vendor/synaplicity/minimum.mjs';
 
-export function investigate(without = []) {
+const store = history('platform','disclosure');
+const original = store.append({path:'main', parent:null, records});
+const alternate = store.append({path:'backup', parent:original, records:[
+  {id:'timestamp',kind:'assumption',known:2,
+    data:{by:'What if',text:'A separate clock confirms the time on Ben’s ticket.'}},
+  {id:'via-backup',kind:'derived',known:2,refs:['ticket','timestamp'],
+    data:{by,text:'Ben has independent timing for the ticket',supports:'ben'}}
+]});
+export const view = store.view(original);
+function prepare(snapshot, at) {
+  return {compare:prepareClaims(snapshot,at), minimum:prepareMinimum(snapshot,at)};
+}
+const cases = new Map([['main',prepare(view,1)],['backup',prepare(store.view(alternate),2)]]);
+function scenario(branch) {
+  if (!cases.has(branch)) throw new RangeError('Unknown case history');
+  return cases.get(branch);
+}
+export function minimum(request, branch='main') {
+  return scenario(branch).minimum(request);
+}
+export function investigate(without = [], branch='main') {
+  const {compare} = scenario(branch);
   if (typeof without === "string" && !sources.some(([id]) => id === without))
     throw new RangeError("Choose one of the listed sources");
   const result = compare({without:Array.isArray(without) ? without : [without]});
@@ -43,6 +63,3 @@ export function investigate(without = []) {
   }));
   return {alibis, result};
 }
-
-import {prepareMinimum} from '../vendor/synaplicity/minimum.mjs';
-export const minimum = prepareMinimum(view, 1);
