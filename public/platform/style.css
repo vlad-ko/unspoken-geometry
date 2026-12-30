@@ -71,3 +71,7 @@
   .platform footer{gap:3px}
   .platform footer span{width:100%;margin:6px 0}
 }
+.platform #challenge{text-align:center;margin:10px auto 0}
+.platform #challenge button{border:1px solid #696184;color:#e0d6ff;font-size:15px;margin:4px;min-height:44px}
+.platform #options p{margin:6px 0;color:var(--muted);font-size:14px}
+.platform #options button{color:var(--gold);border-color:#856545}

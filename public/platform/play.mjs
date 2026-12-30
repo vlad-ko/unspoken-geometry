@@ -1,4 +1,4 @@
-import {people,sources,routes,investigate} from './case.mjs';
+import {people,sources,minimum,investigate} from './case.mjs';
 import {field} from './field.mjs';
 
 const $ = id => document.getElementById(id);
@@ -14,6 +14,10 @@ root.innerHTML = `
   <section aria-label="Alibis">
     <div id="people"></div>
     <p id="detail"></p>
+    <div id="challenge" hidden>
+      <button id="reveal" aria-expanded="false" aria-controls="options">What would reopen this alibi?</button>
+      <div id="options" hidden></div>
+    </div>
   </section>
   <section class="desk">
     <div class="tools"><h2>Set evidence aside</h2>
@@ -67,6 +71,38 @@ for (const [id,name,text] of [...sources.slice(1),sources[0]]) {
   $('sources').append(button);
 }
 
+const sourceName = id => sourceMap.get(id).name;
+$('reveal').onclick=()=>{
+  $('options').hidden=!$('options').hidden;
+  $('reveal').setAttribute('aria-expanded',String(!$('options').hidden));
+};
+
+function offer(answer) {
+  $('challenge').hidden=!answer || answer.status==='already-open';
+  $('options').hidden=true;
+  $('options').replaceChildren();
+  $('reveal').setAttribute('aria-expanded','false');
+  if ($('challenge').hidden) return;
+  if (answer.status!=='minimum') {
+    $('options').textContent=answer.status==='budget'
+      ? 'Search limit reached. The minimum is unknown.'
+      : 'A protected route still supports this alibi.';
+    return;
+  }
+  const prompt=document.createElement('p');
+  prompt.textContent='Fewest additional sources: '+answer.size+'. Try a comparison below.';
+  $('options').append(prompt);
+  for (const set of answer.sets) {
+    const button=document.createElement('button');
+    button.textContent='Set aside '+set.map(sourceName).join(' + ');
+    button.onclick=()=>{
+      change(()=>set.forEach(id=>removed.add(id)));
+      $('undo').focus({preventScroll:true});
+    };
+    $('options').append(button);
+  }
+}
+
 function render() {
   const {alibis,result} = investigate([...removed]);
   scene.update(alibis);
@@ -80,13 +116,16 @@ function render() {
     button.setAttribute('aria-pressed',String(removed.has(id)));
   }
   const current = alibis.find(a=>a.name===selected);
-  const facts = routes.filter(([name])=>name===selected).map(([,id])=>
-    sourceMap.get(id).name + (id==='call'?' (independent time)':' + station clock') +
-    (current.routes.includes(id)?' ✓':' ×'));
+  const request=current?{claim:current.name.toLowerCase(),without:result.without}:null;
+  const proof=request?minimum(request):null;
+  offer(proof);
+  const facts=proof?.routes.map(route=>
+    route.sources.map(id=>id==='call'?'Live broadcast (independent time)':sourceName(id)).join(' + ') +
+    (proof.active.includes(route.id)?' ✓':' ×'));
   $('detail').textContent = current ? current.name+' · '+(facts.join('   /   ')||'No alibi on file.')
     : 'Select a person to inspect their alibi. Each gold orbit is one way to support it.';
   const lost = alibis.filter(a=>a.change==='lost').length;
-  $('count').textContent = (4-lost)+' / 5 supported';
+  $('count').textContent = alibis.filter(a=>a.supported).length+' / '+alibis.length+' supported';
   const clock = removed.has('clock');
   $('answer').textContent = !removed.size ? 'Select any source to question it. Select it again to restore it.'
     : clock && removed.size===1 ? 'Nobody had to lie. Five reports used one clock. Only Dee has independent timing from a live broadcast.'
@@ -95,8 +134,9 @@ function render() {
       (lost ? lost+' of the original four alibis reopened.' : 'All four original alibis still have support.');
   $('reset').disabled=!removed.size;
   $('undo').disabled=!undo.length;
-  $('query').textContent = "const { investigate } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+").result";
-  $('result').textContent = JSON.stringify(result,null,2);
+  $('query').textContent = "const { investigate, minimum } = await import('/platform/case.mjs')\ninvestigate("+JSON.stringify(result.without)+").result" +
+    (request?"\nminimum("+JSON.stringify(request)+")":"");
+  $('result').textContent = JSON.stringify(proof?{...result,minimum:proof}:result,null,2);
   const url=new URL(location.href);
   url.searchParams.delete('without');
   url.searchParams.delete('person');

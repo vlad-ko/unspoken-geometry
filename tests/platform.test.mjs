@@ -23,3 +23,12 @@ test('all source combinations preserve route identities and the original snapsho
   }
   assert.deepEqual(investigate(),initial);
 });
+
+import {minimum} from '../public/platform/case.mjs';
+test('Dee has two equal minimum challenges and one after losing the clock',()=>{
+  const answer=minimum({claim:'dee'});
+  assert.deepEqual(answer.sets,[['cafe','call'],['call','clock']]);
+  for(const set of answer.sets)
+    assert.equal(investigate(set).alibis.find(a=>a.name==='Dee').supported,false);
+  assert.deepEqual(minimum({claim:'dee',without:['clock']}).sets,[['call']]);
+});

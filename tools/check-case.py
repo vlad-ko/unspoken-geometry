@@ -33,6 +33,15 @@ frame.onload = () => {
       get('close').click();
       get('reset').click();
       check(get('count').textContent.startsWith('4 /'), 'reset');
+      get('reveal').click();
+      {
+        const choices=get('options').querySelectorAll('button');
+        check(choices.length===2,'two ties for Dee');
+        choices[0].click();
+        check(get('people').children[3].textContent.includes('Reopened'),'apply a complete set');
+        get('undo').click();
+        check(get('count').textContent.startsWith('4 /'),'one undo restores both');
+      }
       document.body.dataset.status='passed';
     } catch (error) { document.body.textContent=String(error); }
   },30);

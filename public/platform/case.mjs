@@ -43,3 +43,6 @@ export function investigate(without = []) {
   }));
   return {alibis, result};
 }
+
+import {prepareMinimum} from '../vendor/synaplicity/minimum.mjs';
+export const minimum = prepareMinimum(view, 1);

@@ -96,7 +96,13 @@ The exported file contains the complete fictional script, even if saved at an ea
 
 [Case 01](../public/platform/case.mjs) imports prepareClaims from the pinned reader. The case contains public fictional records. The inspector shows a runnable call and the resulting claim states. Withdrawing a source affects only this comparison. Clear the selection to get back to the original. The URL holds source IDs and an optional person. Never put private evidence in these links.
 
-The [upstream example](https://github.com/vlad-ko/synaplicity/blob/66498c75ff6bcbfa564613007817b830d243a672/examples/platform/case.mjs) differs only in the relative reader import. Recheck both files when upgrading. The [case tests](../tests/platform.test.mjs) enumerate every subset of the seven sources.
+The [upstream example](https://github.com/vlad-ko/synaplicity/blob/66498c75ff6bcbfa564613007817b830d243a672/examples/platform/case.mjs) supplies the same records and comparison logic. Recheck both files when upgrading. The [case tests](../tests/platform.test.mjs) enumerate every subset of the seven sources.
+
+## What would reopen this alibi?
+
+Select Dee, then choose **What would reopen this alibi?** There are two equally small sets. Apply one, then undo. Both sources return together. Try the same question with the clock already set aside. The engine now finds only the broadcast.
+
+The case adds a separate [minimum search module](https://github.com/vlad-ko/synaplicity/blob/1f95e790450349c52eeafd07e2bc6404d6e808ef/docs/minimum.md) to the upstream example. The inspector shows the minimum query and all its ties when a person is selected. The request asks about support in the supplied record. It cannot determine whether someone lied.
 
 ## Verify the dependency
 
@@ -106,6 +112,7 @@ The query reader and grammar share one revision. The history module has its own 
 rev=66498c75ff6bcbfa564613007817b830d243a672
 history_rev=4cf094c910e95df3f627237751a660b12b8bdfd7
 git -C ../synaplicity show "$history_rev:src/history.mjs" | cmp - public/vendor/synaplicity/history.mjs || exit 1
+git -C ../synaplicity show "1f95e790450349c52eeafd07e2bc6404d6e808ef:src/minimum.mjs" | cmp - public/vendor/synaplicity/minimum.mjs || exit 1
 for file in language.mjs query.mjs; do
   git -C ../synaplicity show "$rev:src/$file" | cmp - "public/vendor/synaplicity/$file" || exit 1
 done
