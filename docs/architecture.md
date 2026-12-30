@@ -2,7 +2,13 @@
 
 Unspoken Geometry turns a query result into an interactive picture. In [the investigation](../public/platform/play.mjs), a person selects evidence, the [case](../public/platform/case.mjs) sends the omitted IDs to a prepared view and the [renderer](../public/platform/field.mjs) draws one orbit per surviving route. The source dependencies are authored. The folds are decorative.
 
-## Conversation studies Synaplicity supplies reusable storage and query operations. Between them, a person, model or application rule can choose what to ask and what a result means. In the current studies the scene author supplies much of that interpretation. No separate intelligence service is required.
+## Where persistence begins
+
+The [Synaplicity storage charter](https://github.com/vlad-ko/synaplicity/blob/a8fb6c31adea4a681b6d3c1bfee8b6f9b0eec7b4/docs/charter.md) defines the engine contract. Case 01 computes temporary comparisons over one fixed snapshot. Its share URL stores a selection of IDs. It does not create a durable engine revision. The booking study demonstrates saved history. Measure saving and reopening independently of inference, animation and network time.
+
+## Conversation studies
+
+A person, model or application rule can choose what to ask and what a result means. In the current studies the scene author supplies much of that interpretation. No separate intelligence service is required.
 
 Replace the picture with a list and check that the same source references survive. Remove the entire UI and Synaplicity can still replay its own investigation. The visual study succeeds when a reader finds something worth revisiting and can check it against the original exchange.
 

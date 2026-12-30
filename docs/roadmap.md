@@ -1,5 +1,7 @@
 # Unspoken Geometry roadmap
 
+Use the [Synaplicity storage charter](https://github.com/vlad-ko/synaplicity/blob/a8fb6c31adea4a681b6d3c1bfee8b6f9b0eec7b4/docs/charter.md) for engine scope. For a new experience, identify the operation a developer can reuse. Distinguish a local selection from a committed mutation. A useful next storage exercise is to save two competing case histories, advance their common source and reopen both unchanged. Compare the exact records recovered before measuring the animation.
+
 ## Beta · From a picture to a working query
 
 Case 01 is the first full path through the playground. The [conversation experiments](start.md) remain available from the same menu.
