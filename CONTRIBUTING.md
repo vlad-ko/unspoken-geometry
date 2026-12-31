@@ -24,6 +24,24 @@ For an interface change, check keyboard navigation, reduced motion, a narrow scr
 
 Use `python3 tools/extract.py --help` for the optional local AnnoMI CSV and ConvoKit JSONL extractor. Check the license, row order and speaker labels against the original. Replacing names alone can leave a person identifiable. Keep transcripts, exports, credentials and participant notes outside version control. Use invented material in issues.
 
+## Editorial principle
+
+**Lead with the ambition. Demonstrate the possibility. Explain the engineering.**
+
+Use this order for the README, project introductions and new experiments. Follow one example from the opening question through the explanation.
+
+1. **Ambition.** Start with a question someone can explore. Can one correction change an investigation even when the original reports stay on file?
+2. **Possibility.** Select Dee. Set aside the station clock and read the studio update. Restore the clock. The café camera supports Dee again even though the studio has withdrawn its report.
+3. **Engineering.** Explain how Synaplicity checks which routes still have support, how the interface displays them and what the investigator must decide.
+
+Keep the distinction between research goals and working behavior explicit. Describe what a visual change represents and where interpretation begins. For reference pages and troubleshooting, lead with the operation or symptom.
+
+Before publishing, check three things.
+
+- Can a newcomer explain why this matters after reading the opening?
+- Can they reproduce the example and tell what changed and what stayed the same?
+- Can they distinguish what works today from what we hope to build?
+
 ## Write for the next reader
 
 Give a reader a reason to care about one turn. “Kit promised to leave the light on. Did Kit promise to be awake?” The question belongs in the introduction. The procedure can be quiet.
