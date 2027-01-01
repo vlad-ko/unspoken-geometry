@@ -19,6 +19,12 @@ Open the address Vite prints. Select a person to inspect an alibi. Set evidence 
 
 **How was this built?** opens a runnable query and its response. Change a dependency in [the case](public/platform/case.mjs) and see how the [field](public/platform/field.mjs) responds. The [engine guide](docs/synaplicity.md) explains the pinned reader.
 
+## Which Friday?
+
+Open `/friday.html` from Experiments. Two friends both said Friday. Compare one check with two, undo a choice and inspect which dates still fit. [The case](public/friday-case.mjs) uses Synaplicity to filter the four pairs and the [R8 research helper](https://github.com/vlad-ko/synaplicity/pull/77) to suggest a check. The calendar entries cannot establish intent.
+
+Run `node --test tests/friday.test.mjs` to exercise all four endings.
+
 ## Every conversation has a shape and a soul
 
 The Experiments menu keeps the conversation studies together. Start with [Shared history](https://unspoken-geometry.vercel.app/dictionary.html#history) or open `/?study=joke` for the original player. The ride runs independently. The negotiation and reading studies use the local engine.
