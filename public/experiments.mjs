@@ -4,7 +4,8 @@ export const groups = [
   ['Conversations', [
     ['The missed joke', '/?study=joke'],
     ['Room to move', '/position.html'],
-    ['The porch light', '/depth.html']
+    ['The porch light', '/depth.html'],
+    ['Which Friday?', '/friday.html']
   ]],
   ['Visual dictionary', [
     ['Shared history', '/dictionary.html#history'],

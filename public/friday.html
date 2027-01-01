@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which Friday? · Unspoken Geometry</title>
+<link rel="stylesheet" href="./friday.css">
+</head><body>
+<experiment-nav></experiment-nav>
+<script type="module" src="./experiment-nav.mjs"></script>
+<main>
+<header><div class="eyebrow"><i></i> UNSPOKEN GEOMETRY &nbsp; / &nbsp; CONVERSATION STUDY</div>
+<h1>Which Friday?</h1>
+<p>Two friends agreed to meet. Did they save the same date?</p></header>
+<div class="layout">
+<section class="visual" aria-label="Possible calendar pairs">
+<div class="quotes"><div><b>MARA</b>“Dinner Friday?”</div><div><b>KIT</b>“Friday works.”</div></div>
+<div class="stage"><canvas aria-hidden="true"></canvas>
+<div class="axis"><span>Jun 12</span><span>Jun 12</span><span>Jun 19</span><span>Jun 19</span></div></div>
+<div class="legend"><span><i></i>Same date</span><span><i></i>Different dates</span></div>
+<div class="verdict" aria-live="polite"><small id="remaining"></small><h2 id="answer"></h2><p id="reason"></p></div>
+<details><summary>Inspect the surviving pairs</summary><div id="pairs"></div></details>
+</section>
+<section class="desk" aria-label="Choose an observation">
+<div class="bar"><h2>What would you check?</h2><button id="reset">Reset</button></div>
+<div class="budget"><span>Check budget</span><div><button id="one">1 check</button><button id="two">2 checks</button></div></div>
+<p id="tip"></p><div id="choices"></div>
+<div class="bar log"><strong id="logtitle"></strong><button id="undo">Undo</button></div>
+<ol id="history"></ol>
+<div id="ending"></div>
+</section></div>
+<details class="method"><summary>How did Synaplicity choose?</summary>
+<p>Each thread is a possible pair of calendar entries. The four pairs start with equal weight for this fictional exercise. They are not estimates of anyone’s intentions. The two dates are June 12 and June 19, 2026.</p>
+<p>A search only reports whether at least one person chose June 19. Individual entries give a name and a date. Each check costs one. Synaplicity filters out incompatible pairs, then tests which sequence resolves the question in the most remaining pairs. Ties follow the order shown. With two checks the two separate entries always suffice.</p>
+<p>The hidden entries stay fixed until you change the ending. Reset clears the observations. Changing the budget also starts a fresh comparison.</p>
+<pre id="payload"></pre></details>
+<footer>FICTIONAL STUDY &nbsp; · &nbsp; POWERED BY SYNAPLICITY</footer>
+</main><script type="module" src="./friday.mjs"></script></body></html>
