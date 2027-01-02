@@ -2,6 +2,7 @@
 export const groups = [
   ['Investigation', [['What if one of them lied?', '/']]],
   ['Conversations', [
+    ['Old friends and strangers', '/threads.html'],
     ['The missed joke', '/?study=joke'],
     ['Room to move', '/position.html'],
     ['The porch light', '/depth.html']

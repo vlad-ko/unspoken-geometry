@@ -23,6 +23,10 @@ Open the address Vite prints. Select a person to inspect an alibi. Set evidence 
 
 The Experiments menu keeps the conversation studies together. Start with [Shared history](https://unspoken-geometry.vercel.app/dictionary.html#history) or open `/?study=joke` for the original player. The ride runs independently. The negotiation and reading studies use the local engine.
 
+## Old friends and strangers
+
+Open `/threads.html` in Experiments. Select a thread and change who can use the record. See [the experiment log](research/shared-threads/README.md) for limits, test cases and the distinction between recognizing a reference and interpreting a person's tone.
+
 ## Guides
 
 - [Try a study or bring a transcript](docs/start.md) · [Run locally](docs/start.md#run-it-locally)
